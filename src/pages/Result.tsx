@@ -1,0 +1,224 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Ambient } from '../components/Ambient'
+import { Seo } from '../components/Seo'
+import { useAppState } from '../context/AppState'
+import { buildFollowUp, buildReading, categoryLabel } from '../data/readings'
+import { formatUsd, singlePrice } from '../data/pricing'
+import { getStick, relatedSticks } from '../data/sticks'
+import { playSealStamp } from '../lib/audio'
+import { downloadShareCard } from '../lib/shareCard'
+
+export function Result() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { getDraw, unlockDraw, vip, entitlements, reduceMotion, addFollowUp } = useAppState()
+  const draw = id ? getDraw(id) : undefined
+  const stick = draw ? getStick(draw.stickNumber) : null
+  const [stamped, setStamped] = useState(reduceMotion)
+  const [followUp, setFollowUp] = useState('')
+
+  useEffect(() => {
+    if (!stick) return
+    if (reduceMotion) {
+      setStamped(true)
+      return
+    }
+    setStamped(false)
+    const delay = stick.poem.join('').length * 55 + 360
+    const stampTimer = window.setTimeout(() => {
+      setStamped(true)
+      playSealStamp()
+    }, delay)
+    return () => window.clearTimeout(stampTimer)
+  }, [reduceMotion, stick])
+
+  if (!draw || !stick) {
+    return (
+      <main className="page">
+        <section className="panel">
+          <h1>No scroll found</h1>
+          <Link to="/">Return to the hall</Link>
+        </section>
+      </main>
+    )
+  }
+
+  const unlocked = draw.unlocked || vip
+  const reading = buildReading(stick, draw.category, draw.question)
+  const price = formatUsd(singlePrice(entitlements.firstPurchaseUsed))
+  let charIndex = 0
+
+  return (
+    <main className="page result-page">
+      <Seo
+        title={`Lot ${stick.number} · ${stick.levelEn} · Xuanqian`}
+        description={`Your drawn lot: ${stick.titleEn}. ${stick.poemEn[0]}`}
+        path={`/result/${draw.id}`}
+        index={false}
+      />
+      <Ambient />
+      <div className="result-layout">
+      <article className={`scroll ${stamped ? 'is-stamped' : ''}`}>
+        <div className="scroll-rod scroll-rod-top" />
+        <div className="scroll-paper">
+          <p className="eyebrow">Lot {stick.number}</p>
+          <div className="fortune-row">
+            <span className="level-seal">{stick.level}</span>
+            <div>
+              <h1>{stick.levelEn}</h1>
+              <p>
+                {stick.title} · {stick.titleEn}
+              </p>
+            </div>
+          </div>
+          <div className="poem-block" lang="zh-Hant">
+            {stick.poem.map((line) => (
+              <p key={line} className="poem-zh">
+                {line.split('').map((char) => {
+                  const index = charIndex
+                  charIndex += 1
+                  return (
+                    <span
+                      key={`${line}-${index}`}
+                      className="ink-char"
+                      style={{ animationDelay: `${index * 55}ms` }}
+                    >
+                      {char}
+                    </span>
+                  )
+                })}
+              </p>
+            ))}
+          </div>
+          <div className="poem-en">
+            {stick.poemEn.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+          <section className="story">
+            <h2>Allusion</h2>
+            <p>{stick.story}</p>
+          </section>
+          <div className={`cinnabar-stamp ${stamped ? 'stamp-down' : ''}`} aria-hidden="true">
+            靈
+          </div>
+        </div>
+        <div className="scroll-rod scroll-rod-bottom" />
+      </article>
+
+      <section className="panel reading-panel">
+        <p className="eyebrow">
+          {categoryLabel(draw.category)} · {draw.question}
+        </p>
+        <h2>Personalized reading</h2>
+        {unlocked ? (
+          <div className="reading-body">
+            <p>{reading.overview}</p>
+            <p>{reading.answer}</p>
+            <p>
+              <strong>Counsel.</strong> {reading.guidance}
+            </p>
+            <p>
+              <strong>Caution.</strong> {reading.caution}
+            </p>
+            <p>
+              <strong>Practice.</strong> {reading.practice}
+            </p>
+            <p>
+              <strong>Timing.</strong> {reading.timing}
+            </p>
+            {vip ? (
+              <form
+                className="follow-form"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  if (!followUp.trim()) return
+                  addFollowUp(draw.id, followUp.trim(), buildFollowUp(stick, draw.question, followUp))
+                  setFollowUp('')
+                }}
+              >
+                <label>
+                  Ask a follow-up
+                  <textarea
+                    value={followUp}
+                    onChange={(event) => setFollowUp(event.target.value)}
+                    rows={3}
+                    maxLength={200}
+                  />
+                </label>
+                <button type="submit" className="btn btn-ghost">
+                  Receive a follow-up note
+                </button>
+              </form>
+            ) : null}
+            {draw.followUps.map((item) => (
+              <blockquote key={item.at}>
+                <strong>{item.q}</strong>
+                <p>{item.a}</p>
+              </blockquote>
+            ))}
+          </div>
+        ) : (
+          <div className="paywall">
+            <div className="paywall-veil" aria-hidden="true">
+              <p>{reading.overview}</p>
+              <p>{reading.answer}</p>
+              <p>{reading.guidance}</p>
+            </div>
+            <div className="paywall-scroll">
+              <p className="eyebrow">The inner reading is sealed</p>
+              <h3>Unlock your reading {price}</h3>
+              {!entitlements.firstPurchaseUsed ? <p>First-time price $1.99, then $2.99.</p> : null}
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  if (entitlements.credits > 0 && unlockDraw(draw.id)) return
+                  navigate(`/checkout?sku=single&draw=${draw.id}`)
+                }}
+              >
+                {entitlements.credits > 0 ? 'Use 1 reading credit' : `Unlock your reading ${price}`}
+              </button>
+              <Link to="/pricing">See packs and VIP</Link>
+            </div>
+          </div>
+        )}
+      </section>
+      </div>
+      <section className="panel result-hooks">
+        <h2>Keep the scroll, or draw again</h2>
+        <div className="action-row">
+          <button type="button" className="btn btn-primary" onClick={() => void downloadShareCard(stick, draw.question)}>
+            Save share card
+          </button>
+          <Link className="btn btn-ghost" to="/ask">
+            Draw again
+          </Link>
+          <Link className="btn btn-ghost" to={`/library/${stick.number}`}>
+            Open this lot in the library
+          </Link>
+        </div>
+        <h3>Related sticks</h3>
+        <ul className="related-list">
+          {relatedSticks(stick).map((item) => (
+            <li key={item.number}>
+              <Link to={`/library/${item.number}`}>
+                Lot {item.number} · {item.titleEn} · {item.level}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <p className="center-note">
+        <Link to="/ask">Ask another question</Link>
+        {' · '}
+        <Link to="/library">Browse the library</Link>
+        {' · '}
+        <Link to="/faq">FAQ</Link>
+        {' · '}
+        <Link to="/">Return to the hall</Link>
+      </p>
+    </main>
+  )
+}

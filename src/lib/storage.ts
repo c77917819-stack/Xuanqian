@@ -1,0 +1,125 @@
+import type { DrawRecord, Entitlements, PendingAsk } from '../types'
+
+const KEYS = {
+  draws: 'cinnabar-oracle-draws',
+  entitlements: 'cinnabar-oracle-entitlements',
+  pending: 'cinnabar-oracle-pending',
+  prefs: 'cinnabar-oracle-prefs',
+  lastDraw: 'cinnabar-oracle-last-draw',
+} as const
+
+export interface Prefs {
+  muted: boolean
+  reduceMotion: boolean
+}
+
+const DEFAULT_ENTITLEMENTS: Entitlements = {
+  firstPurchaseUsed: false,
+  credits: 0,
+  vipUntil: null,
+  vipPlan: null,
+}
+
+const DEFAULT_PREFS: Prefs = {
+  muted: false,
+  reduceMotion: false,
+}
+
+function readJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key)
+    if (!raw) return fallback
+    return JSON.parse(raw) as T
+  } catch {
+    return fallback
+  }
+}
+
+function writeJson(key: string, value: unknown) {
+  localStorage.setItem(key, JSON.stringify(value))
+}
+
+export function loadDraws(): DrawRecord[] {
+  return readJson<DrawRecord[]>(KEYS.draws, [])
+}
+
+export function saveDraws(draws: DrawRecord[]) {
+  writeJson(KEYS.draws, draws)
+}
+
+export function loadEntitlements(): Entitlements {
+  return { ...DEFAULT_ENTITLEMENTS, ...readJson<Partial<Entitlements>>(KEYS.entitlements, {}) }
+}
+
+export function saveEntitlements(entitlements: Entitlements) {
+  writeJson(KEYS.entitlements, entitlements)
+}
+
+export function loadPending(): PendingAsk | null {
+  return readJson<PendingAsk | null>(KEYS.pending, null)
+}
+
+export function savePending(pending: PendingAsk | null) {
+  if (!pending) {
+    localStorage.removeItem(KEYS.pending)
+    return
+  }
+  writeJson(KEYS.pending, pending)
+}
+
+export function loadPrefs(): Prefs {
+  return { ...DEFAULT_PREFS, ...readJson<Partial<Prefs>>(KEYS.prefs, {}) }
+}
+
+export function savePrefs(prefs: Prefs) {
+  writeJson(KEYS.prefs, prefs)
+}
+
+export function loadLastDrawId(): string | null {
+  return localStorage.getItem(KEYS.lastDraw)
+}
+
+export function saveLastDrawId(id: string) {
+  localStorage.setItem(KEYS.lastDraw, id)
+}
+
+export function todayKey(date = new Date()): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+export function hasFreeDrawToday(draws: DrawRecord[]): boolean {
+  const today = todayKey()
+  return draws.some((draw) => draw.daily && todayKey(new Date(draw.at)) === today)
+}
+
+export function isVipActive(entitlements: Entitlements, now = Date.now()): boolean {
+  return Boolean(entitlements.vipUntil && entitlements.vipUntil > now)
+}
+
+export function msUntilNextFreeDraw(now = new Date()): number {
+  const next = new Date(now)
+  next.setHours(24, 0, 0, 0)
+  return Math.max(0, next.getTime() - now.getTime())
+}
+
+export function formatCountdown(ms: number): string {
+  const total = Math.floor(ms / 1000)
+  const hours = Math.floor(total / 3600)
+  const minutes = Math.floor((total % 3600) / 60)
+  const seconds = total % 60
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}
+
+export function drawStreak(draws: DrawRecord[]): number {
+  const days = new Set(draws.map((draw) => todayKey(new Date(draw.at))))
+  let streak = 0
+  const cursor = new Date()
+  if (!days.has(todayKey(cursor))) {
+    cursor.setDate(cursor.getDate() - 1)
+  }
+  while (days.has(todayKey(cursor))) {
+    streak += 1
+    cursor.setDate(cursor.getDate() - 1)
+  }
+  return streak
+}

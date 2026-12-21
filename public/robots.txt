@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /draw
+Disallow: /checkout
+Disallow: /history
+Disallow: /result
+Disallow: /ask
+
+Sitemap: https://xuanqian.example/sitemap.xml

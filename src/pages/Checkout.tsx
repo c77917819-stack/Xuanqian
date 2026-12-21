@@ -1,0 +1,150 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Ambient } from '../components/Ambient'
+import { Seo } from '../components/Seo'
+import { useAppState } from '../context/AppState'
+import { PAGE_META } from '../seo/site'
+import { SKU_LABEL, formatUsd, singlePrice } from '../data/pricing'
+import {
+  capturePayPalOrder,
+  createPayPalOrder,
+  createPayPalSubscription,
+  demoCheckout,
+} from '../lib/api'
+import type { Sku } from '../types'
+
+const SKUS: Sku[] = ['single', 'pack5', 'pack15', 'vip_month', 'vip_year']
+
+declare global {
+  interface Window {
+    paypal?: {
+      Buttons: (options: Record<string, unknown>) => { render: (selector: string) => Promise<void> }
+    }
+  }
+}
+
+export function Checkout() {
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const { config, entitlements, completeCheckout, lastDrawId } = useAppState()
+  const sku = (SKUS.includes(params.get('sku') as Sku) ? params.get('sku') : 'single') as Sku
+  const drawId = params.get('draw') ?? lastDrawId
+  const [status, setStatus] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const amount = useMemo(() => {
+    if (sku === 'single') return formatUsd(singlePrice(entitlements.firstPurchaseUsed))
+    if (sku === 'pack5') return '$9.99'
+    if (sku === 'pack15') return '$24.99'
+    if (sku === 'vip_month') return '$9.99'
+    return '$59.99'
+  }, [entitlements.firstPurchaseUsed, sku])
+
+  const finish = (creditsAdded: number, vipDays: number) => {
+    completeCheckout(sku, creditsAdded, vipDays, drawId)
+    setStatus('Payment complete. The scroll is opening.')
+    window.setTimeout(() => {
+      navigate(drawId ? `/result/${drawId}` : '/pricing')
+    }, 700)
+  }
+
+  useEffect(() => {
+    if (config.demoMode || !config.clientId) return
+    const scriptId = 'paypal-sdk'
+    const existing = document.getElementById(scriptId)
+    const boot = () => {
+      if (!window.paypal) return
+      const host = document.getElementById('paypal-button-host')
+      if (!host) return
+      host.innerHTML = ''
+      const isSub = sku === 'vip_month' || sku === 'vip_year'
+      void window.paypal
+        .Buttons({
+          createOrder: isSub
+            ? undefined
+            : async () => {
+                const order = await createPayPalOrder(sku, entitlements.firstPurchaseUsed)
+                return order.id
+              },
+          createSubscription: isSub
+            ? async () => {
+                const sub = await createPayPalSubscription(sku)
+                return sub.id
+              }
+            : undefined,
+          onApprove: async (data: { orderID?: string; subscriptionID?: string }) => {
+            if (isSub) {
+              if (!data.subscriptionID) return
+              const confirmed = await fetch('/api/paypal/confirm-subscription', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ subscriptionId: data.subscriptionID }),
+              })
+              if (!confirmed.ok) throw new Error('Unable to confirm subscription')
+              const payload = (await confirmed.json()) as { creditsAdded: number; vipDays: number }
+              finish(payload.creditsAdded, payload.vipDays)
+              return
+            }
+            if (!data.orderID) return
+            const captured = await capturePayPalOrder(data.orderID)
+            finish(captured.creditsAdded, captured.vipDays)
+          },
+        })
+        .render('#paypal-button-host')
+    }
+    if (existing) {
+      boot()
+      return
+    }
+    const script = document.createElement('script')
+    script.id = scriptId
+    const intent = sku === 'vip_month' || sku === 'vip_year' ? 'subscription' : 'capture'
+    const vault = intent === 'subscription' ? '&vault=true' : ''
+    script.src = `https://www.paypal.com/sdk/js?client-id=${config.clientId}&currency=USD&intent=${intent}${vault}`
+    script.onload = boot
+    document.body.appendChild(script)
+  }, [config.clientId, config.demoMode, entitlements.firstPurchaseUsed, sku])
+
+  return (
+    <main className="page checkout-page">
+      <Seo {...PAGE_META.checkout} />
+      <Ambient />
+      <section className="panel">
+        <p className="eyebrow">Checkout</p>
+        <h1>{SKU_LABEL[sku]}</h1>
+        <p className="price">{amount}</p>
+        {config.demoMode ? (
+          <div className="demo-banner">
+            Demo mode: PayPal is not configured. This button simulates a successful payment and
+            unlocks the purchase. No real charge is made.
+          </div>
+        ) : (
+          <p>Pay with PayPal. The owner’s live or sandbox client ID is loaded from server config.</p>
+        )}
+        {config.demoMode ? (
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={busy}
+            onClick={() => {
+              setBusy(true)
+              void demoCheckout(sku, entitlements.firstPurchaseUsed)
+                .then((result) => finish(result.creditsAdded, result.vipDays))
+                .catch(() => setStatus('Demo checkout could not complete.'))
+                .finally(() => setBusy(false))
+            }}
+          >
+            {busy ? 'Sealing…' : `Complete demo payment ${amount}`}
+          </button>
+        ) : (
+          <div id="paypal-button-host" />
+        )}
+        {status ? <p className="notice">{status}</p> : null}
+        <p className="fine-print">
+          VIP plans auto-renew until cancelled. See the <Link to="/refund">refund policy</Link> and{' '}
+          <Link to="/terms">terms</Link>.
+        </p>
+      </section>
+    </main>
+  )
+}
