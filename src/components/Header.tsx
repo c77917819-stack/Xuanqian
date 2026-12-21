@@ -50,9 +50,10 @@ export function Header() {
             aria-haspopup="true"
             aria-controls="header-settings-menu"
             title="Settings"
+            aria-label="Settings"
             onClick={() => setSettingsOpen((value) => !value)}
           >
-            Settings
+            <span aria-hidden="true">⚙</span>
           </button>
           {settingsOpen ? (
             <div id="header-settings-menu" className="settings-menu" role="menu">
@@ -66,7 +67,7 @@ export function Header() {
                 }}
                 aria-pressed={muted}
               >
-                {muted ? 'Unmute' : 'Mute'}
+                {muted ? 'Sound: Off' : 'Sound: On'}
               </button>
               <button
                 type="button"
@@ -75,7 +76,7 @@ export function Header() {
                 onClick={() => setReduceMotionPref(!reduceMotion)}
                 aria-pressed={reduceMotion}
               >
-                {reduceMotion ? 'Allow motion' : 'Reduce motion'}
+                {reduceMotion ? 'Motion: Reduced' : 'Motion: Full'}
               </button>
               <button
                 type="button"
@@ -85,7 +86,7 @@ export function Header() {
                 aria-pressed={hall3d}
                 disabled={reduceMotion}
               >
-                {hall3d ? 'Use 2D hall' : 'Use 3D hall'}
+                {hall3d ? 'View: 3D' : 'View: 2D'}
               </button>
             </div>
           ) : null}

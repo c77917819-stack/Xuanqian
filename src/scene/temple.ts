@@ -20,11 +20,11 @@ export interface TempleWorld {
 
 export function buildTemple(variant: 'home' | 'draw'): TempleWorld {
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color(0x1a2433)
-  scene.fog = new THREE.FogExp2(0x243044, 0.018)
+  scene.background = new THREE.Color(0x6a7d90)
+  scene.fog = new THREE.FogExp2(0x8a9aaa, 0.012)
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80)
-  camera.position.set(variant === 'draw' ? 0.35 : 0.55, variant === 'draw' ? 1.7 : 2.05, variant === 'draw' ? 7.4 : 10.4)
+  camera.position.set(variant === 'draw' ? 0.35 : 0.55, variant === 'draw' ? 1.55 : 2.05, variant === 'draw' ? 6.2 : 10.4)
   camera.lookAt(variant === 'draw' ? -0.55 : -0.35, variant === 'draw' ? 1.05 : 1.25, variant === 'draw' ? 0.55 : 0.2)
 
   scene.add(new THREE.HemisphereLight(0xc9d4ea, 0x1a120c, 0.72))
@@ -51,11 +51,11 @@ export function buildTemple(variant: 'home' | 'draw'): TempleWorld {
   priest = buildPriest()
   if (variant === 'home') {
     priest.root.position.set(-0.85, 0.02, 1.35)
-    priest.root.scale.setScalar(1.15)
+    priest.root.scale.setScalar(1.28)
     priest.root.rotation.y = 0.18
   } else {
     priest.root.position.set(-1.28, 0.02, 1.05)
-    priest.root.scale.setScalar(1.2)
+    priest.root.scale.setScalar(1.38)
   }
   scene.add(priest.root)
   const priestLight = new THREE.SpotLight(0xffe6c4, variant === 'home' ? 2.6 : 3.4, 8, 0.78, 0.5, 1.15)

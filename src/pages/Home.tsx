@@ -136,9 +136,7 @@ export function Home() {
         </div>
 
         {hall3d ? (
-          <p className="hall-scene-note home-scene-spacer" aria-hidden="true">
-            Courtyard scene
-          </p>
+          <div className="home-scene-spacer" aria-hidden="true" />
         ) : (
           <div className="hero-altar hall-altar home-2d-altar" aria-hidden="true">
             <div className="home-2d-gate">山門</div>

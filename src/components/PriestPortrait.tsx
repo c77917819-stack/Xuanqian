@@ -33,7 +33,7 @@ export function PriestPortrait() {
         </span>
         <span className="priest-robe" aria-hidden="true" />
       </div>
-      <figcaption>道士 · the priest of the hall</figcaption>
+      <figcaption>道士 · 准备摇籤 / The priest prepares the cylinder</figcaption>
     </figure>
   )
 }

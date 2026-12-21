@@ -114,7 +114,7 @@ export function Result() {
           {categoryLabel(draw.category)} · {draw.question}
         </p>
         <h2>Personalized reading</h2>
-        <Saying zh="贫道为你解此一签" en="This humble priest will read this lot for you." />
+        <Saying zh="贫道为你解此一籤" en="This humble priest will read this lot for you." />
         {lotBlessing(stick.level) ? (
           <Saying zh={lotBlessing(stick.level)!.zh} en={lotBlessing(stick.level)!.en} />
         ) : null}

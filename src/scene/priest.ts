@@ -96,7 +96,7 @@ export function buildPriest(): PriestRig {
   const torso = new THREE.Group()
   root.add(torso)
 
-  const robeMap = clothTexture('#1e3a6e', '#142848', '#c9a24b')
+  const robeMap = clothTexture('#0c2b62', '#081f48', '#b9984a')
   const robe = new THREE.MeshPhysicalMaterial({
     map: robeMap,
     color: 0xffffff,
@@ -106,7 +106,7 @@ export function buildPriest(): PriestRig {
     sheenColor: new THREE.Color(0x9eb0d0),
     sheenRoughness: 0.42,
   })
-  const robeInner = new THREE.MeshStandardMaterial({ color: 0x2a4a78, roughness: 0.66 })
+  const robeInner = new THREE.MeshStandardMaterial({ color: 0x163a72, roughness: 0.66 })
   const gold = new THREE.MeshStandardMaterial({ color: 0xd7b56a, roughness: 0.28, metalness: 0.68 })
   const sash = new THREE.MeshPhysicalMaterial({
     color: 0x9c241c,
@@ -240,7 +240,7 @@ export function buildPriest(): PriestRig {
   head.add(features)
 
   addHair(head, hair)
-  addCrown(head, lacquer, hair, gold)
+  addDaojin(head, lacquer, hair, gold)
 
   return {
     root,
@@ -737,55 +737,42 @@ function addHair(head: THREE.Group, hair: THREE.Material) {
   head.add(bun)
 }
 
-function addCrown(head: THREE.Group, lacquer: THREE.Material, hair: THREE.Material, gold: THREE.Material) {
-  const crown = new THREE.Group()
-  crown.position.set(0, 0.272, -0.008)
-
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.098, 0.07, 8), lacquer)
-  crown.add(base)
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.096, 0.008, 8, 28), gold)
+function addDaojin(head: THREE.Group, lacquer: THREE.Material, hair: THREE.Material, gold: THREE.Material) {
+  const wrap = new THREE.Group()
+  wrap.position.set(0, 0.16, -0.01)
+  const cloth = new THREE.MeshPhysicalMaterial({
+    color: 0x12110f,
+    roughness: 0.48,
+    metalness: 0.04,
+    sheen: 0.25,
+    sheenColor: new THREE.Color(0x3a342e),
+    sheenRoughness: 0.45,
+  })
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.145, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.55), cloth)
+  dome.scale.set(1.12, 0.72, 1.08)
+  dome.position.set(0, 0.04, 0)
+  wrap.add(dome)
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.018, 10, 36), cloth)
   band.rotation.x = Math.PI / 2
-  band.position.y = -0.02
-  crown.add(band)
-
-  const tier = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.055, 8), lacquer)
-  tier.position.y = 0.055
-  crown.add(tier)
-  const ridge = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.006, 8, 20), gold)
-  ridge.rotation.x = Math.PI / 2
-  ridge.position.y = 0.078
-  crown.add(ridge)
-
-  const peak = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.034, 0.08, 10), lacquer)
-  peak.position.y = 0.12
-  crown.add(peak)
-  const lotus = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 10), gold)
-  lotus.position.y = 0.168
-  crown.add(lotus)
-
-  const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.26, 8), gold)
+  band.position.set(0, 0.01, 0.01)
+  wrap.add(band)
+  const brow = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.035, 0.04), cloth)
+  brow.position.set(0, 0.02, 0.11)
+  brow.rotation.x = -0.18
+  wrap.add(brow)
+  for (const side of [-1, 1]) {
+    const flap = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.16, 0.02), cloth)
+    flap.position.set(side * 0.1, -0.05, -0.08)
+    flap.rotation.x = 0.35
+    flap.rotation.z = side * -0.2
+    wrap.add(flap)
+  }
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.18, 8), gold)
   pin.rotation.z = Math.PI / 2
-  pin.position.y = 0.04
-  crown.add(pin)
-
-  const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.018, 0.01), gold)
-  wingL.position.set(-0.1, 0.012, 0.016)
-  wingL.rotation.z = 0.42
-  const wingR = wingL.clone()
-  wingR.position.x = 0.1
-  wingR.rotation.z = -0.42
-  crown.add(wingL, wingR)
-
-  const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.03, 0.01), gold)
-  plaque.position.set(0, 0.006, 0.09)
-  crown.add(plaque)
-
-  const bunHint = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), hair)
-  bunHint.position.set(0, -0.01, -0.04)
-  crown.add(bunHint)
-  head.add(crown)
+  pin.position.set(0, 0.08, -0.01)
+  wrap.add(pin)
+  head.add(wrap)
 }
-
 function clothTexture(base: string, shade: string, trim: string) {
   const canvas = document.createElement('canvas')
   canvas.width = 512

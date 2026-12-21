@@ -4,6 +4,18 @@ import type { TongPhase } from './QianTong'
 import { applyPriestLikeness, applyPriestPose, buildPriest, easePose, PRIEST_POSES, type PriestPose } from '../scene/priest'
 import { faceCanvasFromDataUrl, loadPriestFace, subscribePriestFace } from '../lib/faceLikeness'
 
+const PRIEST_CAPTIONS: Partial<Record<TongPhase, string>> = {
+  idle: '道士 · 静候 / The priest waits',
+  ready: '道士 · 准备摇籤 / The priest prepares the cylinder',
+  incense: '道士 · 上香 / The priest offers incense',
+  meditating: '道士 · 打坐 / The priest sits in stillness',
+  shaking: '道士 · 摇籤 / The priest shakes the cylinder',
+  anticipating: '道士 · 籤将落 / A stick is rising',
+  drawing: '道士 · 取籤 / The priest draws the stick',
+  fallen: '道士 · 呈上此籤 / The priest presents the stick',
+  reading: '道士 · 解籤 / The priest reads the scroll',
+}
+
 interface PriestStageProps {
   phase: TongPhase
   stickNumber?: number
@@ -151,7 +163,7 @@ export function PriestStage({ phase, stickNumber, reduceMotion }: PriestStagePro
   return (
     <figure className="priest-stage">
       <canvas ref={canvasRef} aria-label="Stylized 3D Taoist priest presenting the fortune stick" />
-      <figcaption>道士 · the priest presents the stick</figcaption>
+      <figcaption>{PRIEST_CAPTIONS[phase] ?? '道士 · 准备摇籤 / The priest prepares the cylinder'}</figcaption>
     </figure>
   )
 }

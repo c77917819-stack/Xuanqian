@@ -11,35 +11,38 @@ import { useAppState } from '../context/AppState'
 import { playAnticipate, playBambooClacks, playStickDrop, unlockAudio, vibrateShake } from '../lib/audio'
 import { motionPermissionState, requestMotionPermission, subscribeShake } from '../lib/motion'
 
-const PriestStage = lazy(() =>
-  import('../components/PriestStage').then((module) => ({ default: module.PriestStage })),
-)
 const TempleScene = lazy(() =>
   import('../components/TempleScene').then((module) => ({ default: module.TempleScene })),
 )
 
-function phaseCopy(phase: TongPhase): { title: string; lede: string; noteZh: string; noteEn: string } {
+function phaseCopy(phase: TongPhase): { title: string; titleZh?: string; lede: string; noteZh: string; noteEn: string; showSaying?: boolean } {
   switch (phase) {
     case 'incense':
       return {
-        title: 'Offering incense',
+        title: 'Offering Incense',
+        titleZh: '上香',
         lede: 'The priest lifts the sticks, lights the tips, and places them in the burner.',
         noteZh: '慈悲',
         noteEn: 'With kindness.',
+        showSaying: true,
       }
     case 'meditating':
       return {
-        title: 'Sitting in stillness',
+        title: 'Sitting in Stillness',
+        titleZh: '打坐',
         lede: 'After the smoke rises, the priest sits a moment — breath quiet, robe settled — before the cylinder.',
         noteZh: '道法自然 · 顺其自然',
         noteEn: 'The Dao follows what is natural.',
+        showSaying: true,
       }
     case 'shaking':
       return {
-        title: 'The sticks are rattling',
+        title: 'The Sticks Are Rattling',
+        titleZh: '摇籤',
         lede: 'Bamboo answers bamboo. Keep your question clear and light.',
         noteZh: '慈悲',
         noteEn: 'With kindness.',
+        showSaying: true,
       }
     case 'anticipating':
       return {
@@ -53,22 +56,24 @@ function phaseCopy(phase: TongPhase): { title: string; lede: string; noteZh: str
       return {
         title: 'One stick answers',
         lede: 'The priest presents the lot. The scroll will open next.',
-        noteZh: '贫道为你解此一签',
+        noteZh: '贫道为你解此一籤',
         noteEn: 'This humble priest will read this lot for you.',
       }
     case 'reading':
       return {
         title: 'Reading the lot',
         lede: 'The scroll unrolls. Poem and fortune level appear first; the inner reading stays sealed until unlocked.',
-        noteZh: '贫道为你解此一签',
+        noteZh: '贫道为你解此一籤',
         noteEn: 'This humble priest will read this lot for you.',
       }
     default:
       return {
-        title: 'Shake the 籤筒',
+        title: 'Shake the Cylinder',
+        titleZh: '摇籤',
         lede: 'Offer one question. On a phone, shake; on a computer, click or press and hold the cylinder.',
         noteZh: '慈悲',
         noteEn: 'With kindness.',
+        showSaying: false,
       }
   }
 }
@@ -242,10 +247,13 @@ export function Draw() {
         <Ambient intense ritual={phase !== 'ready'} draw />
       )}
       <section className="draw-stage">
-        <div className={hall3d ? 'draw-banner' : undefined}>
-          <p className="eyebrow">Step 2 of 3 · 上香搖籤</p>
-          <h1>{copy.title}</h1>
-          <Saying zh={copy.noteZh} en={copy.noteEn} />
+                <div className={hall3d ? 'draw-banner' : undefined}>
+          <p className="eyebrow">Step 2 of 3 · 上香摇籤</p>
+          <h1>
+            {copy.title}
+            {copy.titleZh ? <span className="draw-title-zh">{copy.titleZh}</span> : null}
+          </h1>
+          {copy.showSaying ? <Saying zh={copy.noteZh} en={copy.noteEn} /> : null}
           <p className="lede">{copy.lede}</p>
           {phase === 'meditating' ? (
             <p className="hall-scene-note">
@@ -253,7 +261,10 @@ export function Draw() {
             </p>
           ) : null}
           <p className="hero-note ask-echo">
-            {ask.category} · {ask.question}
+            <span className="ask-label">Your question / 所问</span>
+            <span className="ask-text">
+              {ask.category} · {ask.question.length > 90 ? ask.question.slice(0, 87) + '…' : ask.question}
+            </span>
           </p>
         </div>
 
@@ -279,9 +290,7 @@ export function Draw() {
               </div>
               <IncenseBurner />
             </div>
-            <Suspense fallback={null}>
-              <PriestStage phase={phase} stickNumber={stickNumber} reduceMotion={reduceMotion} />
-            </Suspense>
+            {/* 2D mode: illustration only, no crude WebGL doll beside 2D cylinder */}
           </div>
         ) : null}
 
@@ -302,11 +311,11 @@ export function Draw() {
                 }}
                 disabled={animating}
               >
-                {phase === 'ready' ? 'Shake the cylinder' : 'Drawing…'}
+                {phase === 'ready' ? 'Shake / 摇籤' : 'Drawing…'}
               </button>
               {phase === 'ready' ? (
                 <Link className="btn btn-ghost" to="/ask">
-                  Change the question
+                  Change the question / 修改问题
                 </Link>
               ) : null}
             </div>
@@ -334,11 +343,11 @@ export function Draw() {
               }}
               disabled={animating}
             >
-              {phase === 'ready' ? 'Shake the cylinder' : 'Drawing…'}
+              {phase === 'ready' ? 'Shake / 摇籤' : 'Drawing…'}
             </button>
             {phase === 'ready' ? (
               <Link className="btn btn-ghost" to="/ask">
-                Change the question
+                Change the question / 修改问题
               </Link>
             ) : null}
           </div>
