@@ -479,8 +479,8 @@ fieldset {
 }
 
 .ambient-draw .bagua-wrap {
-  top: 58%;
-  width: min(48vw, 300px);
+  top: 68%;
+  width: min(42vw, 260px);
 }
 
 .whisk {
@@ -1349,6 +1349,66 @@ blockquote {
   margin: 0 auto;
 }
 
+.draw-actions {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 8;
+  width: min(1040px, 100%);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.65rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
+  text-align: center;
+  background: #0a0c10;
+  border-top: 1px solid rgba(201, 162, 75, 0.24);
+  box-shadow: 0 -12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.draw-actions .action-row {
+  margin-top: 0.45rem;
+}
+
+.draw-page:not(.hall-3d) {
+  z-index: 4;
+  padding-top: 4.6rem;
+  padding-bottom: 11.5rem;
+}
+
+.draw-page:not(.hall-3d) .draw-actions .hero-note {
+  margin: 0 0 0.4rem;
+}
+
+.draw-page:not(.hall-3d) .priest-stage {
+  min-height: 0;
+}
+
+.draw-page:not(.hall-3d) .priest-stage canvas {
+  height: 210px;
+}
+
+.draw-page:not(.hall-3d) .hero-altar {
+  margin: 0.15rem 0 0;
+}
+
+.draw-page:not(.hall-3d) .qiantong-scene {
+  min-height: 300px;
+  height: 300px;
+  transform: scale(0.7);
+  transform-origin: center top;
+  margin-bottom: -90px;
+}
+
+.draw-page:not(.hall-3d) .qiantong-hit {
+  min-height: 300px;
+  height: auto;
+  transform: none;
+}
+
+.draw-page:not(.hall-3d) .face-upload {
+  margin-top: 3.2rem;
+  scroll-margin-bottom: 12rem;
+}
+
 .draw-rite {
   display: grid;
   grid-template-columns: minmax(220px, 300px) minmax(280px, 1fr);
@@ -1530,6 +1590,11 @@ blockquote {
   width: auto;
 }
 
+.face-upload-hold {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .saying {
   margin: 0.35rem 0 0.55rem;
   text-align: center;
@@ -1699,8 +1764,7 @@ blockquote {
     margin: 0.15rem 0;
   }
 
-  .hall-3d.draw-page .draw-banner .lede,
-  .hall-3d.draw-page .draw-banner .saying em {
+  .hall-3d.draw-page .draw-banner .lede {
     display: none;
   }
 
@@ -1740,7 +1804,60 @@ blockquote {
     height: 300px;
   }
 
+  .draw-page:not(.hall-3d) .draw-rite {
+    grid-template-columns: minmax(118px, 0.86fr) minmax(150px, 1.14fr);
+    align-items: end;
+    gap: 0.2rem;
+  }
+
+  .draw-page:not(.hall-3d) .priest-stage canvas {
+    height: 188px;
+  }
+
+  .draw-page:not(.hall-3d) .priest-stage figcaption {
+    font-size: 0.72rem;
+  }
+
+  .draw-page:not(.hall-3d) .hero-altar {
+    grid-template-columns: 1fr;
+  }
+
+  .draw-page:not(.hall-3d) .hero-altar .incense {
+    display: none;
+  }
+
+  .draw-page:not(.hall-3d) .qiantong-scene {
+    min-height: 300px;
+    height: 300px;
+    transform: scale(0.58);
+    transform-origin: center top;
+    margin-bottom: -126px;
+  }
+
+  .draw-page:not(.hall-3d) .qiantong-hit {
+    min-height: 300px;
+    height: auto;
+    transform: none;
+  }
+
+  .draw-page:not(.hall-3d) .draw-actions .hero-note {
+    display: none;
+  }
+
+  .draw-page:not(.hall-3d) {
+    padding-top: 1.4rem;
+    padding-bottom: 14rem;
+  }
+
+  .draw-page:not(.hall-3d) .face-upload {
+    margin-top: 6.5rem;
+  }
+
   .draw-page {
     padding-top: 2.6rem;
+  }
+
+  .draw-page:not(.hall-3d) {
+    padding-top: 1.4rem;
   }
 }

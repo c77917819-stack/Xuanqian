@@ -36,14 +36,6 @@ export function Draw() {
   }, [pending])
 
   useEffect(() => {
-    if (phase === 'ready' || hall3d) return
-    document.querySelector('.qiantong-scene')?.scrollIntoView({
-      block: 'center',
-      behavior: reduceMotion ? 'auto' : 'smooth',
-    })
-  }, [phase, reduceMotion, hall3d])
-
-  useEffect(() => {
     if (!pending && !started.current) navigate('/ask', { replace: true })
   }, [navigate, pending])
 
@@ -243,33 +235,65 @@ export function Draw() {
             </div>
           </div>
         )}
-        <div className={hall3d ? 'draw-dock' : undefined}>
-        <p className="hero-note">{motionNote}</p>
-        {motionPermissionState() === 'prompt' ? (
-          <button type="button" className="btn btn-ghost" onClick={() => void enableShake()}>
-            Enable shake
-          </button>
+        {hall3d ? (
+          <div className="draw-dock">
+            <p className="hero-note">{motionNote}</p>
+            {motionPermissionState() === 'prompt' ? (
+              <button type="button" className="btn btn-ghost" onClick={() => void enableShake()}>
+                Enable shake
+              </button>
+            ) : null}
+            <div className="action-row">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  void runSequence()
+                }}
+                disabled={phase !== 'ready'}
+              >
+                {phase === 'ready' ? 'Shake the cylinder' : 'Drawing…'}
+              </button>
+              {phase === 'ready' ? (
+                <Link className="btn btn-ghost" to="/ask">
+                  Change the question
+                </Link>
+              ) : null}
+            </div>
+            <div className={phase === 'ready' ? undefined : 'face-upload-hold'} aria-hidden={phase === 'ready' ? undefined : true}>
+              <FaceUpload />
+            </div>
+          </div>
         ) : null}
-        <div className="action-row">
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              void runSequence()
-            }}
-            disabled={phase !== 'ready'}
-          >
-            {phase === 'ready' ? 'Shake the cylinder' : 'Drawing…'}
-          </button>
-          {phase === 'ready' ? (
-            <Link className="btn btn-ghost" to="/ask">
-              Change the question
-            </Link>
-          ) : null}
-        </div>
-        {phase === 'ready' ? <FaceUpload /> : null}
-        </div>
+        {!hall3d && phase === 'ready' ? <FaceUpload /> : null}
       </section>
+      {hall3d ? null : (
+        <div className="draw-actions">
+          <p className="hero-note">{motionNote}</p>
+          {motionPermissionState() === 'prompt' ? (
+            <button type="button" className="btn btn-ghost" onClick={() => void enableShake()}>
+              Enable shake
+            </button>
+          ) : null}
+          <div className="action-row">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                void runSequence()
+              }}
+              disabled={phase !== 'ready'}
+            >
+              {phase === 'ready' ? 'Shake the cylinder' : 'Drawing…'}
+            </button>
+            {phase === 'ready' ? (
+              <Link className="btn btn-ghost" to="/ask">
+                Change the question
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      )}
     </main>
   )
 }
