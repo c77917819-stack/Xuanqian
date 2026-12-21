@@ -13,14 +13,20 @@ import type { Category } from '../types'
 export function Ask() {
   const { t } = useLocale()
   const navigate = useNavigate()
-  const { setPendingAsk, vip, freeDrawUsedToday, entitlements } = useAppState()
+  const { pending, setPendingAsk, vip, freeDrawUsedToday, entitlements } = useAppState()
   const [params] = useSearchParams()
   const initialCategory = useMemo(() => {
     const value = params.get('category')
     return CATEGORIES.some((item) => item.id === value) ? (value as Category) : 'love'
   }, [params])
-  const [question, setQuestion] = useState('')
-  const [category, setCategory] = useState<Category>(initialCategory)
+  // Coming back from the draw page ("Change the question") restores the pending question and category.
+  const restored = pending && pending.question ? pending : null
+  const [question, setQuestion] = useState(() => restored?.question ?? '')
+  const [category, setCategory] = useState<Category>(() =>
+    restored && CATEGORIES.some((item) => item.id === restored.category)
+      ? restored.category
+      : initialCategory,
+  )
   const [offering, setOffering] = useState(false)
   const [error, setError] = useState('')
 

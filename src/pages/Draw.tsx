@@ -257,6 +257,16 @@ export function Draw() {
       ? t(ledeBase + '.female')
       : t(ledeBase)
     : copy.lede
+  const stepKey: string =
+    phase === 'incense'
+      ? 'draw.step.incense'
+      : phase === 'meditating'
+        ? 'draw.step.meditate'
+        : phase === 'shaking' || phase === 'anticipating'
+          ? 'draw.step.shaking'
+          : phase === 'ready'
+            ? 'draw.step'
+            : 'draw.step.result'
   const animating = phase !== 'ready'
   const showShakeEnable = phase === 'ready' && motionPermissionState() === 'prompt'
 
@@ -282,7 +292,7 @@ export function Draw() {
       )}
       <section className="draw-stage">
                 <div className={hall3d ? 'draw-banner' : undefined}>
-          <p className="eyebrow">{t('draw.step')}</p>
+          <p className="eyebrow">{t(stepKey)}</p>
           <h1>{localizedTitle}</h1>
           {copy.showSaying ? <Saying zh={copy.noteZh} en={copy.noteEn} /> : null}
           <p className="lede">{localizedLede}</p>
@@ -327,7 +337,7 @@ export function Draw() {
           <div className="draw-dock">
             <p className="hero-note draw-dock-note">{motionNote}</p>
             {showShakeEnable ? (
-              <button type="button" className="btn btn-ghost" onClick={() => void enableShake()}>
+              <button type="button" className="btn btn-ghost draw-enable-shake" onClick={() => void enableShake()}>
                 {t('draw.enableShake')}
               </button>
             ) : null}
@@ -343,7 +353,7 @@ export function Draw() {
                 {phase === 'ready' ? t('draw.shake') : t('draw.drawing')}
               </button>
               {phase === 'ready' ? (
-                <Link className="btn btn-ghost" to="/ask">
+                <Link className="btn btn-ghost draw-change-link" to="/ask">
                   {t('draw.changeQuestion')}
                 </Link>
               ) : null}
@@ -371,7 +381,7 @@ export function Draw() {
           </div>
           <p className="hero-note">{motionNote}</p>
           {showShakeEnable ? (
-            <button type="button" className="btn btn-ghost" onClick={() => void enableShake()}>
+            <button type="button" className="btn btn-ghost draw-enable-shake" onClick={() => void enableShake()}>
               {t('draw.enableShake')}
             </button>
           ) : null}
@@ -387,7 +397,7 @@ export function Draw() {
               {phase === 'ready' ? t('draw.shake') : t('draw.drawing')}
             </button>
             {phase === 'ready' ? (
-              <Link className="btn btn-ghost" to="/ask">
+              <Link className="btn btn-ghost draw-change-link" to="/ask">
                 {t('draw.changeQuestion')}
               </Link>
             ) : null}

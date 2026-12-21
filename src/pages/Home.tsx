@@ -117,7 +117,7 @@ export function Home() {
         <Ambient intense />
       )}
 
-      <PriestGenderSwitch className="priest-gender-home" />
+      <PriestGenderSwitch portal className="priest-gender-home priest-gender-home-float" />
 
       <section className="hero hall home-hero" aria-labelledby="home-title">
         <div className="hall-copy home-hero-copy">
@@ -138,6 +138,7 @@ export function Home() {
             </Link>
           </div>
           <p className="home-trust-line">{t('home.trustLine')}</p>
+          <PriestGenderSwitch className="priest-gender-home priest-gender-home-card" />
         </div>
 
         {hall3d ? (

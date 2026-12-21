@@ -171,7 +171,7 @@ export function updateTemple(
   world.camera.position.y += (targetY - world.camera.position.y) * (reduceMotion ? 1 : 0.035)
   world.camera.position.x = (variant === 'draw' ? (mobile ? 0.05 : 0.22) : (mobile ? 0.15 : 0.45)) + sway
   const lookX = variant === 'draw' ? (mobile ? -0.05 : -0.55) : (mobile ? -0.15 : -0.25)
-  const lookY = phase === 'incense' ? (mobile ? 0.72 : 1.15) : drawing ? (mobile ? 0.7 : 1.2) : variant === 'draw' ? (mobile ? 0.62 : 1.22) : (mobile ? 1.55 : 1.25)
+  const lookY = phase === 'incense' ? (mobile ? 0.72 : 1.15) : drawing ? (mobile ? 0.7 : 1.2) : variant === 'draw' ? (mobile ? 0.62 : 1.22) : (mobile ? 1.15 : 1.25)
   const lookZ = variant === 'draw' ? 0.55 : 0.35
   world.camera.lookAt(lookX, lookY, lookZ)
 }
