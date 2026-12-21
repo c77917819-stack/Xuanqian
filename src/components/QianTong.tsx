@@ -1,6 +1,15 @@
 import type { CSSProperties } from 'react'
 
-export type TongPhase = 'idle' | 'ready' | 'shaking' | 'anticipating' | 'drawing' | 'fallen'
+export type TongPhase =
+  | 'idle'
+  | 'ready'
+  | 'incense'
+  | 'meditating'
+  | 'shaking'
+  | 'anticipating'
+  | 'drawing'
+  | 'fallen'
+  | 'reading'
 
 interface QianTongProps {
   phase: TongPhase
@@ -12,6 +21,8 @@ interface QianTongProps {
 const STICKS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 export function QianTong({ phase, stickNumber, onActivate, holdHint }: QianTongProps) {
+  const showStick =
+    phase === 'anticipating' || phase === 'drawing' || phase === 'fallen' || phase === 'reading'
   return (
     <div className={`qiantong-scene phase-${phase}`}>
       <button
@@ -44,13 +55,15 @@ export function QianTong({ phase, stickNumber, onActivate, holdHint }: QianTongP
             <div className="tong-base" />
           </div>
         </div>
-        {(phase === 'anticipating' || phase === 'drawing' || phase === 'fallen') && (
+        {showStick ? (
           <div
-            className={`drawn-stick ${phase === 'anticipating' ? 'is-rising' : ''} ${phase === 'fallen' ? 'is-fallen' : ''}`}
+            className={`drawn-stick ${phase === 'anticipating' ? 'is-rising' : ''} ${
+              phase === 'fallen' || phase === 'reading' ? 'is-fallen' : ''
+            }`}
           >
             <span className="drawn-stick-no">{stickNumber ?? '·'}</span>
           </div>
-        )}
+        ) : null}
       </button>
     </div>
   )

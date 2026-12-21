@@ -20,12 +20,12 @@ export interface TempleWorld {
 
 export function buildTemple(variant: 'home' | 'draw'): TempleWorld {
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color(0x0b0e14)
-  scene.fog = new THREE.FogExp2(0x0c1018, 0.028)
+  scene.background = new THREE.Color(0x1a2433)
+  scene.fog = new THREE.FogExp2(0x243044, 0.018)
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80)
-  camera.position.set(variant === 'draw' ? 0.35 : 0.1, variant === 'draw' ? 1.7 : 2.15, variant === 'draw' ? 7.4 : 9.2)
-  camera.lookAt(variant === 'draw' ? -0.55 : 0, variant === 'draw' ? 1.05 : 1.35, variant === 'draw' ? 0.55 : -0.8)
+  camera.position.set(variant === 'draw' ? 0.35 : 0.55, variant === 'draw' ? 1.7 : 2.05, variant === 'draw' ? 7.4 : 10.4)
+  camera.lookAt(variant === 'draw' ? -0.55 : -0.35, variant === 'draw' ? 1.05 : 1.25, variant === 'draw' ? 0.55 : 0.2)
 
   scene.add(new THREE.HemisphereLight(0xc9d4ea, 0x1a120c, 0.72))
   const key = new THREE.DirectionalLight(0xffe2b8, 1.25)
@@ -48,18 +48,22 @@ export function buildTemple(variant: 'home' | 'draw'): TempleWorld {
   scene.add(altar.group)
 
   let priest: PriestRig | null = null
-  if (variant === 'draw') {
-    priest = buildPriest()
+  priest = buildPriest()
+  if (variant === 'home') {
+    priest.root.position.set(-0.85, 0.02, 1.35)
+    priest.root.scale.setScalar(1.15)
+    priest.root.rotation.y = 0.18
+  } else {
     priest.root.position.set(-1.28, 0.02, 1.05)
     priest.root.scale.setScalar(1.2)
-    scene.add(priest.root)
-    const priestLight = new THREE.SpotLight(0xffe6c4, 3.4, 8, 0.78, 0.5, 1.15)
-    priestLight.position.set(-0.15, 3.4, 3.6)
-    priestLight.target = priest.root
-    const priestFill = new THREE.PointLight(0xffd2a0, 1.8, 5)
-    priestFill.position.set(-1.85, 1.7, 2.3)
-    scene.add(priestLight, priestLight.target, priestFill)
   }
+  scene.add(priest.root)
+  const priestLight = new THREE.SpotLight(0xffe6c4, variant === 'home' ? 2.6 : 3.4, 8, 0.78, 0.5, 1.15)
+  priestLight.position.set(-0.15, 3.4, 3.6)
+  priestLight.target = priest.root
+  const priestFill = new THREE.PointLight(0xffd2a0, variant === 'home' ? 1.35 : 1.8, 5)
+  priestFill.position.set(-1.85, 1.7, 2.3)
+  scene.add(priestLight, priestLight.target, priestFill)
 
   return {
     scene,
@@ -90,7 +94,7 @@ export function updateTemple(
   },
 ) {
   const { time, phase, reduceMotion, variant, mobile } = options
-  const drawing = phase === 'shaking' || phase === 'anticipating' || phase === 'drawing' || phase === 'fallen'
+  const drawing = phase === 'shaking' || phase === 'anticipating' || phase === 'drawing' || phase === 'fallen' || phase === 'reading'
 
   if (!reduceMotion) {
     world.bagua.rotation.y = time * 0.08
@@ -103,8 +107,8 @@ export function updateTemple(
       puff.position.y = puff.userData.baseY + cycle * 1.15
       puff.position.x = puff.userData.baseX + Math.sin(time * 1.4 + index) * 0.06
       const material = puff.material as THREE.MeshBasicMaterial
-      material.opacity = 0.28 * (1 - cycle)
-      puff.scale.setScalar(0.7 + cycle * 1.1)
+      material.opacity = 0.48 * (1 - cycle)
+      puff.scale.setScalar(0.85 + cycle * 1.35)
       puff.lookAt(world.camera.position)
     })
     world.flames.forEach((flame, index) => {
@@ -131,39 +135,45 @@ export function updateTemple(
   }
 
   if (world.priest) {
-    const target = PRIEST_POSES[phase] ?? PRIEST_POSES.ready
+    const targetPhase = variant === 'home' ? 'idle' : phase
+    const target = PRIEST_POSES[targetPhase] ?? PRIEST_POSES.ready
     easePose(world.pose, target, reduceMotion ? 1 : 0.08)
-    const baseY = world.priest.root.position.y
     applyPriestPose(world.priest, world.pose, time, reduceMotion, options.stickNumber)
-    world.priest.root.rotation.y = world.pose.turn
-    world.priest.root.position.x = mobile ? -0.58 : -1.28
-    world.priest.root.position.y = 0.02 + (reduceMotion ? 0 : Math.sin(time * 1.4) * 0.012)
+    const homeTurn = variant === 'home' ? 0.18 : 0
+    world.priest.root.rotation.y = homeTurn + world.pose.turn
+    if (variant === 'home') {
+      world.priest.root.position.x = mobile ? -0.35 : -0.85
+    } else {
+      world.priest.root.position.x = mobile ? -0.58 : -1.28
+    }
+    if (world.pose.sit < 0.2) {
+      world.priest.root.position.y += reduceMotion ? 0 : Math.sin(time * 1.4) * 0.012
+    }
     if (phase === 'shaking' && !reduceMotion) {
       world.priest.rightArm.rotation.x += Math.sin(time * 14) * 0.1
       world.priest.leftArm.rotation.x += Math.sin(time * 14 + 0.5) * 0.08
     }
-    void baseY
   }
 
-  const restZ = variant === 'draw' ? (mobile ? 6.7 : 6.5) : mobile ? 10.2 : 9.1
-  const closeZ = variant === 'draw' ? (mobile ? 5.9 : 5.6) : restZ
-  const targetZ = drawing ? closeZ : restZ
-  const targetY = drawing ? 1.7 : variant === 'draw' ? 1.85 : 2.15
-  const sway = reduceMotion ? 0 : Math.sin(time * 0.18) * 0.12
+  const restZ = variant === 'draw' ? (mobile ? 6.9 : 6.7) : mobile ? 11.0 : 10.2
+  const closeZ = variant === 'draw' ? (mobile ? 6.35 : 6.1) : restZ
+  const incenseZ = variant === 'draw' ? (mobile ? 6.5 : 6.3) : restZ
+  const targetZ = phase === 'incense' || phase === 'meditating' ? incenseZ : drawing ? closeZ : restZ
+  const targetY = phase === 'incense' ? 1.55 : drawing ? 1.65 : variant === 'draw' ? 1.85 : 2.0
+  const sway = reduceMotion || variant === 'home' ? 0 : Math.sin(time * 0.18) * 0.08
   world.camera.position.z += (targetZ - world.camera.position.z) * (reduceMotion ? 1 : 0.035)
   world.camera.position.y += (targetY - world.camera.position.y) * (reduceMotion ? 1 : 0.035)
-  world.camera.position.x = (variant === 'draw' ? 0.28 : 0) + sway
-  world.camera.lookAt(
-    variant === 'draw' ? (mobile ? -0.28 : -0.62) : 0,
-    drawing ? 1.42 : variant === 'draw' ? (mobile ? 1.78 : 1.42) : 1.35,
-    variant === 'draw' ? 0.45 : -0.8,
-  )
+  world.camera.position.x = (variant === 'draw' ? 0.22 : 0.45) + sway
+  const lookX = variant === 'draw' ? (mobile ? -0.22 : -0.55) : -0.25
+  const lookY = phase === 'incense' ? 1.15 : drawing ? 1.28 : variant === 'draw' ? (mobile ? 1.55 : 1.35) : 1.2
+  const lookZ = variant === 'draw' ? 0.55 : 0.35
+  world.camera.lookAt(lookX, lookY, lookZ)
 }
 
 function makeGround() {
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(16, 40),
-    new THREE.MeshStandardMaterial({ color: 0x16141a, roughness: 0.92 }),
+    new THREE.MeshStandardMaterial({ color: 0x2a3340, roughness: 0.88 }),
   )
   ground.rotation.x = -Math.PI / 2
   ground.position.y = 0
@@ -215,13 +225,19 @@ function makeHall() {
   hall.add(door)
 
   const plaque = new THREE.Mesh(
-    new THREE.BoxGeometry(1.7, 0.38, 0.06),
-    new THREE.MeshStandardMaterial({ color: 0x1a120e, roughness: 0.5 }),
+    new THREE.BoxGeometry(1.1, 1.1, 0.08),
+    new THREE.MeshStandardMaterial({ color: 0x1a120e, roughness: 0.5, map: daoPlaqueTexture() }),
   )
-  plaque.position.set(0, 2.45, -0.48)
+  plaque.position.set(0, 2.55, -0.48)
   hall.add(plaque)
+  const taiji = new THREE.Mesh(
+    new THREE.CircleGeometry(0.22, 32),
+    new THREE.MeshBasicMaterial({ map: baguaTexture(), transparent: true, opacity: 0.85 }),
+  )
+  taiji.position.set(0.95, 2.55, -0.42)
+  hall.add(taiji)
 
-  const pillarMat = new THREE.MeshStandardMaterial({ color: 0x8e241c, roughness: 0.48 })
+  const pillarMat = new THREE.MeshStandardMaterial({ color: 0x3a2a22, roughness: 0.62 })
   const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.35, metalness: 0.4 })
   for (const x of [-2.6, -1.3, 1.3, 2.6]) {
     const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 2.35, 14), pillarMat)
@@ -411,10 +427,10 @@ function makeAltar() {
     const burner = makeBurner()
     burner.position.set(x, 0.18, 1.15)
     group.add(burner)
-    for (let i = 0; i < 6; i += 1) {
+    for (let i = 0; i < 10; i += 1) {
       const puff = new THREE.Mesh(
         new THREE.PlaneGeometry(0.28, 0.28),
-        new THREE.MeshBasicMaterial({ map: cloudTexture(), transparent: true, opacity: 0.35, depthWrite: false }),
+        new THREE.MeshBasicMaterial({ map: cloudTexture(), transparent: true, opacity: 0.5, depthWrite: false }),
       )
       puff.position.set(x, 0.85, 1.15)
       puff.userData.baseX = x
@@ -431,15 +447,6 @@ function makeAltar() {
     flames.push(candle.flame)
     candleLights.push(candle.light)
     group.add(candle.light)
-  }
-
-  for (const x of [-2.7, 2.85]) {
-    const talisman = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.28, 0.7),
-      new THREE.MeshBasicMaterial({ map: talismanTexture(), side: THREE.DoubleSide }),
-    )
-    talisman.position.set(x, 2.15, 1.6)
-    group.add(talisman)
   }
 
   return { group, cylinder, hit, risingStick, smoke, flames, candleLights, sticks }
@@ -553,6 +560,27 @@ function cloudTexture() {
   return new THREE.CanvasTexture(canvas)
 }
 
+
+function daoPlaqueTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 256
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#1a120e'
+  ctx.fillRect(0, 0, 256, 256)
+  ctx.strokeStyle = '#c9a24b'
+  ctx.lineWidth = 8
+  ctx.strokeRect(18, 18, 220, 220)
+  ctx.fillStyle = '#e8d5a3'
+  ctx.font = 'bold 140px "Ma Shan Zheng", "Noto Serif SC", serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('道', 128, 138)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
 function baguaTexture() {
   const canvas = document.createElement('canvas')
   canvas.width = 512
@@ -622,32 +650,6 @@ function baguaTexture() {
   return texture
 }
 
-function talismanTexture() {
-  const canvas = document.createElement('canvas')
-  canvas.width = 128
-  canvas.height = 320
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return new THREE.CanvasTexture(canvas)
-  ctx.fillStyle = '#e6c15a'
-  ctx.fillRect(0, 0, 128, 320)
-  ctx.strokeStyle = '#8d221c'
-  ctx.lineWidth = 6
-  ctx.strokeRect(10, 10, 108, 300)
-  ctx.fillStyle = '#8d221c'
-  ctx.font = 'bold 54px serif'
-  ctx.textAlign = 'center'
-  ctx.fillText('敕', 64, 78)
-  ctx.lineWidth = 5
-  ctx.beginPath()
-  ctx.moveTo(64, 110)
-  ctx.lineTo(64, 250)
-  ctx.moveTo(36, 150)
-  ctx.lineTo(92, 150)
-  ctx.moveTo(40, 200)
-  ctx.quadraticCurveTo(64, 230, 90, 190)
-  ctx.stroke()
-  return new THREE.CanvasTexture(canvas)
-}
 
 export function disposeTemple(scene: THREE.Scene) {
   scene.traverse((object) => {

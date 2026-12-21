@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useAppState } from '../context/AppState'
 import { unlockAudio } from '../lib/audio'
@@ -7,6 +7,24 @@ export function Header() {
   const { muted, reduceMotion, hall3d, setMutedPref, setReduceMotionPref, setHallPref, vip, entitlements } =
     useAppState()
   const [open, setOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const settingsRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const onPointer = (event: MouseEvent) => {
+      if (!settingsRef.current) return
+      if (!settingsRef.current.contains(event.target as Node)) setSettingsOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSettingsOpen(false)
+    }
+    document.addEventListener('mousedown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [])
 
   return (
     <header className="site-header">
@@ -19,15 +37,69 @@ export function Header() {
           <em>玄籤道觀</em>
         </span>
       </NavLink>
-      <button
-        type="button"
-        className="nav-toggle"
-        aria-expanded={open}
-        aria-controls="site-nav"
-        onClick={() => setOpen((value) => !value)}
-      >
-        {open ? 'Close' : 'Menu'}
-      </button>
+      <div className="header-right">
+        {vip ? <span className="vip-pill">VIP</span> : null}
+        {!vip && entitlements.credits > 0 ? (
+          <span className="credit-pill">{entitlements.credits} credits</span>
+        ) : null}
+        <div className="header-settings" ref={settingsRef}>
+          <button
+            type="button"
+            className="icon-btn settings-toggle"
+            aria-expanded={settingsOpen}
+            aria-haspopup="true"
+            aria-controls="header-settings-menu"
+            title="Settings"
+            onClick={() => setSettingsOpen((value) => !value)}
+          >
+            Settings
+          </button>
+          {settingsOpen ? (
+            <div id="header-settings-menu" className="settings-menu" role="menu">
+              <button
+                type="button"
+                role="menuitem"
+                className="settings-item"
+                onClick={() => {
+                  void unlockAudio()
+                  setMutedPref(!muted)
+                }}
+                aria-pressed={muted}
+              >
+                {muted ? 'Unmute' : 'Mute'}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="settings-item"
+                onClick={() => setReduceMotionPref(!reduceMotion)}
+                aria-pressed={reduceMotion}
+              >
+                {reduceMotion ? 'Allow motion' : 'Reduce motion'}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="settings-item"
+                onClick={() => setHallPref(hall3d ? '2d' : '3d')}
+                aria-pressed={hall3d}
+                disabled={reduceMotion}
+              >
+                {hall3d ? 'Use 2D hall' : 'Use 3D hall'}
+              </button>
+            </div>
+          ) : null}
+        </div>
+        <button
+          type="button"
+          className="nav-toggle"
+          aria-expanded={open}
+          aria-controls="site-nav"
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? 'Close' : 'Menu'}
+        </button>
+      </div>
       <nav id="site-nav" className={`site-nav ${open ? 'is-open' : ''}`}>
         <NavLink to="/library" onClick={() => setOpen(false)}>
           Library
@@ -42,40 +114,6 @@ export function Header() {
           Saved draws
         </NavLink>
       </nav>
-      <div className="header-tools">
-        {vip ? <span className="vip-pill">VIP</span> : null}
-        {!vip && entitlements.credits > 0 ? (
-          <span className="credit-pill">{entitlements.credits} credits</span>
-        ) : null}
-        <button
-          type="button"
-          className="icon-btn"
-          onClick={() => {
-            void unlockAudio()
-            setMutedPref(!muted)
-          }}
-          aria-pressed={muted}
-        >
-          {muted ? 'Unmute' : 'Mute'}
-        </button>
-        <button
-          type="button"
-          className="icon-btn"
-          onClick={() => setReduceMotionPref(!reduceMotion)}
-          aria-pressed={reduceMotion}
-        >
-          {reduceMotion ? 'Allow motion' : 'Reduce motion'}
-        </button>
-        <button
-          type="button"
-          className="icon-btn"
-          onClick={() => setHallPref(hall3d ? '2d' : '3d')}
-          aria-pressed={hall3d}
-          disabled={reduceMotion}
-        >
-          {hall3d ? '2D hall' : '3D hall'}
-        </button>
-      </div>
     </header>
   )
 }

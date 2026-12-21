@@ -19,9 +19,9 @@ export interface PageMeta {
 
 export const PAGE_META: Record<string, PageMeta> = {
   home: {
-    title: 'Xuanqian · Taoist Temple Fortune Sticks',
+    title: 'Daoist Lot Drawing | Xuanqian',
     description:
-      'Ask a question in a Taoist-style hall, shake the bamboo cylinder, and draw an original temple lot with a Chinese poem, English rendering, and fortune level. For entertainment purposes only.',
+      'A Daoist-inspired lot-drawing experience for fun and reflection. Draw a bamboo lot, read an original poem, and pause for a moment. Entertainment only — not fortune-telling.',
     path: '/',
   },
   ask: {

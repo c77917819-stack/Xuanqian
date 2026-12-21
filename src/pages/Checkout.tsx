@@ -112,6 +112,15 @@ export function Checkout() {
 
   return (
     <main className="page checkout-page">
+      <p className="checkout-back">
+        <Link to="/pricing">&larr; Back to pricing</Link>
+        {drawId ? (
+          <>
+            {' · '}
+            <Link to={`/result/${drawId}`}>Back to reading</Link>
+          </>
+        ) : null}
+      </p>
       <Seo {...PAGE_META.checkout} />
       <Ambient />
       <section className="panel">

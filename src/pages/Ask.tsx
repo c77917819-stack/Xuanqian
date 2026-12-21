@@ -54,7 +54,7 @@ export function Ask() {
             <IncenseBurner active={offering || question.length > 0} />
           </div>
         </aside>
-        <div className="panel">
+        <div className="panel ask-first-screen">
         <p className="eyebrow">Step 1 of 3 · 問事</p>
         <h1>Offer incense, then ask</h1>
         <Saying zh="慈悲" en="With kindness. Ask one matter only." />

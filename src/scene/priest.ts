@@ -15,6 +15,9 @@ export interface PriestRig {
   whisk: THREE.Group
   stick: THREE.Group
   stickLabel: THREE.Mesh
+  incense: THREE.Group
+  incenseTips: THREE.Mesh[]
+  scroll: THREE.Group
   skull: THREE.Mesh
   features: THREE.Object3D[]
   lids: THREE.Mesh[]
@@ -23,6 +26,7 @@ export interface PriestRig {
   headTexture: THREE.CanvasTexture
   defaultSkin: THREE.Color
   chest: THREE.Mesh
+  skirt: THREE.Mesh
 }
 
 export interface PriestPose {
@@ -32,6 +36,9 @@ export interface PriestPose {
   rightLift: number
   present: number
   turn: number
+  sit: number
+  incense: number
+  scroll: number
 }
 
 const REST_POSE: PriestPose = {
@@ -41,15 +48,41 @@ const REST_POSE: PriestPose = {
   rightLift: 0.06,
   present: 0,
   turn: 0.06,
+  sit: 0,
+  incense: 0,
+  scroll: 0,
 }
 
 export const PRIEST_POSES: Record<TongPhase, PriestPose> = {
-  idle: REST_POSE,
-  ready: { bow: 0.03, rightArm: -0.28, leftArm: 0.24, rightLift: 0.1, present: 0, turn: 0.08 },
-  shaking: { bow: 0.16, rightArm: -1.05, leftArm: -0.88, rightLift: 0.48, present: 0, turn: 0.05 },
-  anticipating: { bow: 0.1, rightArm: -0.74, leftArm: -0.36, rightLift: 0.3, present: 0.18, turn: 0.08 },
-  drawing: { bow: 0.03, rightArm: -1.42, leftArm: -0.14, rightLift: 0.16, present: 0.7, turn: 0.02 },
-  fallen: { bow: -0.02, rightArm: -2.05, leftArm: 0.18, rightLift: 0.04, present: 1, turn: -0.06 },
+  idle: { ...REST_POSE, bow: 0.08, rightArm: -0.18, leftArm: 0.22, rightLift: 0.04, turn: 0.04 },
+  ready: { ...REST_POSE, bow: 0.03, rightArm: -0.28, leftArm: 0.24, rightLift: 0.1, turn: 0.08 },
+  incense: {
+    bow: 0.12,
+    rightArm: -1.55,
+    leftArm: -0.35,
+    rightLift: 0.55,
+    present: 0,
+    turn: 0.02,
+    sit: 0,
+    incense: 1,
+    scroll: 0,
+  },
+  meditating: {
+    bow: 0.08,
+    rightArm: -0.72,
+    leftArm: -0.72,
+    rightLift: 0.22,
+    present: 0,
+    turn: 0,
+    sit: 0.55,
+    incense: 0,
+    scroll: 0,
+  },
+  shaking: { bow: 0.16, rightArm: -1.05, leftArm: -0.88, rightLift: 0.48, present: 0, turn: 0.05, sit: 0, incense: 0, scroll: 0 },
+  anticipating: { bow: 0.1, rightArm: -0.74, leftArm: -0.36, rightLift: 0.3, present: 0.18, turn: 0.08, sit: 0, incense: 0, scroll: 0 },
+  drawing: { bow: 0.03, rightArm: -1.42, leftArm: -0.14, rightLift: 0.16, present: 0.7, turn: 0.02, sit: 0, incense: 0, scroll: 0 },
+  fallen: { bow: -0.02, rightArm: -2.05, leftArm: 0.18, rightLift: 0.04, present: 1, turn: -0.06, sit: 0, incense: 0, scroll: 0.15 },
+  reading: { bow: 0.04, rightArm: -1.1, leftArm: -0.85, rightLift: 0.4, present: 0.35, turn: 0.05, sit: 0, incense: 0, scroll: 1 },
 }
 
 const HEAD_RADIUS = 0.186
@@ -63,7 +96,7 @@ export function buildPriest(): PriestRig {
   const torso = new THREE.Group()
   root.add(torso)
 
-  const robeMap = clothTexture('#2a3d62', '#1a2944', '#d4b36a')
+  const robeMap = clothTexture('#1e3a6e', '#142848', '#c9a24b')
   const robe = new THREE.MeshPhysicalMaterial({
     map: robeMap,
     color: 0xffffff,
@@ -73,7 +106,7 @@ export function buildPriest(): PriestRig {
     sheenColor: new THREE.Color(0x9eb0d0),
     sheenRoughness: 0.42,
   })
-  const robeInner = new THREE.MeshStandardMaterial({ color: 0x41587e, roughness: 0.66 })
+  const robeInner = new THREE.MeshStandardMaterial({ color: 0x2a4a78, roughness: 0.66 })
   const gold = new THREE.MeshStandardMaterial({ color: 0xd7b56a, roughness: 0.28, metalness: 0.68 })
   const sash = new THREE.MeshPhysicalMaterial({
     color: 0x9c241c,
@@ -157,6 +190,12 @@ export function buildPriest(): PriestRig {
   const stick = makeStick()
   rightArm.add(stick.group)
 
+  const incense = makeIncense()
+  rightArm.add(incense.group)
+
+  const scroll = makeScroll()
+  leftArm.add(scroll)
+
   const shoeL = new THREE.Mesh(new THREE.SphereGeometry(0.078, 16, 12), shoe)
   shoeL.scale.set(0.7, 0.36, 1.4)
   shoeL.position.set(-0.12, 0.032, 0.1)
@@ -212,6 +251,9 @@ export function buildPriest(): PriestRig {
     whisk,
     stick: stick.group,
     stickLabel: stick.label,
+    incense: incense.group,
+    incenseTips: incense.tips,
+    scroll,
     skull,
     features: [features],
     lids,
@@ -220,6 +262,7 @@ export function buildPriest(): PriestRig {
     headTexture,
     defaultSkin: new THREE.Color(DEFAULT_SKIN),
     chest,
+    skirt,
   }
 }
 
@@ -254,17 +297,35 @@ export function applyPriestPose(
   stickNumber?: number,
 ) {
   const breath = reduceMotion ? 0 : Math.sin(time * 1.35)
-  priest.torso.rotation.x = pose.bow
+  const sit = pose.sit
+  priest.torso.rotation.x = pose.bow + sit * 0.35
+  priest.root.position.y = 0.02 - sit * 0.28
+  priest.skirt.scale.y = 1 - sit * 0.12
+  priest.skirt.scale.x = 1 + sit * 0.08
+  priest.skirt.scale.z = 1 + sit * 0.06
   priest.head.rotation.x = -pose.bow * 0.35 + (reduceMotion ? 0 : Math.sin(time * 0.7) * 0.018)
   priest.head.rotation.y = reduceMotion ? 0 : Math.sin(time * 0.45) * 0.028
   priest.rightArm.rotation.x = pose.rightArm + (reduceMotion ? 0 : Math.sin(time * 1.2) * 0.018)
   priest.leftArm.rotation.x = pose.leftArm + (reduceMotion ? 0 : Math.sin(time * 1.05 + 0.4) * 0.012)
   priest.rightArm.rotation.z = -0.16 - pose.rightLift
-  priest.chest.scale.y = 0.82 + breath * 0.014
+  priest.leftArm.rotation.z = 0.16 + pose.rightLift * 0.35 * sit
+  priest.chest.scale.y = 0.82 + breath * 0.018
+  priest.whisk.visible = pose.incense < 0.2 && pose.scroll < 0.5
   priest.whisk.rotation.z = 0.55 + (reduceMotion ? 0 : Math.sin(time * 1.8) * 0.06)
   priest.whisk.rotation.x = reduceMotion ? 0 : Math.sin(time * 1.3) * 0.035
-  priest.stick.visible = pose.present > 0.08
+  priest.stick.visible = pose.present > 0.08 && pose.scroll < 0.6
   priest.stick.scale.setScalar(0.55 + pose.present * 0.45)
+  priest.incense.visible = pose.incense > 0.08
+  priest.incense.scale.setScalar(0.6 + pose.incense * 0.45)
+  priest.incense.rotation.x = -0.4 - pose.incense * 0.5
+  priest.incenseTips.forEach((tip, index) => {
+    const mat = tip.material as THREE.MeshBasicMaterial
+    mat.opacity = 0.55 + Math.sin(time * 10 + index) * 0.25
+    tip.scale.y = 0.9 + Math.sin(time * 12 + index) * 0.2
+  })
+  priest.scroll.visible = pose.scroll > 0.08
+  priest.scroll.scale.set(0.3 + pose.scroll * 0.7, 0.3 + pose.scroll * 0.7, 0.3 + pose.scroll * 0.7)
+  priest.scroll.rotation.z = -0.2 + pose.scroll * 0.15
   const blink = !reduceMotion && priest.features[0]?.visible && Math.sin(time * 0.85) > 0.992
   priest.lids.forEach((lid) => {
     lid.scale.y = blink ? 1 : 0.08
@@ -280,6 +341,9 @@ export function easePose(pose: PriestPose, target: PriestPose, amount: number) {
   pose.rightLift += (target.rightLift - pose.rightLift) * amount
   pose.present += (target.present - pose.present) * amount
   pose.turn += (target.turn - pose.turn) * amount
+  pose.sit += (target.sit - pose.sit) * amount
+  pose.incense += (target.incense - pose.incense) * amount
+  pose.scroll += (target.scroll - pose.scroll) * amount
 }
 
 function sculptHead() {
@@ -506,6 +570,49 @@ function addHand(arm: THREE.Group, skin: THREE.Material, side: number) {
   thumb.rotation.z = side * 0.85
   thumb.rotation.x = 0.35
   arm.add(thumb)
+}
+
+
+function makeIncense() {
+  const group = new THREE.Group()
+  group.position.set(0.02, -0.92, 0.06)
+  group.visible = false
+  const wood = new THREE.MeshStandardMaterial({ color: 0xc4a574, roughness: 0.55 })
+  const tips: THREE.Mesh[] = []
+  for (let i = 0; i < 3; i += 1) {
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.007, 0.42, 6), wood)
+    stick.position.set((i - 1) * 0.014, -0.12, 0.01)
+    stick.rotation.z = (i - 1) * 0.04
+    group.add(stick)
+    const tip = new THREE.Mesh(
+      new THREE.SphereGeometry(0.012, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xff8a3a, transparent: true, opacity: 0.8 }),
+    )
+    tip.position.set((i - 1) * 0.014, 0.1, 0.01)
+    group.add(tip)
+    tips.push(tip)
+  }
+  return { group, tips }
+}
+
+function makeScroll() {
+  const group = new THREE.Group()
+  group.position.set(-0.02, -0.88, 0.05)
+  group.visible = false
+  const paper = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.42, 0.28),
+    new THREE.MeshStandardMaterial({ color: 0xf0e2c8, roughness: 0.7, side: THREE.DoubleSide }),
+  )
+  paper.rotation.y = 0.15
+  group.add(paper)
+  const rodMat = new THREE.MeshStandardMaterial({ color: 0x6b3a22, roughness: 0.45 })
+  for (const y of [-0.15, 0.15]) {
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.46, 8), rodMat)
+    rod.rotation.z = Math.PI / 2
+    rod.position.y = y
+    group.add(rod)
+  }
+  return group
 }
 
 function makeWhisk(gold: THREE.Material) {

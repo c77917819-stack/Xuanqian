@@ -9,7 +9,6 @@ import { QianTong, type TongPhase } from '../components/QianTong'
 import { PAGE_META } from '../seo/site'
 import { useAppState } from '../context/AppState'
 import { playAnticipate, playBambooClacks, playStickDrop, unlockAudio, vibrateShake } from '../lib/audio'
-import { webglAvailable } from '../lib/hall'
 import { motionPermissionState, requestMotionPermission, subscribeShake } from '../lib/motion'
 
 const PriestStage = lazy(() =>
@@ -18,6 +17,61 @@ const PriestStage = lazy(() =>
 const TempleScene = lazy(() =>
   import('../components/TempleScene').then((module) => ({ default: module.TempleScene })),
 )
+
+function phaseCopy(phase: TongPhase): { title: string; lede: string; noteZh: string; noteEn: string } {
+  switch (phase) {
+    case 'incense':
+      return {
+        title: 'Offering incense',
+        lede: 'The priest lifts the sticks, lights the tips, and places them in the burner.',
+        noteZh: '慈悲',
+        noteEn: 'With kindness.',
+      }
+    case 'meditating':
+      return {
+        title: 'Sitting in stillness',
+        lede: 'After the smoke rises, the priest sits a moment — breath quiet, robe settled — before the cylinder.',
+        noteZh: '道法自然 · 顺其自然',
+        noteEn: 'The Dao follows what is natural.',
+      }
+    case 'shaking':
+      return {
+        title: 'The sticks are rattling',
+        lede: 'Bamboo answers bamboo. Keep your question clear and light.',
+        noteZh: '慈悲',
+        noteEn: 'With kindness.',
+      }
+    case 'anticipating':
+      return {
+        title: 'One stick is choosing you',
+        lede: 'A single lot rises from the cylinder.',
+        noteZh: '慈悲',
+        noteEn: 'With kindness.',
+      }
+    case 'drawing':
+    case 'fallen':
+      return {
+        title: 'One stick answers',
+        lede: 'The priest presents the lot. The scroll will open next.',
+        noteZh: '贫道为你解此一签',
+        noteEn: 'This humble priest will read this lot for you.',
+      }
+    case 'reading':
+      return {
+        title: 'Reading the lot',
+        lede: 'The scroll unrolls. Poem and fortune level appear first; the inner reading stays sealed until unlocked.',
+        noteZh: '贫道为你解此一签',
+        noteEn: 'This humble priest will read this lot for you.',
+      }
+    default:
+      return {
+        title: 'Shake the 籤筒',
+        lede: 'Offer one question. On a phone, shake; on a computer, click or press and hold the cylinder.',
+        noteZh: '慈悲',
+        noteEn: 'With kindness.',
+      }
+  }
+}
 
 export function Draw() {
   const navigate = useNavigate()
@@ -30,6 +84,7 @@ export function Draw() {
   const [ask, setAsk] = useState(pending)
   const started = useRef(false)
   const holdTimer = useRef<number | null>(null)
+  const resultId = useRef<string | null>(null)
 
   useEffect(() => {
     if (pending) setAsk(pending)
@@ -60,6 +115,7 @@ export function Draw() {
     }
     setStickNumber(record.stickNumber)
     setPendingAsk(null)
+    resultId.current = record.id
 
     if (reduceMotion) {
       setPhase('fallen')
@@ -67,23 +123,24 @@ export function Draw() {
       return
     }
 
-    setPhase('shaking')
-    playBambooClacks(1400)
-    vibrateShake()
+    setPhase('incense')
+    window.setTimeout(() => setPhase('meditating'), 2200)
+    window.setTimeout(() => {
+      setPhase('shaking')
+      playBambooClacks(1400)
+      vibrateShake()
+    }, 3800)
     window.setTimeout(() => {
       setPhase('anticipating')
       playAnticipate()
-    }, 1400)
+    }, 5200)
     window.setTimeout(() => {
       setPhase('drawing')
       playStickDrop()
-    }, 1900)
-    window.setTimeout(() => {
-      setPhase('fallen')
-    }, 3200)
-    window.setTimeout(() => {
-      finishToResult(record.id)
-    }, 4500)
+    }, 5700)
+    window.setTimeout(() => setPhase('fallen'), 7000)
+    window.setTimeout(() => setPhase('reading'), 8200)
+    window.setTimeout(() => finishToResult(record.id), 9800)
   }, [ask, createDraw, finishToResult, navigate, pending, reduceMotion, setPendingAsk])
 
   useEffect(() => {
@@ -161,14 +218,9 @@ export function Draw() {
     )
   }
 
-  const title =
-    phase === 'ready'
-      ? 'Shake the 籤筒'
-      : phase === 'shaking'
-        ? 'The sticks are rattling'
-        : phase === 'anticipating'
-          ? 'One stick is choosing you'
-          : 'One stick answers'
+  const copy = phaseCopy(phase)
+  const animating = phase !== 'ready'
+  const showShakeEnable = phase === 'ready' && motionPermissionState() === 'prompt'
 
   return (
     <main className={`page draw-page phase-${phase} ${hall3d ? 'hall-3d' : ''}`}>
@@ -191,36 +243,30 @@ export function Draw() {
       )}
       <section className="draw-stage">
         <div className={hall3d ? 'draw-banner' : undefined}>
-        <p className="eyebrow">Step 2 of 3 · 上香搖籤</p>
-        <h1>{title}</h1>
-        <p className="lede">{ask.question}</p>
-        {phase === 'ready' ? <Saying zh="道友吉祥" en="Blessings, friend." /> : null}
-        {phase === 'shaking' || phase === 'anticipating' ? (
-          <Saying zh="慈悲" en="With kindness." />
-        ) : null}
-        {phase === 'drawing' || phase === 'fallen' ? (
-          <Saying zh="贫道为你解此一签" en="This humble priest will read this lot for you." />
-        ) : null}
-        {hall3d ? (
-          <p className="hall-scene-note">The priest stands by the 籤筒. Tap the cylinder in the hall, or use the button below.</p>
-        ) : null}
+          <p className="eyebrow">Step 2 of 3 · 上香搖籤</p>
+          <h1>{copy.title}</h1>
+          <Saying zh={copy.noteZh} en={copy.noteEn} />
+          <p className="lede">{copy.lede}</p>
+          {phase === 'meditating' ? (
+            <p className="hall-scene-note">
+              静坐片刻，气息绵长 / A short sit: breath even, sleeves quiet, waiting on the lot.
+            </p>
+          ) : null}
+          <p className="hero-note ask-echo">
+            {ask.category} · {ask.question}
+          </p>
         </div>
-        {hall3d ? null : (
+
+        {!hall3d ? (
           <div className="draw-rite">
-            {webglAvailable() ? (
-              <Suspense fallback={<div className="priest-stage priest-fallback" aria-hidden="true" />}>
-                <PriestStage phase={phase} stickNumber={stickNumber} reduceMotion={reduceMotion} />
-              </Suspense>
-            ) : (
-              <PriestPortrait />
-            )}
+            <PriestPortrait />
             <div className="hero-altar">
-              <IncenseBurner active />
+              <IncenseBurner />
               <div
-                className="tong-controls"
                 onPointerDown={onHoldStart}
                 onPointerUp={onHoldEnd}
                 onPointerLeave={onHoldEnd}
+                onPointerCancel={onHoldEnd}
               >
                 <QianTong
                   phase={phase}
@@ -228,17 +274,21 @@ export function Draw() {
                   onActivate={() => {
                     void runSequence()
                   }}
-                  holdHint="Shake, tap, hold, or press Enter to draw a fortune stick"
+                  holdHint={motionNote}
                 />
               </div>
-              <IncenseBurner active />
+              <IncenseBurner />
             </div>
+            <Suspense fallback={null}>
+              <PriestStage phase={phase} stickNumber={stickNumber} reduceMotion={reduceMotion} />
+            </Suspense>
           </div>
-        )}
+        ) : null}
+
         {hall3d ? (
           <div className="draw-dock">
             <p className="hero-note">{motionNote}</p>
-            {motionPermissionState() === 'prompt' ? (
+            {showShakeEnable ? (
               <button type="button" className="btn btn-ghost" onClick={() => void enableShake()}>
                 Enable shake
               </button>
@@ -250,7 +300,7 @@ export function Draw() {
                 onClick={() => {
                   void runSequence()
                 }}
-                disabled={phase !== 'ready'}
+                disabled={animating}
               >
                 {phase === 'ready' ? 'Shake the cylinder' : 'Drawing…'}
               </button>
@@ -261,7 +311,7 @@ export function Draw() {
               ) : null}
             </div>
             <div className={phase === 'ready' ? undefined : 'face-upload-hold'} aria-hidden={phase === 'ready' ? undefined : true}>
-              <FaceUpload />
+              {phase === 'ready' ? <FaceUpload /> : null}
             </div>
           </div>
         ) : null}
@@ -270,7 +320,7 @@ export function Draw() {
       {hall3d ? null : (
         <div className="draw-actions">
           <p className="hero-note">{motionNote}</p>
-          {motionPermissionState() === 'prompt' ? (
+          {showShakeEnable ? (
             <button type="button" className="btn btn-ghost" onClick={() => void enableShake()}>
               Enable shake
             </button>
@@ -282,7 +332,7 @@ export function Draw() {
               onClick={() => {
                 void runSequence()
               }}
-              disabled={phase !== 'ready'}
+              disabled={animating}
             >
               {phase === 'ready' ? 'Shake the cylinder' : 'Drawing…'}
             </button>

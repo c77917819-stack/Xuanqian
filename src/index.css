@@ -1862,3 +1862,293 @@ blockquote {
     padding-top: 1.4rem;
   }
 }
+
+/* --- local rework: header settings, home hero, mobile acceptance --- */
+.site-header {
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: auto;
+}
+.header-settings {
+  position: relative;
+}
+.settings-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.35rem);
+  min-width: 10.5rem;
+  padding: 0.35rem;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(201, 162, 75, 0.35);
+  background: rgba(14, 15, 18, 0.96);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  z-index: 20;
+  display: grid;
+  gap: 0.2rem;
+}
+.settings-item {
+  text-align: left;
+  color: var(--paper);
+  background: transparent;
+  border: 0;
+  border-radius: 0.45rem;
+  padding: 0.45rem 0.6rem;
+}
+.settings-item:hover,
+.settings-item[aria-pressed='true'] {
+  background: rgba(201, 162, 75, 0.16);
+}
+.settings-item:disabled {
+  opacity: 0.45;
+}
+.header-tools {
+  display: none;
+}
+.home-hero-copy {
+  max-width: 34rem;
+}
+.home-hero-copy h1 span {
+  display: block;
+}
+.home-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 1rem 0 0.55rem;
+}
+.home-trust-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.home-scene-skeleton {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%, #2a3a4e 0%, #121820 70%);
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+.home-page.scene-ready .home-scene-skeleton {
+  opacity: 0;
+}
+.skeleton-gate,
+.skeleton-priest,
+.skeleton-smoke {
+  position: absolute;
+  border-radius: 999px;
+  background: rgba(203, 191, 168, 0.08);
+}
+.skeleton-gate { width: 55vw; height: 18vh; left: 22vw; top: 22vh; border-radius: 0.5rem; }
+.skeleton-priest { width: 10vw; height: 28vh; left: 28vw; top: 40vh; }
+.skeleton-smoke { width: 4vw; height: 12vh; left: 48vw; top: 42vh; }
+.home-step-cards,
+.home-lot-grid,
+.home-trust-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.home-step-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.home-step-cards li,
+.home-lot-grid a,
+.home-trust-list li {
+  border: 1px solid rgba(201, 162, 75, 0.22);
+  border-radius: 0.85rem;
+  padding: 0.85rem 0.95rem;
+  background: rgba(27, 31, 42, 0.55);
+}
+.home-step-cards strong,
+.home-lot-grid strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+.home-step-cards span,
+.home-lot-grid em {
+  color: var(--muted);
+  font-style: normal;
+}
+.home-lot-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.home-lot-grid a {
+  display: grid;
+  gap: 0.35rem;
+  color: inherit;
+  text-decoration: none;
+  min-height: 100%;
+}
+.home-guide-tip {
+  position: fixed;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.home-guide-tip .home-guide-card {
+  pointer-events: auto;
+}
+.home-guide-card {
+  width: min(100%, 26rem);
+  border-radius: 1rem;
+  border: 1px solid rgba(201, 162, 75, 0.35);
+  background: rgba(18, 22, 30, 0.96);
+  padding: 1.1rem 1.2rem;
+}
+.home-guide-card .btn { margin-right: 0.5rem; margin-top: 0.5rem; }
+.home-2d-gate,
+.home-2d-priest {
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  opacity: 0.75;
+  font-family: "Ma Shan Zheng", serif;
+}
+.home-continue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.2rem;
+  align-items: center;
+}
+.unlock-sticky {
+  display: grid;
+  gap: 0.55rem;
+}
+.checkout-back {
+  margin: 0 0 0.75rem;
+}
+.face-upload-hold {
+  display: none;
+}
+.draw-page.phase-incense .draw-banner,
+.draw-page.phase-meditating .draw-banner,
+.draw-page.phase-shaking .draw-banner,
+.draw-page.phase-anticipating .draw-banner,
+.draw-page.phase-drawing .draw-banner,
+.draw-page.phase-fallen .draw-banner,
+.draw-page.phase-reading .draw-banner {
+  pointer-events: none;
+}
+@media (max-width: 767px) {
+  .site-header {
+    flex-wrap: nowrap;
+  }
+  .site-nav {
+    order: 5;
+  }
+  .header-right {
+    width: auto;
+  }
+  .header-tools {
+    display: none !important;
+  }
+  .home-step-cards,
+  .home-lot-grid {
+    grid-template-columns: 1fr;
+  }
+  .home-hero-copy {
+    padding-bottom: 0.4rem;
+  }
+  .home-hero-copy h1 {
+    font-size: 1.55rem;
+    line-height: 1.25;
+  }
+  .home-cta-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hall-3d.home-page .home-scene-spacer {
+    min-height: 34vh;
+  }
+  .ask-layout {
+    display: flex;
+    flex-direction: column;
+  }
+  .ask-aside {
+    order: 2;
+  }
+  .ask-first-screen {
+    order: 1;
+  }
+  .ask-incense-mobile {
+    display: none;
+  }
+  .ask-first-screen .ask-form textarea {
+    min-height: 4.5rem;
+  }
+  .ask-first-screen .category-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+  }
+  .ask-first-screen .category-chip span {
+    display: none;
+  }
+  .ask-first-screen .lede {
+    display: none;
+  }
+  .unlock-sticky {
+    position: sticky;
+    bottom: 0.6rem;
+    z-index: 8;
+    padding: 0.55rem;
+    border-radius: 0.8rem;
+    background: rgba(14, 15, 18, 0.92);
+    border: 1px solid rgba(201, 162, 75, 0.28);
+    backdrop-filter: blur(8px);
+  }
+  .hall-3d.draw-page .draw-banner {
+    max-height: 34vh;
+    overflow: auto;
+  }
+  .hall-3d.draw-page .draw-dock {
+    padding-bottom: calc(0.6rem + env(safe-area-inset-bottom));
+  }
+}
+
+
+/* mobile overlay clearance for 3D priest */
+@media (max-width: 767px) {
+  .hall-3d.home-page .hall-copy,
+  .hall-3d.home-page .home-hero-copy {
+    background: rgba(10, 12, 18, 0.55);
+    backdrop-filter: blur(4px);
+    max-height: none;
+    padding: 0.7rem 0.8rem 0.55rem;
+  }
+  .hall-3d.draw-page .draw-banner {
+    max-height: 28vh;
+    overflow: auto;
+    background: rgba(10, 12, 18, 0.62);
+  }
+  .hall-3d.draw-page .draw-banner .ask-echo,
+  .hall-3d.draw-page .draw-banner .lede {
+    display: none;
+  }
+  .hall-3d.draw-page .draw-dock {
+    background: rgba(10, 12, 18, 0.72);
+  }
+  .hall-3d.draw-page.phase-incense .draw-banner,
+  .hall-3d.draw-page.phase-meditating .draw-banner,
+  .hall-3d.draw-page.phase-shaking .draw-banner,
+  .hall-3d.draw-page.phase-drawing .draw-banner,
+  .hall-3d.draw-page.phase-fallen .draw-banner,
+  .hall-3d.draw-page.phase-reading .draw-banner {
+    max-height: 22vh;
+  }
+  .hall-3d .temple-stage canvas {
+    opacity: 1;
+  }
+}

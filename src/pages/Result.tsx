@@ -176,7 +176,8 @@ export function Result() {
               <p className="eyebrow">The inner reading is sealed</p>
               <h3>Unlock your reading {price}</h3>
               {!entitlements.firstPurchaseUsed ? <p>First-time price $1.99, then $2.99.</p> : null}
-              <button
+                            <div className="unlock-sticky">
+<button
                 type="button"
                 className="btn btn-primary"
                 onClick={() => {
@@ -187,6 +188,7 @@ export function Result() {
                 {entitlements.credits > 0 ? 'Use 1 reading credit' : `Unlock your reading ${price}`}
               </button>
               <Link to="/pricing">See packs and VIP</Link>
+              </div>
             </div>
           </div>
         )}

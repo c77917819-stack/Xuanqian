@@ -13,6 +13,7 @@ interface TempleSceneProps {
   reduceMotion: boolean
   onFail: () => void
   onCylinder?: () => void
+  onReady?: () => void
 }
 
 export function TempleScene({
@@ -22,6 +23,7 @@ export function TempleScene({
   reduceMotion,
   onFail,
   onCylinder,
+  onReady,
 }: TempleSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const phaseRef = useRef(phase)
@@ -29,6 +31,7 @@ export function TempleScene({
   const reduceRef = useRef(reduceMotion)
   const cylinderRef = useRef(onCylinder)
   const failRef = useRef(onFail)
+  const readyRef = useRef(onReady)
 
   useEffect(() => {
     phaseRef.current = phase
@@ -36,7 +39,8 @@ export function TempleScene({
     reduceRef.current = reduceMotion
     cylinderRef.current = onCylinder
     failRef.current = onFail
-  }, [phase, stickNumber, reduceMotion, onCylinder, onFail])
+    readyRef.current = onReady
+  }, [phase, stickNumber, reduceMotion, onCylinder, onFail, onReady])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -58,6 +62,7 @@ export function TempleScene({
     const world = buildTemple(variant)
     const clock = new THREE.Clock()
     let disposed = false
+    let readySent = false
 
     const applyFace = async () => {
       if (!world.priest) return
@@ -115,6 +120,10 @@ export function TempleScene({
         mobile: window.innerWidth < 768,
       })
       renderer.render(world.scene, world.camera)
+      if (!readySent) {
+        readySent = true
+        readyRef.current?.()
+      }
     }
 
     const tick = () => {
