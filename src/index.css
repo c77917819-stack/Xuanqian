@@ -3557,3 +3557,427 @@ html[lang^='en'] .ask-echo .ask-label::after {
     width: 100%;
   }
 }
+
+/* === homepage review 2026-12-22: 3D hero + solid ink content area === */
+#temple-root,
+.home-scene-skeleton {
+  transition: opacity 0.45s ease;
+}
+body.home-past-hero #temple-root,
+body.home-past-hero .home-scene-skeleton {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Solid near-black ink band under the hero; full-bleed so no 3D shows at the sides. */
+.home-page .home-content {
+  position: relative;
+  z-index: 2;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  margin-top: 1.2rem;
+  padding: 3rem 1rem 3.4rem;
+  background-color: #0a0c12;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(201, 162, 75, 0.07), transparent 46%),
+    repeating-linear-gradient(0deg, rgba(243, 235, 221, 0.014) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(243, 235, 221, 0.01) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #0c0f17 0%, #090b10 100%);
+  border-top: 1px solid rgba(201, 162, 75, 0.32);
+  box-shadow: 0 -28px 48px -12px rgba(6, 8, 12, 0.9);
+}
+.home-page .home-content-inner {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  display: grid;
+  gap: 2.4rem;
+}
+.home-content .panel {
+  background-color: #11141c;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(243, 235, 221, 0.018) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #13172280, #10131b);
+  border: 1px solid rgba(201, 162, 75, 0.34);
+  border-radius: 0.9rem;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 1.6rem 1.8rem;
+}
+.home-content .panel h2 {
+  margin-top: 0;
+  letter-spacing: 0.06em;
+}
+.home-content .home-continue {
+  justify-content: center;
+  padding: 0.8rem 1.2rem;
+}
+
+/* Steps: three compact rows, small number on the left */
+.home-content .home-step-cards {
+  grid-template-columns: 1fr;
+  gap: 0;
+  max-width: 46rem;
+  margin: 0 auto;
+}
+.home-content .home-step-cards li {
+  display: grid;
+  grid-template-columns: 2.1rem 1fr;
+  gap: 0.9rem;
+  align-items: start;
+  text-align: left;
+  padding: 0.7rem 0.2rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.home-content .home-step-cards li + li {
+  border-top: 1px solid rgba(201, 162, 75, 0.16);
+}
+.home-step-num {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 162, 75, 0.6);
+  color: var(--gold);
+  font-family: Cinzel, serif;
+  font-size: 0.95rem;
+}
+.home-step-text strong {
+  display: inline;
+  margin: 0 0.5rem 0 0;
+  color: var(--paper);
+}
+.home-step-text > span {
+  color: var(--muted);
+}
+
+/* Library preview: small seal left, text left-aligned */
+.home-content .home-lot-grid {
+  gap: 0.7rem;
+}
+.home-content .home-lot-grid a {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+  gap: 0.8rem;
+  text-align: left;
+  padding: 0.65rem 0.8rem;
+  background: #0e1118;
+  border: 1px solid rgba(201, 162, 75, 0.24);
+  border-radius: 0.6rem;
+}
+.home-content .home-lot-grid a:hover {
+  border-color: rgba(201, 162, 75, 0.55);
+}
+.home-content .home-lot-grid .level-seal {
+  width: 44px;
+  height: 44px;
+  font-size: 1.05rem;
+}
+.home-lot-text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.home-content .home-lot-grid strong {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+}
+.home-content .home-lot-grid em {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+/* VIP + pricing: one restrained strip */
+.home-content .home-vip-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 1rem 2rem;
+  align-items: center;
+  text-align: left;
+  padding: 1.1rem 1.6rem;
+}
+.home-vip-strip h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+}
+.home-vip-strip p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.home-vip-strip-side {
+  border-left: 1px solid rgba(201, 162, 75, 0.22);
+  padding-left: 1.6rem;
+}
+.home-vip-strip-links {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.3rem !important;
+}
+
+/* Trust list: quiet row */
+.home-content .home-trust-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  text-align: left;
+}
+.home-content .home-trust-list li {
+  background: transparent;
+  border: 0;
+  border-left: 1px solid rgba(201, 162, 75, 0.35);
+  border-radius: 0;
+  padding: 0.2rem 0 0.2rem 0.9rem;
+}
+
+/* FAQ accordion */
+.home-content .home-faq-list {
+  max-width: 52rem;
+  margin: 0 auto;
+  text-align: left;
+  display: grid;
+  gap: 0;
+}
+.home-faq-item {
+  border-bottom: 1px solid rgba(201, 162, 75, 0.18);
+  padding: 0.15rem 0;
+}
+.home-faq-item summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0.2rem;
+  pointer-events: auto;
+}
+.home-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.home-faq-item summary::after {
+  content: '+';
+  color: var(--gold);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.home-faq-item[open] summary::after {
+  content: '−';
+}
+.home-faq-item summary h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  color: var(--gold);
+}
+.home-faq-item p {
+  margin: 0 0 0.8rem;
+  padding: 0 0.2rem;
+  color: var(--muted);
+}
+
+/* Saved draws */
+.home-content .saved-draws {
+  background-color: #11141c;
+}
+
+/* Floating back-to-top / start draw */
+.home-float-actions {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 25;
+  display: flex;
+  gap: 0.45rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: rgba(10, 12, 18, 0.94);
+  border: 1px solid rgba(201, 162, 75, 0.4);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+}
+.home-float-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.3rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 162, 75, 0.45);
+  background: transparent;
+  color: var(--paper);
+  font-size: 0.84rem;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.home-float-primary {
+  background: linear-gradient(180deg, #e0c36a, var(--gold));
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+/* Footer: disclaimer / links + email / renewal note */
+.site-footer .disclaimer {
+  max-width: 46rem;
+  margin: 0.6rem auto 0.8rem;
+}
+.site-footer .legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin: 0 auto 0.7rem;
+}
+.site-footer .footer-renewal {
+  max-width: 40rem;
+  margin: 0.4rem auto 0;
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+body:has(.home-page) .site-footer {
+  background: #090b10;
+  border-top: 1px solid rgba(201, 162, 75, 0.22);
+}
+
+/* Hero buttons: one primary, one secondary, equal and modest height */
+.home-page .home-cta-row .btn {
+  min-height: 2.6rem;
+  padding: 0.5rem 1.15rem;
+  white-space: nowrap;
+}
+.home-page .home-continue-btn {
+  min-height: 2.3rem;
+}
+.home-page .home-trust-line {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+/* Lighter gear and Menu pills */
+.icon-btn.settings-toggle {
+  width: 2rem;
+  height: 2rem;
+  border-color: rgba(201, 162, 75, 0.28);
+  background: transparent;
+  opacity: 0.85;
+}
+.nav-toggle {
+  border-color: rgba(201, 162, 75, 0.28);
+  background: transparent;
+}
+
+@media (min-width: 900px) {
+  .hall-3d.home-page .home-hero {
+    min-height: calc(100vh - 7rem);
+  }
+}
+
+@media (max-width: 899px) {
+  .home-page .home-content {
+    margin-top: 0.8rem;
+    padding: 1.8rem 0.75rem 2.2rem;
+  }
+  .home-page .home-content-inner {
+    gap: 1.2rem;
+  }
+  .home-content .panel {
+    padding: 1rem 0.95rem;
+  }
+  .home-content .home-lot-grid {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .home-content .home-lot-grid a {
+    grid-template-columns: 42px 1fr;
+    padding: 0.5rem 0.65rem;
+  }
+  .home-content .home-lot-grid .level-seal {
+    width: 42px;
+    height: 42px;
+  }
+  .home-content .home-vip-strip {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+    padding: 0.95rem;
+  }
+  .home-vip-strip-side {
+    border-left: 0;
+    border-top: 1px solid rgba(201, 162, 75, 0.22);
+    padding: 0.6rem 0 0;
+  }
+  .home-content .home-trust-list {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .home-float-actions {
+    right: 0.6rem;
+    bottom: calc(0.6rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Phone hero: 3D band about 40–50% of the first screen, copy + CTA fully visible */
+@media (max-width: 899px) {
+  .hall-3d.home-page .home-hero {
+    grid-template-rows: minmax(36svh, 42svh) auto;
+    min-height: 0;
+    padding-bottom: calc(0.6rem + env(safe-area-inset-bottom));
+  }
+  .hall-3d.home-page .home-scene-spacer {
+    min-height: 36svh;
+  }
+  .hall-3d.home-page .home-hero-copy {
+    background: rgba(9, 11, 17, 0.86);
+  }
+  .hall-3d.home-page .home-cta-row {
+    flex-direction: row;
+    flex-wrap: nowrap;
+  }
+  .hall-3d.home-page .home-cta-row .btn {
+    width: auto;
+    flex: 1 1 0;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.7rem;
+    font-size: 0.9rem;
+  }
+  .hall-3d.home-page .home-continue-last {
+    margin: 0.4rem 0 0.1rem;
+  }
+  .hall-3d.home-page .home-continue-btn {
+    width: 100%;
+    min-height: 2.3rem;
+  }
+  .home-page .home-trust-line {
+    font-size: 0.72rem;
+  }
+}
+@media (max-width: 389px) {
+  .hall-3d.home-page .home-hero {
+    grid-template-rows: minmax(34svh, 40svh) auto;
+  }
+  .hall-3d.home-page .home-scene-spacer {
+    min-height: 34svh;
+  }
+  .hall-3d.home-page .home-cta-row .btn {
+    font-size: 0.82rem;
+    padding: 0.4rem 0.5rem;
+  }
+}
+
+
+/* float actions: keep clear of right-aligned strip text */
+.home-float-actions { right: auto; left: 50%; transform: translateX(-50%); }
+.home-content { padding-bottom: 5rem; }
+
+/* float actions render in <body> so the footer cannot cover them; sit at the right edge */
+.home-float-actions { left: auto; right: 1rem; transform: none; flex-direction: column; align-items: stretch; border-radius: 1rem; }
+.home-float-btn { justify-content: center; }
+@media (max-width: 899px) {
+  .home-float-actions { right: 0.6rem; }
+}
+@media (max-width: 899px) {
+  /* phone: one slim row so the floating entry covers as little text as possible */
+  .home-float-actions { flex-direction: row; border-radius: 999px; padding: 0.22rem; gap: 0.3rem; }
+  .home-float-btn { min-height: 2rem; padding: 0.2rem 0.7rem; font-size: 0.78rem; }
+}
+body:has(.home-float-actions) .site-footer { padding-bottom: 5.5rem; }

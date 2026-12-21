@@ -15,6 +15,8 @@ interface TempleSceneProps {
   onFail: () => void
   onCylinder?: () => void
   onReady?: () => void
+  /** When true the render loop stops (e.g. homepage hero scrolled out of view). */
+  paused?: boolean
 }
 
 export function TempleScene({
@@ -25,6 +27,7 @@ export function TempleScene({
   onFail,
   onCylinder,
   onReady,
+  paused = false,
 }: TempleSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const phaseRef = useRef(phase)
@@ -33,6 +36,13 @@ export function TempleScene({
   const cylinderRef = useRef(onCylinder)
   const failRef = useRef(onFail)
   const readyRef = useRef(onReady)
+  const pausedRef = useRef(paused)
+  const resumeRef = useRef<(() => void) | null>(null)
+
+  useEffect(() => {
+    pausedRef.current = paused
+    if (!paused) resumeRef.current?.()
+  }, [paused])
 
   useEffect(() => {
     phaseRef.current = phase
@@ -155,11 +165,24 @@ export function TempleScene({
       }
     }
 
+    let running = false
     const tick = () => {
       if (disposed) return
+      if (pausedRef.current) {
+        // Hero is off screen: stop scheduling frames until it comes back.
+        running = false
+        frame = 0
+        return
+      }
       if (!document.hidden) renderFrame()
       frame = requestAnimationFrame(tick)
     }
+    const start = () => {
+      if (disposed || running || pausedRef.current) return
+      running = true
+      frame = requestAnimationFrame(tick)
+    }
+    resumeRef.current = start
 
     const onContextLost = (event: Event) => {
       event.preventDefault()
@@ -168,10 +191,11 @@ export function TempleScene({
     canvas.addEventListener('webglcontextlost', onContextLost)
 
     renderFrame()
-    frame = requestAnimationFrame(tick)
+    start()
 
     return () => {
       disposed = true
+      resumeRef.current = null
       stopFace()
       stopGender()
       cancelAnimationFrame(frame)

@@ -16,10 +16,10 @@ export function Footer() {
         <Link to="/privacy">{t('footer.privacy')}</Link>
         <a href="mailto:c77917819@gmail.com">c77917819@gmail.com</a>
       </p>
-      <p className="fine-print">
+      <p className="fine-print footer-renewal">
         VIP subscriptions auto-renew monthly or yearly until cancelled. Cancel before the renewal
-        date to avoid the next charge. Contact the email above for cancellation help
-        until live PayPal billing is connected.
+        date to avoid the next charge. For cancellation help, contact{' '}
+        <a href="mailto:c77917819@gmail.com">c77917819@gmail.com</a>.
       </p>
     </footer>
   )

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import { Ambient, IncenseBurner } from '../components/Ambient'
 import { QianTong } from '../components/QianTong'
@@ -47,6 +48,49 @@ export function Home() {
   const [countdown, setCountdown] = useState(() => formatCountdown(msUntilNextFreeDraw()))
   const [guideOpen, setGuideOpen] = useState(false)
   const [sceneReady, setSceneReady] = useState(false)
+  const [pastHero, setPastHero] = useState(false)
+  const contentRef = useRef<HTMLDivElement>(null)
+  // Open the first two FAQ items once; uncontrolled afterwards so re-renders don't reset toggles.
+  const openByDefault = (node: HTMLDetailsElement | null) => {
+    if (node && !node.dataset.init) {
+      node.dataset.init = '1'
+      node.open = true
+    }
+  }
+
+  // Pause and fade the fixed 3D hall once the content area below the hero has moved up past
+  // roughly the middle of the viewport. On phones the content starts inside the first screen,
+  // so "content intersects" alone would hide the hero scene.
+  useEffect(() => {
+    const target = contentRef.current
+    if (!target) return
+    let raf = 0
+    const check = () => {
+      raf = 0
+      const top = target.getBoundingClientRect().top
+      setPastHero(top < window.innerHeight * 0.5)
+    }
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(check)
+    }
+    check()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    const observer =
+      typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(schedule, { threshold: [0, 0.5, 1] })
+    observer?.observe(target)
+    return () => {
+      if (raf) cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      observer?.disconnect()
+    }
+  }, [sceneReady])
+
+  useEffect(() => {
+    document.body.classList.toggle('home-past-hero', pastHero)
+    return () => document.body.classList.remove('home-past-hero')
+  }, [pastHero])
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -78,7 +122,11 @@ export function Home() {
   }
 
   return (
-    <main className={`page home-page ${hall3d ? 'hall-3d' : ''} ${sceneReady ? 'scene-ready' : 'scene-loading'}`}>
+    <main
+      className={`page home-page ${hall3d ? 'hall-3d' : ''} ${sceneReady ? 'scene-ready' : 'scene-loading'} ${
+        pastHero ? 'past-hero' : ''
+      }`}
+    >
       <Seo
         {...PAGE_META.home}
         jsonLd={[
@@ -123,6 +171,7 @@ export function Home() {
               reduceMotion={reduceMotion}
               onFail={() => setHallFailed(true)}
               onReady={() => setSceneReady(true)}
+              paused={pastHero}
             />
           </Suspense>
         </>
@@ -152,7 +201,7 @@ export function Home() {
             )}
             {needsPricing ? (
               <Link className="btn btn-ghost" to="/library">
-                {t('home.ctaSecondary')}
+                {t('home.ctaLibraryShort')}
               </Link>
             ) : (
               <Link className="btn btn-ghost" to="/pricing">
@@ -184,6 +233,8 @@ export function Home() {
         )}
       </section>
 
+      <div className="home-content" ref={contentRef}>
+      <div className="home-content-inner">
       {(!lastDrawId || !freeDrawUsedToday || vip) && (
         <section className="panel home-continue" aria-label="Continue">
           {!freeDrawUsedToday ? (
@@ -211,18 +262,23 @@ export function Home() {
       <section className="panel home-steps" aria-labelledby="steps-title">
         <h2 id="steps-title">{t('home.stepsTitle')}</h2>
         <ol className="home-step-cards">
-          <li>
-            <strong>{t('home.step1')}</strong>
-            <span>{t('home.step1Body')}</span>
-          </li>
-          <li>
-            <strong>{t('home.step2')}</strong>
-            <span>{t('home.step2Body')}</span>
-          </li>
-          <li>
-            <strong>{t('home.step3')}</strong>
-            <span>{t('home.step3Body')}</span>
-          </li>
+          {(
+            [
+              ['home.step1', 'home.step1Body'],
+              ['home.step2', 'home.step2Body'],
+              ['home.step3', 'home.step3Body'],
+            ] as const
+          ).map(([title, body], index) => (
+            <li key={title}>
+              <span className="home-step-num" aria-hidden="true">
+                {index + 1}
+              </span>
+              <span className="home-step-text">
+                <strong>{t(title).replace(/^\d+\s*·\s*/, '')}</strong>
+                <span>{t(body)}</span>
+              </span>
+            </li>
+          ))}
         </ol>
       </section>
 
@@ -236,10 +292,12 @@ export function Home() {
               <li key={stick.number}>
                 <Link to={`/library/${stick.number}`}>
                   <span className="level-seal">{stick.level}</span>
-                  <strong>
-                    Lot {stick.number} · {stick.titleEn}
-                  </strong>
-                  <em>{stick.poemEn[0]}</em>
+                  <span className="home-lot-text">
+                    <strong>
+                      Lot {stick.number} · {stick.titleEn}
+                    </strong>
+                    <em>{stick.poemEn[0]}</em>
+                  </span>
                 </Link>
               </li>
             )
@@ -250,23 +308,18 @@ export function Home() {
         </p>
       </section>
 
-      <section className="panel home-vip-daily" aria-labelledby="daily-title">
-        <h2 id="daily-title">{t('home.dailyTitle')}</h2>
-        <p>
-          {t('home.dailyBody')}
-        </p>
-        {!vip ? (
-          <p className="center-note">
-            <Link to="/pricing">{t('home.seeVip')}</Link>
+      <section className="panel home-vip-strip" aria-labelledby="daily-title">
+        <div className="home-vip-strip-main">
+          <h2 id="daily-title">{t('home.dailyTitle')}</h2>
+          <p>{t('home.dailyBody')}</p>
+        </div>
+        <div className="home-vip-strip-side">
+          <p className="home-vip-strip-price">{t('home.pricingLine')}</p>
+          <p className="home-vip-strip-links">
+            {!vip ? <Link to="/pricing">{t('home.seeVip')}</Link> : null}
+            <Link to="/pricing">{t('home.seePricing')}</Link>
           </p>
-        ) : null}
-      </section>
-
-      <section className="panel home-pricing-line" aria-label="Pricing summary">
-        <p>
-          {t('home.pricingLine')}{' '}
-          <Link to="/pricing">{t('home.seePricing')}</Link>
-        </p>
+        </div>
       </section>
 
       <section className="panel home-trust" aria-labelledby="trust-title">
@@ -284,17 +337,46 @@ export function Home() {
       <section className="panel home-faq" aria-labelledby="home-faq-title">
         <h2 id="home-faq-title">{t('home.faqTitle')}</h2>
         <div className="faq-list home-faq-list">
-          {FAQ_ITEMS.slice(0, 5).map((item) => (
-            <article key={item.q}>
-              <h3>{item.q}</h3>
+          {FAQ_ITEMS.slice(0, 5).map((item, index) => (
+            <details key={item.q} className="home-faq-item" ref={index < 2 ? openByDefault : undefined}>
+              <summary>
+                <h3>{item.q}</h3>
+              </summary>
               <p>{item.a}</p>
-            </article>
+            </details>
           ))}
         </div>
         <p className="center-note">
           <Link to="/faq">{t('home.moreFaq')}</Link>
         </p>
       </section>
+
+      </div>
+      </div>
+
+      {pastHero ? createPortal(
+        <nav className="home-float-actions" aria-label={t('home.quickNav')}>
+          <button
+            type="button"
+            className="home-float-btn"
+            onClick={() =>
+              window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
+            }
+          >
+            ↑ {t('home.backToTop')}
+          </button>
+          {needsPricing ? (
+            <Link className="home-float-btn home-float-primary" to="/pricing">
+              {t('home.ctaUnlock')}
+            </Link>
+          ) : (
+            <button type="button" className="home-float-btn home-float-primary" onClick={goAsk}>
+              {t('home.startDraw')}
+            </button>
+          )}
+        </nav>,
+        document.body,
+      ) : null}
 
       {guideOpen ? (
         <aside className="home-guide-tip" aria-labelledby="guide-title">
