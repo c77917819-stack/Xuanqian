@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Ambient, IncenseBurner } from '../components/Ambient'
 import { QianTong } from '../components/QianTong'
 import { Saying } from '../components/Saying'
+import { PriestGenderSwitch } from '../components/PriestGenderSwitch'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
 import { useLocale } from '../context/Locale'
@@ -115,6 +116,8 @@ export function Home() {
       ) : (
         <Ambient intense />
       )}
+
+      <PriestGenderSwitch className="priest-gender-home" />
 
       <section className="hero hall home-hero" aria-labelledby="home-title">
         <div className="hall-copy home-hero-copy">

@@ -3,6 +3,8 @@ import * as THREE from 'three'
 import type { TongPhase } from './QianTong'
 import { applyPriestLikeness, applyPriestPose, buildPriest, easePose, PRIEST_POSES, type PriestPose } from '../scene/priest'
 import { faceCanvasFromDataUrl, loadPriestFace, subscribePriestFace } from '../lib/faceLikeness'
+import { loadPriestGender, subscribePriestGender } from '../lib/priestGender'
+import { useLocale } from '../context/Locale'
 
 const PRIEST_CAPTIONS: Partial<Record<TongPhase, string>> = {
   idle: '道士 · 静候 / The priest waits',
@@ -16,6 +18,18 @@ const PRIEST_CAPTIONS: Partial<Record<TongPhase, string>> = {
   reading: '道士 · 解籤 / The priest reads the scroll',
 }
 
+const PRIESTESS_CAPTIONS: Partial<Record<TongPhase, string>> = {
+  idle: '女道士 · 静候 / The priestess waits',
+  ready: '女道士 · 准备摇籤 / The priestess prepares the cylinder',
+  incense: '女道士 · 上香 / The priestess offers incense',
+  meditating: '女道士 · 打坐 / The priestess sits in stillness',
+  shaking: '女道士 · 摇籤 / The priestess shakes the cylinder',
+  anticipating: '女道士 · 籤将落 / A stick is rising',
+  drawing: '女道士 · 取籤 / The priestess draws the stick',
+  fallen: '女道士 · 呈上此籤 / The priestess presents the stick',
+  reading: '女道士 · 解籤 / The priestess reads the scroll',
+}
+
 interface PriestStageProps {
   phase: TongPhase
   stickNumber?: number
@@ -23,6 +37,8 @@ interface PriestStageProps {
 }
 
 export function PriestStage({ phase, stickNumber, reduceMotion }: PriestStageProps) {
+  const { locale } = useLocale()
+  const [gender, setGender] = useState(() => loadPriestGender())
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const phaseRef = useRef(phase)
   const stickRef = useRef(stickNumber)
@@ -70,7 +86,7 @@ export function PriestStage({ phase, stickNumber, reduceMotion }: PriestStagePro
     candle.position.set(0.7, 0.7, 1.1)
     scene.add(key, fill, rim, candle)
 
-    const priest = buildPriest()
+    let priest = buildPriest(loadPriestGender())
     scene.add(priest.root)
 
     const pose: PriestPose = { ...PRIEST_POSES.ready }
@@ -97,6 +113,16 @@ export function PriestStage({ phase, stickNumber, reduceMotion }: PriestStagePro
       void applyFace()
     })
     void applyFace()
+    const stopGender = subscribePriestGender((next) => {
+      setGender(next)
+      if (next === priest.gender) return
+      scene.remove(priest.root)
+      disposePriestRoot(priest.root)
+      priest = buildPriest(next)
+      scene.add(priest.root)
+      void applyFace()
+      redrawRef.current?.()
+    })
 
     const resize = () => {
       const width = canvas.clientWidth || 280
@@ -144,6 +170,7 @@ export function PriestStage({ phase, stickNumber, reduceMotion }: PriestStagePro
     return () => {
       disposed = true
       stopFace()
+      stopGender()
       redrawRef.current = null
       cancelAnimationFrame(frame)
       observer.disconnect()
@@ -154,22 +181,41 @@ export function PriestStage({ phase, stickNumber, reduceMotion }: PriestStagePro
 
   if (failed) {
     return (
-      <div className="priest-stage priest-fallback" role="img" aria-label="Taoist priest of the hall">
-        <span>道士</span>
+      <div className="priest-stage priest-fallback" role="img" aria-label={gender === 'female' ? 'Taoist priestess of the hall' : 'Taoist priest of the hall'}>
+        <span>{gender === 'female' ? '女道士' : '道士'}</span>
       </div>
     )
   }
 
   return (
     <figure className="priest-stage">
-      <canvas ref={canvasRef} aria-label="Stylized 3D Taoist priest presenting the fortune stick" />
-      <figcaption>{PRIEST_CAPTIONS[phase] ?? '道士 · 准备摇籤 / The priest prepares the cylinder'}</figcaption>
+      <canvas ref={canvasRef} aria-label={gender === 'female' ? 'Stylized 3D Taoist priestess presenting the fortune stick' : 'Stylized 3D Taoist priest presenting the fortune stick'} />
+      <figcaption>{captionFor(gender, locale, phase)}</figcaption>
     </figure>
   )
 }
 
 function disposeScene(scene: THREE.Scene) {
   scene.traverse((object) => {
+    if (object instanceof THREE.Mesh) {
+      object.geometry.dispose()
+      const material = object.material
+      if (Array.isArray(material)) material.forEach((item) => item.dispose())
+      else material.dispose()
+    }
+  })
+}
+
+function captionFor(gender: 'male' | 'female', locale: 'en' | 'zh', phase: TongPhase) {
+  const table = gender === 'female' ? PRIESTESS_CAPTIONS : PRIEST_CAPTIONS
+  const fallback = gender === 'female' ? '女道士 · 准备摇籤 / The priestess prepares the cylinder' : '道士 · 准备摇籤 / The priest prepares the cylinder'
+  const text = table[phase] ?? fallback
+  const [zh, en] = text.split(' / ')
+  return locale === 'zh' ? zh : (en ?? zh)
+}
+
+function disposePriestRoot(root: THREE.Object3D) {
+  root.traverse((object) => {
     if (object instanceof THREE.Mesh) {
       object.geometry.dispose()
       const material = object.material

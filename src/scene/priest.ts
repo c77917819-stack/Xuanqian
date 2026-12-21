@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import type { PriestGender } from '../lib/priestGender'
 import type { TongPhase } from '../components/QianTong'
 
 export interface LikenessEyes {
@@ -27,6 +28,7 @@ export interface PriestRig {
   defaultSkin: THREE.Color
   chest: THREE.Mesh
   skirt: THREE.Mesh
+  gender: PriestGender
 }
 
 export interface PriestPose {
@@ -96,7 +98,7 @@ const EYE_X = 0.046
 const EYE_Y = 0.016
 const DEFAULT_SKIN = '#e0b394'
 
-export function buildPriest(): PriestRig {
+export function buildPriest(gender: PriestGender = 'male'): PriestRig {
   const root = new THREE.Group()
   const torso = new THREE.Group()
   root.add(torso)
@@ -226,7 +228,7 @@ export function buildPriest(): PriestRig {
   headTexture.minFilter = THREE.LinearFilter
   headTexture.magFilter = THREE.LinearFilter
   headTexture.generateMipmaps = false
-  paintDefaultFace(headCanvas, DEFAULT_SKIN)
+  paintDefaultFace(headCanvas, DEFAULT_SKIN, gender)
   const headMat = new THREE.MeshPhysicalMaterial({
     map: headTexture,
     roughness: 0.46,
@@ -235,7 +237,7 @@ export function buildPriest(): PriestRig {
     sheenRoughness: 0.55,
   })
 
-  const skull = new THREE.Mesh(sculptHead(), headMat)
+  const skull = new THREE.Mesh(sculptHead(gender), headMat)
   head.add(skull)
 
   addEar(head, skin, -1)
@@ -245,8 +247,14 @@ export function buildPriest(): PriestRig {
   const lids = addFaceFeatures(features)
   head.add(features)
 
-  addHair(head, hair)
-  addDaojin(head, lacquer, hair, gold)
+  if (gender === 'female') {
+    addFemaleHair(head, hair)
+    addFemaleDaojin(head, lacquer, gold)
+    softenFemaleFigure(torso, neck, head)
+  } else {
+    addHair(head, hair)
+    addDaojin(head, lacquer, hair, gold)
+  }
 
   return {
     root,
@@ -269,6 +277,7 @@ export function buildPriest(): PriestRig {
     defaultSkin: new THREE.Color(DEFAULT_SKIN),
     chest,
     skirt,
+    gender,
   }
 }
 
@@ -283,7 +292,7 @@ export function applyPriestLikeness(
     item.visible = showFeatures
   })
   if (!face) {
-    paintDefaultFace(priest.headCanvas, DEFAULT_SKIN)
+    paintDefaultFace(priest.headCanvas, DEFAULT_SKIN, priest.gender)
     priest.headTexture.needsUpdate = true
     priest.skinMats.forEach((item) => item.color.copy(priest.defaultSkin))
     return
@@ -355,7 +364,7 @@ export function easePose(pose: PriestPose, target: PriestPose, amount: number) {
   pose.scroll += (target.scroll - pose.scroll) * amount
 }
 
-function sculptHead() {
+function sculptHead(gender: PriestGender = 'male') {
   const geometry = new THREE.SphereGeometry(HEAD_RADIUS, 72, 56)
   const position = geometry.attributes.position
   for (let i = 0; i < position.count; i += 1) {
@@ -368,8 +377,9 @@ function sculptHead() {
 
     if (ny < -0.02) {
       const jaw = Math.min(1, (-0.02 - ny) / 0.98)
-      x *= 1 - jaw * 0.26
-      z *= 1 - jaw * 0.05
+      // Priestess: narrower, softer jaw and chin so the face reads feminine.
+      x *= 1 - jaw * (gender === 'female' ? 0.4 : 0.26)
+      z *= 1 - jaw * (gender === 'female' ? 0.09 : 0.05)
     }
     if (ny < -0.62) {
       const chin = Math.min(1, (-0.62 - ny) / 0.38)
@@ -855,7 +865,7 @@ function faceLandmarks(size: number) {
   return { left, right, nose, mouth, chin, cx: size * 0.25 }
 }
 
-function paintDefaultFace(canvas: HTMLCanvasElement, skin: string) {
+function paintDefaultFace(canvas: HTMLCanvasElement, skin: string, gender: PriestGender = 'male') {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   const size = canvas.width
@@ -878,6 +888,17 @@ function paintDefaultFace(canvas: HTMLCanvasElement, skin: string) {
   ctx.ellipse(marks.right.x + 8, marks.nose.y + 18, 22, 12, 0, 0, Math.PI * 2)
   ctx.fill()
 
+  if (gender === 'female') {
+    paintFemaleBrow(ctx, marks.left.x, marks.left.y - 36, -1)
+    paintFemaleBrow(ctx, marks.right.x, marks.right.y - 36, 1)
+    paintLidLine(ctx, marks.left.x, marks.left.y, -1)
+    paintLidLine(ctx, marks.right.x, marks.right.y, 1)
+    paintLashes(ctx, marks.left.x, marks.left.y, -1)
+    paintLashes(ctx, marks.right.x, marks.right.y, 1)
+    paintNose(ctx, marks.cx, marks.left.y, marks.nose.y)
+    paintFemaleMouth(ctx, marks.cx, marks.mouth.y)
+    return
+  }
   paintBrow(ctx, marks.left.x, marks.left.y - 34, -1)
   paintBrow(ctx, marks.right.x, marks.right.y - 34, 1)
   paintLidLine(ctx, marks.left.x, marks.left.y, -1)
@@ -1105,4 +1126,140 @@ function parseHex(hex: string) {
     g: Number.parseInt(value.slice(2, 4), 16) || 170,
     b: Number.parseInt(value.slice(4, 6), 16) || 140,
   }
+}
+
+// ---------- 女道士 (priestess) ----------
+
+function paintFemaleBrow(ctx: CanvasRenderingContext2D, x: number, y: number, side: number) {
+  ctx.strokeStyle = '#2c211c'
+  ctx.lineWidth = 5
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.moveTo(x - side * 24, y + 7)
+  ctx.quadraticCurveTo(x - side * 2, y - 9, x + side * 27, y + 1)
+  ctx.stroke()
+}
+
+function paintLashes(ctx: CanvasRenderingContext2D, x: number, y: number, side: number) {
+  ctx.strokeStyle = 'rgba(40, 26, 22, 0.8)'
+  ctx.lineWidth = 3
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.ellipse(x, y, 23, 12, side * -0.06, Math.PI * 1.1, Math.PI * 1.9)
+  ctx.stroke()
+  // small outer flick
+  ctx.lineWidth = 2.2
+  ctx.beginPath()
+  ctx.moveTo(x + side * 21, y - 4)
+  ctx.lineTo(x + side * 27, y - 9)
+  ctx.stroke()
+}
+
+function paintFemaleMouth(ctx: CanvasRenderingContext2D, cx: number, y: number) {
+  ctx.fillStyle = 'rgba(206, 112, 108, 0.32)'
+  ctx.beginPath()
+  ctx.ellipse(cx - 30, y - 22, 16, 9, 0, 0, Math.PI * 2)
+  ctx.ellipse(cx + 30, y - 22, 16, 9, 0, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#b8555a'
+  ctx.beginPath()
+  ctx.moveTo(cx - 21, y)
+  ctx.quadraticCurveTo(cx - 9, y - 7, cx, y - 3)
+  ctx.quadraticCurveTo(cx + 9, y - 7, cx + 19, y)
+  ctx.quadraticCurveTo(cx, y + 11, cx - 19, y)
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(110, 52, 52, 0.7)'
+  ctx.lineWidth = 1.6
+  ctx.beginPath()
+  ctx.moveTo(cx - 17, y)
+  ctx.quadraticCurveTo(cx, y + 1.5, cx + 17, y)
+  ctx.stroke()
+}
+
+/** Woman's Taoist hair: smooth pulled-back hair, soft strands at the temples, rounded bun at the crown. */
+function addFemaleHair(head: THREE.Group, hair: THREE.Material) {
+  const shell = new THREE.SphereGeometry(0.19, 56, 32, 0, Math.PI * 2, 0, Math.PI * 0.52)
+  const position = shell.attributes.position
+  for (let i = 0; i < position.count; i += 1) {
+    const x = position.getX(i)
+    let y = position.getY(i)
+    const z = position.getZ(i)
+    if (z > 0.01) {
+      // higher, smoother hairline with a slight centre part
+      const hairline = 0.104 - Math.max(0, 0.02 - Math.abs(x)) * 0.6 + Math.max(0, Math.abs(x) - 0.06) * 0.22
+      if (y < hairline) y = hairline + 0.003
+    }
+    position.setXYZ(i, x, y * HEAD_Y_SCALE * 1.01, z)
+  }
+  shell.computeVertexNormals()
+  const cap = new THREE.Mesh(shell, hair)
+  cap.position.set(0, 0.012, -0.008)
+  head.add(cap)
+
+  const back = new THREE.Mesh(new THREE.SphereGeometry(0.164, 28, 20), hair)
+  back.scale.set(1.04, 1.1, 0.66)
+  back.position.set(0, -0.01, -0.092)
+  head.add(back)
+
+  // hair gathered at the nape, with two side locks falling past the jaw toward the shoulders
+  const nape = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), hair)
+  nape.scale.set(1.1, 0.8, 0.6)
+  nape.position.set(0, -0.13, -0.1)
+  head.add(nape)
+  for (const side of [-1, 1]) {
+    const lock = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, 0.2, 4, 10), hair)
+    lock.position.set(side * 0.15, -0.12, 0.0)
+    lock.rotation.z = side * 0.16
+    lock.rotation.x = -0.05
+    head.add(lock)
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 10), hair)
+    tip.scale.set(0.9, 1.2, 0.7)
+    tip.position.set(side * 0.168, -0.225, -0.005)
+    head.add(tip)
+  }
+
+  // rounded woman's bun
+  const bun = new THREE.Mesh(new THREE.SphereGeometry(0.078, 24, 18), hair)
+  bun.scale.set(1.05, 0.92, 1.0)
+  bun.position.set(0, 0.2, -0.03)
+  head.add(bun)
+}
+
+/** Modest black cloth wrap around the priestess's bun, consistent with the male 道巾. */
+function addFemaleDaojin(head: THREE.Group, lacquer: THREE.Material, gold: THREE.Material) {
+  const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.022, 12, 32), lacquer)
+  wrap.rotation.x = Math.PI / 2
+  wrap.position.set(0, 0.178, -0.03)
+  head.add(wrap)
+  const wrapTop = new THREE.Mesh(new THREE.SphereGeometry(0.068, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), lacquer)
+  wrapTop.scale.set(1.04, 0.8, 1.0)
+  wrapTop.position.set(0, 0.208, -0.03)
+  head.add(wrapTop)
+
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.17, 8), gold)
+  pin.rotation.z = Math.PI / 2 - 0.1
+  pin.position.set(0.012, 0.215, -0.03)
+  head.add(pin)
+
+  // short cloth tails at the back of the wrap
+  for (const side of [-1, 1]) {
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.1, 0.012), lacquer)
+    tail.position.set(side * 0.025, 0.1, -0.15)
+    tail.rotation.z = side * 0.15
+    head.add(tail)
+  }
+}
+
+function softenFemaleFigure(torso: THREE.Group, neck: THREE.Mesh, head: THREE.Group) {
+  neck.scale.set(0.86, 1.04, 0.86)
+  head.scale.setScalar(0.97)
+  torso.traverse((object) => {
+    if (object instanceof THREE.Mesh && object.geometry instanceof THREE.SphereGeometry) {
+      // shoulders
+      if (Math.abs(Math.abs(object.position.x) - 0.3) < 0.04 && Math.abs(object.position.y - 1.4) < 0.02) {
+        object.scale.x *= 0.86
+        object.position.x *= 0.94
+      }
+    }
+  })
 }

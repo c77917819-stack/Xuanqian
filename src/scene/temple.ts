@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { TongPhase } from '../components/QianTong'
+import { loadPriestGender } from '../lib/priestGender'
 import { applyPriestPose, buildPriest, easePose, PRIEST_POSES, type PriestPose, type PriestRig } from './priest'
 
 export interface TempleWorld {
@@ -50,7 +51,7 @@ export function buildTemple(variant: 'home' | 'draw'): TempleWorld {
   scene.add(altar.group)
 
   let priest: PriestRig | null = null
-  priest = buildPriest()
+  priest = buildPriest(loadPriestGender())
   if (variant === 'home') {
     priest.root.position.set(-0.85, 0.02, 1.35)
     priest.root.scale.setScalar(1.28)

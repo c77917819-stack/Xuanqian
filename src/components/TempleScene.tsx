@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom'
 import * as THREE from 'three'
 import type { TongPhase } from './QianTong'
 import { buildTemple, disposeTemple, updateTemple } from '../scene/temple'
-import { applyPriestLikeness } from '../scene/priest'
+import { applyPriestLikeness, buildPriest } from '../scene/priest'
+import { subscribePriestGender } from '../lib/priestGender'
 import { faceCanvasFromDataUrl, loadPriestFace, subscribePriestFace } from '../lib/faceLikeness'
 
 interface TempleSceneProps {
@@ -82,6 +83,19 @@ export function TempleScene({
       void applyFace()
     })
     void applyFace()
+    const stopGender = subscribePriestGender((gender) => {
+      const current = world.priest
+      if (!current || current.gender === gender) return
+      const next = buildPriest(gender)
+      next.root.position.copy(current.root.position)
+      next.root.rotation.copy(current.root.rotation)
+      next.root.scale.copy(current.root.scale)
+      world.scene.remove(current.root)
+      disposePriest(current.root)
+      world.scene.add(next.root)
+      world.priest = next
+      void applyFace()
+    })
     const raycaster = new THREE.Raycaster()
     const pointer = new THREE.Vector2()
     let frame = 0
@@ -144,6 +158,7 @@ export function TempleScene({
     return () => {
       disposed = true
       stopFace()
+      stopGender()
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', resize)
       canvas.removeEventListener('pointerup', onPointer)
@@ -160,4 +175,19 @@ export function TempleScene({
   )
   const host = typeof document === 'undefined' ? null : document.getElementById('temple-root')
   return host ? createPortal(stage, host) : stage
+}
+
+function disposePriest(root: THREE.Object3D) {
+  root.traverse((object) => {
+    if (object instanceof THREE.Mesh) {
+      object.geometry.dispose()
+      const material = object.material
+      const list = Array.isArray(material) ? material : [material]
+      list.forEach((item) => {
+        const map = (item as THREE.MeshStandardMaterial).map
+        if (map) map.dispose()
+        item.dispose()
+      })
+    }
+  })
 }

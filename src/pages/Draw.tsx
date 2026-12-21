@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Ambient, IncenseBurner } from '../components/Ambient'
 import { FaceUpload } from '../components/FaceUpload'
+import { PriestGenderSwitch } from '../components/PriestGenderSwitch'
 import { PriestPortrait } from '../components/PriestPortrait'
 import { Saying } from '../components/Saying'
 import { Seo } from '../components/Seo'
@@ -9,6 +10,7 @@ import { QianTong, type TongPhase } from '../components/QianTong'
 import { PAGE_META } from '../seo/site'
 import { useAppState } from '../context/AppState'
 import { useLocale } from '../context/Locale'
+import { usePriestGender } from '../lib/priestGender'
 import { playAnticipate, playBambooClacks, playStickDrop, unlockAudio, vibrateShake } from '../lib/audio'
 import { motionPermissionState, requestMotionPermission, subscribeShake } from '../lib/motion'
 
@@ -83,6 +85,7 @@ export function Draw() {
   const { t, locale } = useLocale()
   const navigate = useNavigate()
   const { pending, createDraw, reduceMotion, setPendingAsk, hall3d, setHallFailed } = useAppState()
+  const [gender] = usePriestGender()
   const [phase, setPhase] = useState<TongPhase>('ready')
   const [stickNumber, setStickNumber] = useState<number | undefined>()
   const [motionNote, setMotionNote] = useState(
@@ -247,13 +250,20 @@ export function Draw() {
     reading: 'draw.readingTitle',
   }
   const localizedTitle = titleKey[phase] ? t(titleKey[phase] as string) : copy.title
-  const localizedLede = ledeKey[phase] ? t(ledeKey[phase] as string) : copy.lede
+  const priestess = gender === 'female'
+  const ledeBase = ledeKey[phase] as string | undefined
+  const localizedLede = ledeBase
+    ? priestess && ['draw.incenseLede', 'draw.meditateLede', 'draw.fallenLede'].includes(ledeBase)
+      ? t(ledeBase + '.female')
+      : t(ledeBase)
+    : copy.lede
   const animating = phase !== 'ready'
   const showShakeEnable = phase === 'ready' && motionPermissionState() === 'prompt'
 
   return (
     <main className={`page draw-page phase-${phase} ${hall3d ? 'hall-3d' : ''}`}>
       <Seo {...PAGE_META.draw} />
+      <PriestGenderSwitch portal className="priest-gender-draw" />
       {hall3d ? (
         <Suspense fallback={null}>
           <TempleScene
@@ -338,15 +348,27 @@ export function Draw() {
                 </Link>
               ) : null}
             </div>
-            <div className={phase === 'ready' ? 'face-upload-slot' : 'face-upload-hold'} aria-hidden={phase === 'ready' ? undefined : true}>
-              {phase === 'ready' ? <FaceUpload compact /> : null}
+            <div className="priest-choice-row">
+              <PriestGenderSwitch className="priest-gender-desktop" />
+              <div className={phase === 'ready' ? 'face-upload-slot' : 'face-upload-hold'} aria-hidden={phase === 'ready' ? undefined : true}>
+                {phase === 'ready' ? <FaceUpload compact /> : null}
+              </div>
             </div>
           </div>
         ) : null}
-        {!hall3d && phase === 'ready' ? <FaceUpload compact /> : null}
+        {!hall3d ? (
+          <div className="priest-choice-row priest-choice-row-2d">
+            <PriestGenderSwitch className="priest-gender-desktop" />
+            {phase === 'ready' ? <FaceUpload compact /> : null}
+          </div>
+        ) : null}
       </section>
       {hall3d ? null : (
         <div className="draw-actions">
+          <div className="priest-choice-row priest-choice-row-2d-bar">
+            <PriestGenderSwitch />
+            {phase === 'ready' ? <FaceUpload compact /> : null}
+          </div>
           <p className="hero-note">{motionNote}</p>
           {showShakeEnable ? (
             <button type="button" className="btn btn-ghost" onClick={() => void enableShake()}>
