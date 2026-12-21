@@ -758,10 +758,7 @@ function addDaojin(head: THREE.Group, lacquer: THREE.Material, hair: THREE.Mater
   crown.position.set(0, HEAD_RADIUS * 0.62, -0.02)
   head.add(crown)
 
-  const brow = new THREE.Mesh(new THREE.TorusGeometry(HEAD_RADIUS * 0.88, 0.016, 10, 40, Math.PI * 1.4), lacquer)
-  brow.rotation.x = Math.PI / 2
-  brow.position.set(0, HEAD_RADIUS * 0.52, 0.01)
-  head.add(brow)
+  // Forehead band removed: it rendered as a dark strip across the eyes.
 
   const bun = new THREE.Mesh(new THREE.SphereGeometry(HEAD_RADIUS * 0.34, 18, 14), lacquer)
   bun.scale.set(1.05, 0.75, 1.0)
