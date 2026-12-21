@@ -41,13 +41,14 @@ function isSoftwareRenderer(): boolean {
 
 export function resolveHall3d(options: {
   ready: boolean
-  reduceMotion: boolean
+  /** Kept for callers; reduced motion only calms animation and no longer forces the 2D hall. */
+  reduceMotion?: boolean
   hallPref: HallPref
   failed: boolean
 }): boolean {
-  if (!options.ready || options.failed || options.reduceMotion) return false
+  if (!options.ready || options.failed) return false
   if (options.hallPref === '2d') return false
   if (!webglAvailable()) return false
-  if (options.hallPref === '3d') return true
-  return !isWeakDevice()
+  // Default is 3D whenever WebGL works: reduced motion and weak-device hints no longer pick 2D.
+  return true
 }

@@ -107,6 +107,15 @@ export function TempleScene({
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.2 : 1.5))
       renderer.setSize(width, height, false)
       world.camera.aspect = width / Math.max(height, 1)
+      // Phones: lift the home scene so the eaves meet the header and the priest's feet clear the
+      // bottom card; drop the draw scene a little so the question banner stays off the priest's bun.
+      if (mobile && variant === 'home') {
+        world.camera.setViewOffset(width, height, 0, Math.round(height * 0.075), width, height)
+      } else if (mobile && variant === 'draw') {
+        world.camera.setViewOffset(width, height, 0, -Math.round(height * 0.035), width, height)
+      } else {
+        world.camera.clearViewOffset()
+      }
       world.camera.updateProjectionMatrix()
     }
     resize()

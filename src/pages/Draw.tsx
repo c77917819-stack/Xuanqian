@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Ambient, IncenseBurner } from '../components/Ambient'
 import { FaceUpload } from '../components/FaceUpload'
-import { PriestGenderSwitch } from '../components/PriestGenderSwitch'
+import { HallModeBadge } from '../components/HallModeBadge'
 import { PriestPortrait } from '../components/PriestPortrait'
 import { Saying } from '../components/Saying'
 import { Seo } from '../components/Seo'
@@ -273,7 +273,7 @@ export function Draw() {
   return (
     <main className={`page draw-page phase-${phase} ${hall3d ? 'hall-3d' : ''}`}>
       <Seo {...PAGE_META.draw} />
-      <PriestGenderSwitch portal className="priest-gender-draw" />
+      {!hall3d ? <HallModeBadge className="hall-mode-draw" /> : null}
       {hall3d ? (
         <Suspense fallback={null}>
           <TempleScene
@@ -359,7 +359,6 @@ export function Draw() {
               ) : null}
             </div>
             <div className="priest-choice-row">
-              <PriestGenderSwitch className="priest-gender-desktop" />
               <div className={phase === 'ready' ? 'face-upload-slot' : 'face-upload-hold'} aria-hidden={phase === 'ready' ? undefined : true}>
                 {phase === 'ready' ? <FaceUpload compact /> : null}
               </div>
@@ -368,7 +367,6 @@ export function Draw() {
         ) : null}
         {!hall3d ? (
           <div className="priest-choice-row priest-choice-row-2d">
-            <PriestGenderSwitch className="priest-gender-desktop" />
             {phase === 'ready' ? <FaceUpload compact /> : null}
           </div>
         ) : null}
@@ -376,7 +374,6 @@ export function Draw() {
       {hall3d ? null : (
         <div className="draw-actions">
           <div className="priest-choice-row priest-choice-row-2d-bar">
-            <PriestGenderSwitch />
             {phase === 'ready' ? <FaceUpload compact /> : null}
           </div>
           <p className="hero-note">{motionNote}</p>

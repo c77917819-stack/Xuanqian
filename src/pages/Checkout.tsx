@@ -49,7 +49,7 @@ export function Checkout() {
       setStatus('vip')
       return
     }
-    setStatus('Payment complete. The scroll is opening.')
+    setStatus('done')
     window.setTimeout(() => {
       navigate(drawId ? `/result/${drawId}` : '/pricing')
     }, 700)
@@ -115,11 +115,11 @@ export function Checkout() {
   return (
     <main className="page checkout-page">
       <p className="checkout-back">
-        <Link to="/pricing">{t('checkout.backPricing')}</Link>
+        <Link className="checkout-back-link" to="/pricing">{t('checkout.backPricing')}</Link>
         {drawId ? (
           <>
-            {' · '}
-            <Link to={`/result/${drawId}`}>{t('checkout.backReading')}</Link>
+            <span className="checkout-back-sep" aria-hidden="true" />
+            <Link className="checkout-back-link" to={`/result/${drawId}`}>{t('checkout.backReading')}</Link>
           </>
         ) : null}
       </p>
@@ -130,10 +130,7 @@ export function Checkout() {
         <h1>{sku === 'single' ? t('pricing.single') : t('pricing.' + sku + '.name')}</h1>
         <p className="price">{amount}</p>
         {config.demoMode ? (
-          <div className="demo-banner">
-            Demo mode: PayPal is not configured. This button simulates a successful payment and
-            unlocks the purchase. No real charge is made.
-          </div>
+          <div className="demo-banner">{t('checkout.demoBanner')}</div>
         ) : (
           <p>{t('checkout.payBody')}</p>
         )}
@@ -146,11 +143,11 @@ export function Checkout() {
               setBusy(true)
               void demoCheckout(sku, entitlements.firstPurchaseUsed)
                 .then((result) => finish(result.creditsAdded, result.vipDays))
-                .catch(() => setStatus('Demo checkout could not complete.'))
+                .catch(() => setStatus('demoFailed'))
                 .finally(() => setBusy(false))
             }}
           >
-            {busy ? 'Sealing…' : `Complete demo payment ${amount}`}
+            {busy ? t('checkout.sealing') : t('checkout.demoButton', { amount })}
           </button>
         ) : (
           <div id="paypal-button-host" />
@@ -163,15 +160,18 @@ export function Checkout() {
               className="btn btn-primary"
               onClick={() => navigate(drawId ? `/result/${drawId}` : '/pricing')}
             >
-              Continue
+              {t('checkout.continue')}
             </button>
           </div>
         ) : status ? (
-          <p className="notice">{status}</p>
+          <p className="notice">{status === 'demoFailed' ? t('checkout.demoFailed') : status === 'done' ? t('checkout.done') : status}</p>
         ) : null}
         <p className="fine-print">
-          VIP plans auto-renew until cancelled. See the <Link to="/refund">refund policy</Link> and{' '}
-          <Link to="/terms">terms</Link>.
+          {t('checkout.renewBefore')}
+          <Link to="/refund">{t('checkout.refundLink')}</Link>
+          {t('checkout.renewAnd')}
+          <Link to="/terms">{t('checkout.termsLink')}</Link>
+          {t('checkout.renewAfter')}
         </p>
       </section>
     </main>

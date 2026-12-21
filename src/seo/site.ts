@@ -1,7 +1,7 @@
 export const SITE_NAME = 'Xuanqian'
 export const SITE_NAME_ZH = '玄籤道觀'
 export const DEFAULT_SITE_URL = 'https://xuanqian.example'
-export const CONTACT_EMAIL = 'oracle@example.com'
+export const CONTACT_EMAIL = 'c77917819@gmail.com'
 
 export function siteUrl(): string {
   const fromEnv = import.meta.env.VITE_SITE_URL
@@ -107,6 +107,6 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'How do I cancel VIP?',
-    a: 'Cancel before the renewal date to avoid the next charge. Until live PayPal is connected, write to oracle@example.com for cancellation help.',
+    a: 'Cancel before the renewal date to avoid the next charge. Until live PayPal is connected, write to c77917819@gmail.com for cancellation help.',
   },
 ]

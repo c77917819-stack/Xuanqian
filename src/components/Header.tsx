@@ -3,11 +3,13 @@ import { NavLink } from 'react-router-dom'
 import { useAppState } from '../context/AppState'
 import { useLocale } from '../context/Locale'
 import { unlockAudio } from '../lib/audio'
+import { usePriestGender, type PriestGender } from '../lib/priestGender'
 
 export function Header() {
   const { muted, reduceMotion, hall3d, setMutedPref, setReduceMotionPref, setHallPref, vip, entitlements } =
     useAppState()
   const { locale, setLocale, t } = useLocale()
+  const [priestGender, setPriestGender] = usePriestGender()
   const [open, setOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const settingsRef = useRef<HTMLDivElement>(null)
@@ -94,10 +96,26 @@ export function Header() {
                 className="settings-item"
                 onClick={() => setHallPref(hall3d ? '2d' : '3d')}
                 aria-pressed={hall3d}
-                disabled={reduceMotion}
               >
                 {hall3d ? t('settings.view3d') : t('settings.view2d')}
               </button>
+              <div className="settings-gender" role="group" aria-label={t('settings.taoist')}>
+                <span className="settings-gender-label">{t('settings.taoist')}</span>
+                <div className="settings-gender-options">
+                  {(['male', 'female'] as PriestGender[]).map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={priestGender === value}
+                      className={priestGender === value ? 'settings-item is-active' : 'settings-item'}
+                      onClick={() => setPriestGender(value)}
+                    >
+                      {value === 'male' ? t('priest.male') : t('priest.female')}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           ) : null}
         </div>

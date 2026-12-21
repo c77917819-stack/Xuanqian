@@ -93,9 +93,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setClientReady(true)
   }, [])
 
+  // Reduced motion (system or in-site) calms animation but does not switch the hall to 2D.
+  // Only an explicit 2D choice, missing WebGL, a weak device (auto) or a failed scene does.
   const hall3d = resolveHall3d({
     ready: clientReady,
-    reduceMotion,
     hallPref: prefs.hall,
     failed: hallFailed,
   })

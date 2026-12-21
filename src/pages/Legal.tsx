@@ -17,7 +17,7 @@ const COPY = {
   refund: {
     title: 'Refund policy',
     body: [
-      'If a paid reading fails to unlock after a successful payment, contact oracle@example.com and the owner will restore the reading or refund the charge.',
+      'If a paid reading fails to unlock after a successful payment, contact c77917819@gmail.com and the owner will restore the reading or refund the charge.',
       'Unused reading packs may be refunded within 7 days if no credit from that pack has been used.',
       'VIP monthly or yearly plans may be cancelled at any time. Cancellation stops the next renewal. The current paid period remains active until it ends.',
       'Because readings are digital entertainment delivered immediately, used credits are generally not refundable except where required by law.',
@@ -31,13 +31,14 @@ const COPY = {
       'If you upload a face photo for the Taoist, the picture is processed in your browser and a small copy is kept only in this browser’s local storage. It is not uploaded to a server. Remove the photo on the draw page, or clear site data, to delete it.',
       'This preview does not create a user account. Clearing site data removes local history and any saved face.',
       'When PayPal is configured, PayPal processes payment details under PayPal’s own privacy policy. This site receives order status, not full card numbers.',
-      'The placeholder contact address is oracle@example.com.',
+      'Contact: c77917819@gmail.com.',
       'Do not submit sensitive personal data in a fortune question.',
     ],
   },
 } as const
 
 export function Legal({ kind }: { kind: keyof typeof COPY }) {
+  const { t } = useLocale()
   const page = COPY[kind]
   return (
     <main className="page legal-page">

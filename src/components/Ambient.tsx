@@ -113,8 +113,8 @@ function Cloud({ className }: { className: string }) {
 function Mountains() {
   return (
     <svg className="ink-mountains" viewBox="0 0 1200 280" preserveAspectRatio="none">
-      <path d="M0 220 L140 120 L230 180 L340 70 L470 190 L590 90 L720 200 L860 80 L980 170 L1200 110 L1200 280 L0 280 Z" fill="currentColor" />
-      <path d="M0 250 L180 170 L300 220 L460 140 L620 230 L790 150 L960 220 L1200 160 L1200 280 L0 280 Z" fill="currentColor" opacity="0.55" />
+      <path d="M0 220 C60 190 100 140 140 124 C180 140 200 170 230 180 C270 160 300 90 340 74 C390 100 430 170 470 190 C510 180 550 110 590 94 C640 120 680 180 720 200 C770 180 810 100 860 84 C910 110 940 160 980 170 C1060 150 1130 120 1200 112 L1200 280 L0 280 Z" fill="currentColor" />
+      <path d="M0 250 C70 230 120 185 180 172 C230 190 260 212 300 220 C360 200 400 150 460 142 C520 165 570 215 620 230 C680 210 730 160 790 152 C850 170 910 210 960 220 C1040 200 1130 170 1200 162 L1200 280 L0 280 Z" fill="currentColor" opacity="0.55" />
     </svg>
   )
 }

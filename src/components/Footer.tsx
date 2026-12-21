@@ -14,11 +14,11 @@ export function Footer() {
         <Link to="/terms">{t('footer.terms')}</Link>
         <Link to="/refund">{t('footer.refund')}</Link>
         <Link to="/privacy">{t('footer.privacy')}</Link>
-        <a href="mailto:oracle@example.com">oracle@example.com</a>
+        <a href="mailto:c77917819@gmail.com">c77917819@gmail.com</a>
       </p>
       <p className="fine-print">
         VIP subscriptions auto-renew monthly or yearly until cancelled. Cancel before the renewal
-        date to avoid the next charge. Contact the placeholder email above for cancellation help
+        date to avoid the next charge. Contact the email above for cancellation help
         until live PayPal billing is connected.
       </p>
     </footer>

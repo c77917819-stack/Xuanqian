@@ -59,7 +59,7 @@ const pages = [
     'VIP subscriptions auto-renew monthly or yearly until cancelled.',
   ]),
   legalPage('refund', 'Refund policy', [
-    'If a paid reading fails to unlock after a successful payment, contact oracle@example.com.',
+    'If a paid reading fails to unlock after a successful payment, contact c77917819@gmail.com.',
     'Unused reading packs may be refunded within 7 days if no credit from that pack has been used.',
     'VIP may be cancelled at any time. Cancellation stops the next renewal.',
   ]),
@@ -67,7 +67,7 @@ const pages = [
     'Questions, draw history, and purchase state are stored in this browser’s local storage.',
     'An optional face photo for the Taoist is processed in the browser and stored only on this device. It is not uploaded to a server.',
     'When PayPal is configured, PayPal processes payment details under PayPal’s own privacy policy.',
-    'Contact: oracle@example.com.',
+    'Contact: c77917819@gmail.com.',
   ]),
   ...STICKS.map((stick) => ({
     title: `Lot ${stick.number} · ${stick.titleEn} · Xuanqian`,
@@ -238,7 +238,7 @@ function organizationLd() {
     '@type': 'Organization',
     name: 'Xuanqian',
     url: `${siteUrl}/`,
-    email: 'oracle@example.com',
+    email: 'c77917819@gmail.com',
   }
 }
 

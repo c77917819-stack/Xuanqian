@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Ambient, IncenseBurner } from '../components/Ambient'
 import { QianTong } from '../components/QianTong'
 import { Saying } from '../components/Saying'
-import { PriestGenderSwitch } from '../components/PriestGenderSwitch'
+import { PriestPortrait } from '../components/PriestPortrait'
+import { HallModeBadge } from '../components/HallModeBadge'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
 import { useLocale } from '../context/Locale'
@@ -22,6 +23,7 @@ export function Home() {
   const { t, locale } = useLocale()
   const {
     vip,
+    entitlements,
     createDailyDraw,
     lastDrawId,
     freeDrawUsedToday,
@@ -31,6 +33,8 @@ export function Home() {
     setHallFailed,
   } = useAppState()
   const origin = siteUrl()
+  const needsPricing = !vip && freeDrawUsedToday && entitlements.credits <= 0
+  const creditDraw = !vip && freeDrawUsedToday && entitlements.credits > 0
   const [countdown, setCountdown] = useState(() => formatCountdown(msUntilNextFreeDraw()))
   const [guideOpen, setGuideOpen] = useState(false)
   const [sceneReady, setSceneReady] = useState(false)
@@ -82,7 +86,7 @@ export function Home() {
             '@type': 'Organization',
             name: SITE_NAME,
             url: `${origin}/`,
-            email: 'oracle@example.com',
+            email: 'c77917819@gmail.com',
           },
           {
             '@context': 'https://schema.org',
@@ -117,8 +121,6 @@ export function Home() {
         <Ambient intense />
       )}
 
-      <PriestGenderSwitch portal className="priest-gender-home priest-gender-home-float" />
-
       <section className="hero hall home-hero" aria-labelledby="home-title">
         <div className="hall-copy home-hero-copy">
           <Saying zh={t('home.welcomeZh')} en={t('home.welcomeEn')} />
@@ -130,41 +132,51 @@ export function Home() {
             {t('home.subtitle')}
           </p>
           <div className="home-cta-row">
-            <button type="button" className="btn btn-primary" onClick={goAsk}>
-              {t('home.ctaPrimary')}
-            </button>
+            {needsPricing ? (
+              <Link className="btn btn-primary" to="/pricing">
+                {t('home.ctaPricing')}
+              </Link>
+            ) : (
+              <button type="button" className="btn btn-primary" onClick={goAsk}>
+                {creditDraw ? t('home.ctaCredit') : t('home.ctaPrimary')}
+              </button>
+            )}
             <Link className="btn btn-ghost" to="/library">
               {t('home.ctaSecondary')}
             </Link>
           </div>
+          {lastDrawId ? (
+            <p className="home-continue-last">
+              <Link className="text-link" to={'/result/' + lastDrawId}>
+                {t('home.continueLast')}
+              </Link>
+            </p>
+          ) : null}
+          <HallModeBadge className="hall-mode-home" />
           <p className="home-trust-line">{t('home.trustLine')}</p>
-          <PriestGenderSwitch className="priest-gender-home priest-gender-home-card" />
         </div>
 
         {hall3d ? (
           <div className="home-scene-spacer" aria-hidden="true" />
         ) : (
           <div className="hero-altar hall-altar home-2d-altar" aria-hidden="true">
-            <div className="home-2d-gate">山門</div>
+            <div className="home-2d-priest-figure">
+              <PriestPortrait />
+            </div>
             <IncenseBurner />
-            <div className="home-2d-priest" title="Priest silhouette">道</div>
             <QianTong phase="idle" />
-            <IncenseBurner />
           </div>
         )}
       </section>
 
-      {(lastDrawId || !freeDrawUsedToday || vip) && (
+      {(!lastDrawId || !freeDrawUsedToday || vip) && (
         <section className="panel home-continue" aria-label="Continue">
-          {lastDrawId ? (
-            <Link className="text-link" to={`/result/${lastDrawId}`}>
-              {t('home.continueLast')}
-            </Link>
-          ) : null}
           {!freeDrawUsedToday ? (
             <p className="hero-note">{t('home.freeAvailable')}</p>
           ) : (
-            <p className="hero-note">{t('home.freeDone', { countdown })}</p>
+            <p className="hero-note">
+              {t('home.freeDone', { countdown })} {t('home.resetNote')}
+            </p>
           )}
           {vip ? (
             <button
