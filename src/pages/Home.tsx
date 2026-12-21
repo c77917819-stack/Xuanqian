@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Ambient, IncenseBurner } from '../components/Ambient'
 import { QianTong } from '../components/QianTong'
+import { Saying } from '../components/Saying'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
 import { CATEGORIES } from '../data/readings'
@@ -10,9 +11,14 @@ import { unlockAudio } from '../lib/audio'
 import { drawStreak, formatCountdown, msUntilNextFreeDraw } from '../lib/storage'
 import { PAGE_META, SITE_NAME, siteUrl } from '../seo/site'
 
+const TempleScene = lazy(() =>
+  import('../components/TempleScene').then((module) => ({ default: module.TempleScene })),
+)
+
 export function Home() {
   const navigate = useNavigate()
-  const { vip, createDailyDraw, lastDrawId, freeDrawUsedToday, draws, setPendingAsk } = useAppState()
+  const { vip, createDailyDraw, lastDrawId, freeDrawUsedToday, draws, setPendingAsk, hall3d, reduceMotion, setHallFailed } =
+    useAppState()
   const origin = siteUrl()
   const [countdown, setCountdown] = useState(() => formatCountdown(msUntilNextFreeDraw()))
   const streak = drawStreak(draws)
@@ -25,7 +31,7 @@ export function Home() {
   }, [])
 
   return (
-    <main className="page home-page">
+    <main className={`page home-page ${hall3d ? 'hall-3d' : ''}`}>
       <Seo
         {...PAGE_META.home}
         jsonLd={[
@@ -46,10 +52,25 @@ export function Home() {
           },
         ]}
       />
-      <Ambient intense />
+      {hall3d ? (
+        <Suspense fallback={null}>
+          <TempleScene
+            variant="home"
+            reduceMotion={reduceMotion}
+            onFail={() => setHallFailed(true)}
+            onCylinder={() => {
+              void unlockAudio()
+              navigate('/ask')
+            }}
+          />
+        </Suspense>
+      ) : (
+        <Ambient intense />
+      )}
       <section className="hero hall">
         <div className="hall-copy">
           <p className="eyebrow">玄籤道觀 · 呂祖靈籤意 · a quiet question</p>
+          <Saying zh="道友吉祥" en="Blessings, friend." />
           <h1>
             Ask the bamboo.
             <span>Draw one stick.</span>
@@ -110,11 +131,15 @@ export function Home() {
             </button>
           ) : null}
         </div>
-        <div className="hero-altar hall-altar">
-          <IncenseBurner />
-          <QianTong phase="idle" />
-          <IncenseBurner />
-        </div>
+        {hall3d ? (
+          <p className="hall-scene-note">The 籤筒 stands in the hall. Tap it, or use Ask & Draw.</p>
+        ) : (
+          <div className="hero-altar hall-altar">
+            <IncenseBurner />
+            <QianTong phase="idle" />
+            <IncenseBurner />
+          </div>
+        )}
         <aside className="ritual-grid hall-rite" aria-labelledby="rite-title">
           <h2 id="rite-title">The rite</h2>
           <ol>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Ambient } from '../components/Ambient'
+import { Saying, lotBlessing } from '../components/Saying'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
 import { buildFollowUp, buildReading, categoryLabel } from '../data/readings'
@@ -103,6 +104,7 @@ export function Result() {
           <div className={`cinnabar-stamp ${stamped ? 'stamp-down' : ''}`} aria-hidden="true">
             靈
           </div>
+          {stamped ? <Saying className="stamp-saying" zh="急急如律令" en="Swiftly, as the law commands." /> : null}
         </div>
         <div className="scroll-rod scroll-rod-bottom" />
       </article>
@@ -112,6 +114,10 @@ export function Result() {
           {categoryLabel(draw.category)} · {draw.question}
         </p>
         <h2>Personalized reading</h2>
+        <Saying zh="贫道为你解此一签" en="This humble priest will read this lot for you." />
+        {lotBlessing(stick.level) ? (
+          <Saying zh={lotBlessing(stick.level)!.zh} en={lotBlessing(stick.level)!.en} />
+        ) : null}
         {unlocked ? (
           <div className="reading-body">
             <p>{reading.overview}</p>

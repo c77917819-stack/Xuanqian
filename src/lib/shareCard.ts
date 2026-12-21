@@ -47,7 +47,20 @@ export async function downloadShareCard(stick: Stick, question: string) {
   ctx.font = '24px sans-serif'
   const asked = question.trim() ? `Asked: ${question.trim()}` : 'A temple lot for reflection'
   wrapText(ctx, asked, 540, 1180, 860, 32)
-  ctx.fillText('For entertainment purposes only', 540, 1320)
+  ctx.fillStyle = '#C9A24B'
+  ctx.font = '32px serif'
+  const blessing =
+    stick.level === '上上' || stick.level === '上吉'
+      ? { zh: '福生无量天尊', en: 'May boundless blessings be with you' }
+      : stick.level === '中平' || stick.level === '下' || stick.level === '下下'
+        ? { zh: '道法自然', en: 'Follow the way of nature' }
+        : { zh: '道炁长存', en: 'May the Dao’s spirit endure' }
+  ctx.fillText(blessing.zh, 540, 1274)
+  ctx.fillStyle = '#CBBFA8'
+  ctx.font = '22px serif'
+  ctx.fillText(blessing.en, 540, 1306)
+  ctx.font = '20px sans-serif'
+  ctx.fillText('For entertainment purposes only', 540, 1340)
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
   if (!blob) return

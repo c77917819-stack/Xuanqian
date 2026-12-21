@@ -1,16 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Ambient, IncenseBurner } from '../components/Ambient'
+import { FaceUpload } from '../components/FaceUpload'
+import { PriestPortrait } from '../components/PriestPortrait'
+import { Saying } from '../components/Saying'
 import { Seo } from '../components/Seo'
 import { QianTong, type TongPhase } from '../components/QianTong'
 import { PAGE_META } from '../seo/site'
 import { useAppState } from '../context/AppState'
 import { playAnticipate, playBambooClacks, playStickDrop, unlockAudio, vibrateShake } from '../lib/audio'
+import { webglAvailable } from '../lib/hall'
 import { motionPermissionState, requestMotionPermission, subscribeShake } from '../lib/motion'
+
+const PriestStage = lazy(() =>
+  import('../components/PriestStage').then((module) => ({ default: module.PriestStage })),
+)
+const TempleScene = lazy(() =>
+  import('../components/TempleScene').then((module) => ({ default: module.TempleScene })),
+)
 
 export function Draw() {
   const navigate = useNavigate()
-  const { pending, createDraw, reduceMotion, setPendingAsk } = useAppState()
+  const { pending, createDraw, reduceMotion, setPendingAsk, hall3d, setHallFailed } = useAppState()
   const [phase, setPhase] = useState<TongPhase>('ready')
   const [stickNumber, setStickNumber] = useState<number | undefined>()
   const [motionNote, setMotionNote] = useState(
@@ -25,12 +36,12 @@ export function Draw() {
   }, [pending])
 
   useEffect(() => {
-    if (phase === 'ready') return
+    if (phase === 'ready' || hall3d) return
     document.querySelector('.qiantong-scene')?.scrollIntoView({
       block: 'center',
       behavior: reduceMotion ? 'auto' : 'smooth',
     })
-  }, [phase, reduceMotion])
+  }, [phase, reduceMotion, hall3d])
 
   useEffect(() => {
     if (!pending && !started.current) navigate('/ask', { replace: true })
@@ -168,32 +179,71 @@ export function Draw() {
           : 'One stick answers'
 
   return (
-    <main className={`page draw-page phase-${phase}`}>
+    <main className={`page draw-page phase-${phase} ${hall3d ? 'hall-3d' : ''}`}>
       <Seo {...PAGE_META.draw} />
-      <Ambient intense ritual={phase !== 'ready'} draw />
+      {hall3d ? (
+        <Suspense fallback={null}>
+          <TempleScene
+            variant="draw"
+            phase={phase}
+            stickNumber={stickNumber}
+            reduceMotion={reduceMotion}
+            onFail={() => setHallFailed(true)}
+            onCylinder={() => {
+              void runSequence()
+            }}
+          />
+        </Suspense>
+      ) : (
+        <Ambient intense ritual={phase !== 'ready'} draw />
+      )}
       <section className="draw-stage">
+        <div className={hall3d ? 'draw-banner' : undefined}>
         <p className="eyebrow">Step 2 of 3 · 上香搖籤</p>
         <h1>{title}</h1>
         <p className="lede">{ask.question}</p>
-        <div className="hero-altar">
-          <IncenseBurner active />
-          <div
-            className="tong-controls"
-            onPointerDown={onHoldStart}
-            onPointerUp={onHoldEnd}
-            onPointerLeave={onHoldEnd}
-          >
-            <QianTong
-              phase={phase}
-              stickNumber={stickNumber}
-              onActivate={() => {
-                void runSequence()
-              }}
-              holdHint="Shake, tap, hold, or press Enter to draw a fortune stick"
-            />
-          </div>
-          <IncenseBurner active />
+        {phase === 'ready' ? <Saying zh="道友吉祥" en="Blessings, friend." /> : null}
+        {phase === 'shaking' || phase === 'anticipating' ? (
+          <Saying zh="慈悲" en="With kindness." />
+        ) : null}
+        {phase === 'drawing' || phase === 'fallen' ? (
+          <Saying zh="贫道为你解此一签" en="This humble priest will read this lot for you." />
+        ) : null}
+        {hall3d ? (
+          <p className="hall-scene-note">The priest stands by the 籤筒. Tap the cylinder in the hall, or use the button below.</p>
+        ) : null}
         </div>
+        {hall3d ? null : (
+          <div className="draw-rite">
+            {webglAvailable() ? (
+              <Suspense fallback={<div className="priest-stage priest-fallback" aria-hidden="true" />}>
+                <PriestStage phase={phase} stickNumber={stickNumber} reduceMotion={reduceMotion} />
+              </Suspense>
+            ) : (
+              <PriestPortrait />
+            )}
+            <div className="hero-altar">
+              <IncenseBurner active />
+              <div
+                className="tong-controls"
+                onPointerDown={onHoldStart}
+                onPointerUp={onHoldEnd}
+                onPointerLeave={onHoldEnd}
+              >
+                <QianTong
+                  phase={phase}
+                  stickNumber={stickNumber}
+                  onActivate={() => {
+                    void runSequence()
+                  }}
+                  holdHint="Shake, tap, hold, or press Enter to draw a fortune stick"
+                />
+              </div>
+              <IncenseBurner active />
+            </div>
+          </div>
+        )}
+        <div className={hall3d ? 'draw-dock' : undefined}>
         <p className="hero-note">{motionNote}</p>
         {motionPermissionState() === 'prompt' ? (
           <button type="button" className="btn btn-ghost" onClick={() => void enableShake()}>
@@ -216,6 +266,8 @@ export function Draw() {
               Change the question
             </Link>
           ) : null}
+        </div>
+        {phase === 'ready' ? <FaceUpload /> : null}
         </div>
       </section>
     </main>

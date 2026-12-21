@@ -23,7 +23,9 @@ import {
   saveLastDrawId,
   savePending,
   savePrefs,
+  type HallPref,
 } from '../lib/storage'
+import { resolveHall3d } from '../lib/hall'
 import type { Category, DrawRecord, Entitlements, PendingAsk, PublicConfig, Sku } from '../types'
 import { dailyStickNumber, pickStickNumber } from '../data/sticks'
 
@@ -33,12 +35,16 @@ interface AppStateValue {
   pending: PendingAsk | null
   muted: boolean
   reduceMotion: boolean
+  hall3d: boolean
+  hallPref: HallPref
   config: PublicConfig
   vip: boolean
   freeDrawUsedToday: boolean
   lastDrawId: string | null
   setMutedPref: (muted: boolean) => void
   setReduceMotionPref: (reduce: boolean) => void
+  setHallPref: (hall: HallPref) => void
+  setHallFailed: (failed: boolean) => void
   setPendingAsk: (pending: PendingAsk | null) => void
   createDraw: (question: string, category: Category, daily?: boolean) => DrawRecord | null
   createDailyDraw: () => DrawRecord | null
@@ -59,6 +65,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [systemReduce, setSystemReduce] = useState(() =>
     typeof window === 'undefined' ? false : prefersReducedMotion(),
   )
+  const [clientReady, setClientReady] = useState(false)
+  const [hallFailed, setHallFailed] = useState(false)
   const [config, setConfig] = useState<PublicConfig>({
     demoMode: true,
     clientId: null,
@@ -80,6 +88,17 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const reduceMotion = prefs.reduceMotion || systemReduce
+
+  useEffect(() => {
+    setClientReady(true)
+  }, [])
+
+  const hall3d = resolveHall3d({
+    ready: clientReady,
+    reduceMotion,
+    hallPref: prefs.hall,
+    failed: hallFailed,
+  })
 
   useEffect(() => {
     setMuted(prefs.muted)
@@ -112,6 +131,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const setReduceMotionPref = useCallback((reduce: boolean) => {
     setPrefs((current) => {
       const next = { ...current, reduceMotion: reduce }
+      savePrefs(next)
+      return next
+    })
+  }, [])
+
+  const setHallPref = useCallback((hall: HallPref) => {
+    setHallFailed(false)
+    setPrefs((current) => {
+      const next = { ...current, hall }
       savePrefs(next)
       return next
     })
@@ -242,12 +270,16 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       pending,
       muted: prefs.muted,
       reduceMotion,
+      hall3d,
+      hallPref: prefs.hall,
       config,
       vip,
       freeDrawUsedToday,
       lastDrawId,
       setMutedPref,
       setReduceMotionPref,
+      setHallPref,
+      setHallFailed,
       setPendingAsk,
       createDraw,
       createDailyDraw,
@@ -271,7 +303,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       lastDrawId,
       pending,
       prefs.muted,
+      hall3d,
+      prefs.hall,
       reduceMotion,
+      setHallPref,
       setMutedPref,
       setPendingAsk,
       setReduceMotionPref,

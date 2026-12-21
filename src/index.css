@@ -1342,11 +1342,45 @@ blockquote {
   .ritual-grid ol {
     grid-template-columns: 1fr;
   }
+}
 
-  .draw-stage {
-    max-width: 760px;
-    margin: 0 auto;
-  }
+.draw-stage {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.draw-rite {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(280px, 1fr);
+  align-items: end;
+  gap: 0.4rem 0.8rem;
+  margin-top: 0.4rem;
+}
+
+.priest-stage {
+  margin: 0;
+  min-height: 360px;
+}
+
+.priest-stage canvas {
+  display: block;
+  width: 100%;
+  height: 400px;
+}
+
+.priest-stage figcaption,
+.priest-fallback {
+  color: var(--gold);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+}
+
+.priest-fallback {
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  border: 1px solid rgba(201, 162, 75, 0.28);
+  border-radius: 1rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1381,7 +1415,331 @@ blockquote {
   padding-top: 7.2rem;
 }
 
+#temple-root,
+.temple-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hall-3d ~ .temple-stage,
+.temple-stage {
+  pointer-events: auto;
+}
+
+.temple-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.page.hall-3d {
+  pointer-events: none;
+}
+
+.page.hall-3d a,
+.page.hall-3d button,
+.page.hall-3d input,
+.page.hall-3d label,
+.page.hall-3d .face-upload {
+  pointer-events: auto;
+}
+
+.hall-3d .hall-copy,
+.hall-3d .hall-rite,
+.hall-3d .saved-draws,
+.hall-3d .draw-banner,
+.hall-3d .draw-dock {
+  background: rgba(10, 12, 16, 0.7);
+  border: 1px solid rgba(201, 162, 75, 0.22);
+  border-radius: 1rem;
+  padding: 1rem;
+  backdrop-filter: blur(8px);
+}
+
+.hall-scene-note {
+  align-self: end;
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  color: var(--paper);
+  background: rgba(10, 12, 16, 0.55);
+  border-radius: 0.8rem;
+}
+
+.hall-3d.home-page .hall {
+  min-height: calc(100vh - 8rem);
+}
+
+.hall-3d.draw-page .draw-stage {
+  min-height: calc(100vh - 8rem);
+  display: flex;
+  flex-direction: column;
+}
+
+.hall-3d.draw-page .draw-stage {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  backdrop-filter: none;
+}
+
+.hall-3d.draw-page .draw-banner,
+.hall-3d.draw-page .draw-dock {
+  width: min(520px, 100%);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 900px) {
+  .hall-3d.draw-page .draw-stage {
+    align-items: flex-end;
+    padding-right: 1.2rem;
+  }
+
+  .hall-3d.draw-page .draw-banner,
+  .hall-3d.draw-page .draw-dock {
+    width: min(420px, 40vw);
+    margin-right: 0;
+  }
+}
+
+.hall-3d.draw-page .draw-banner h1 {
+  font-size: clamp(1.4rem, 3vw, 2.1rem);
+  margin-bottom: 0.3rem;
+}
+
+.hall-3d.draw-page .draw-banner .lede,
+.hall-3d.draw-page .draw-banner .hall-scene-note {
+  margin: 0.2rem 0;
+}
+
+.hall-3d.draw-page .face-upload h2 {
+  font-size: 0.95rem;
+}
+
+.hall-3d.draw-page .face-upload p {
+  font-size: 0.86rem;
+}
+
+.hall-3d.draw-page .draw-dock {
+  margin-top: auto;
+}
+
+.hall-3d.draw-page .draw-dock .btn-ghost {
+  width: auto;
+}
+
+.saying {
+  margin: 0.35rem 0 0.55rem;
+  text-align: center;
+}
+
+.saying span {
+  display: block;
+  font-family: "Ma Shan Zheng", "Noto Serif SC", serif;
+  color: var(--gold);
+  font-size: 1.35rem;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+}
+
+.saying em {
+  display: block;
+  margin-top: 0.1rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.hall-copy .saying {
+  text-align: inherit;
+}
+
+.stamp-saying {
+  margin-top: 0.8rem;
+}
+
+.site-footer .saying {
+  margin-bottom: 0.6rem;
+}
+
+.face-upload {
+  margin-top: 1rem;
+  text-align: left;
+}
+
+.face-upload h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.face-upload p {
+  margin: 0.25rem 0;
+}
+
+.face-upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.6rem;
+}
+
+.face-preview {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 162, 75, 0.5);
+}
+
+.face-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.face-error {
+  color: #f0b2a8;
+}
+
+.priest-portrait {
+  margin: 0;
+  text-align: center;
+}
+
+.priest-portrait-figure {
+  position: relative;
+  width: 180px;
+  height: 280px;
+  margin: 0 auto;
+}
+
+.priest-crown {
+  position: absolute;
+  left: 68px;
+  top: 8px;
+  width: 44px;
+  height: 36px;
+  background: #1a1614;
+  border-top: 4px solid #c9a24b;
+  border-radius: 8px 8px 2px 2px;
+}
+
+.priest-hair {
+  position: absolute;
+  left: 48px;
+  top: 36px;
+  width: 84px;
+  height: 42px;
+  background: #14110f;
+  border-radius: 42px 42px 12px 12px;
+}
+
+.priest-head {
+  position: absolute;
+  left: 46px;
+  top: 52px;
+  width: 88px;
+  height: 96px;
+  overflow: hidden;
+  border-radius: 46% 46% 42% 42%;
+  background: #d7a07a;
+}
+
+.priest-head img,
+.priest-default-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.priest-default-face {
+  background:
+    radial-gradient(circle at 35% 42%, #1a1410 0 3px, transparent 4px),
+    radial-gradient(circle at 65% 42%, #1a1410 0 3px, transparent 4px),
+    radial-gradient(circle at 50% 58%, #c48a72 0 6px, transparent 7px),
+    #d7a07a;
+}
+
+.priest-robe {
+  position: absolute;
+  left: 28px;
+  top: 140px;
+  width: 124px;
+  height: 130px;
+  background: linear-gradient(#2c4064, #1d2c48);
+  border-radius: 28px 28px 18px 18px;
+  box-shadow: inset 0 18px 0 #b3261e;
+}
+
+.priest-portrait figcaption {
+  color: var(--gold);
+  font-size: 0.82rem;
+}
+
 @media (max-width: 767px) {
+  .hall-3d.draw-page .draw-stage {
+    min-height: calc(100vh - 7rem);
+  }
+
+  .hall-3d.draw-page .draw-banner,
+  .hall-3d.draw-page .draw-dock {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .hall-3d.draw-page .draw-banner h1 {
+    font-size: 1.2rem;
+    margin: 0.15rem 0;
+  }
+
+  .hall-3d.draw-page .draw-banner .lede,
+  .hall-3d.draw-page .draw-banner .saying em {
+    display: none;
+  }
+
+  .hall-3d.draw-page .draw-stage {
+    gap: 0.4rem;
+  }
+
+  .hall-3d.draw-page .hall-scene-note,
+  .hall-3d.draw-page .face-upload p,
+  .hall-3d.draw-page .draw-dock .hero-note {
+    display: none;
+  }
+
+  .hall-3d.draw-page .face-upload {
+    margin-top: 0.4rem;
+  }
+
+  .draw-rite {
+    grid-template-columns: 1fr;
+  }
+
+  .hall-3d.home-page .hall-copy {
+    padding-bottom: 0.6rem;
+  }
+
+  .hall-3d.home-page .hall-scene-note {
+    min-height: 46vh;
+    display: grid;
+    place-items: end center;
+  }
+
+  .priest-stage {
+    min-height: 230px;
+  }
+
+  .priest-stage canvas {
+    height: 300px;
+  }
+
   .draw-page {
     padding-top: 2.6rem;
   }

@@ -4,7 +4,8 @@ import { useAppState } from '../context/AppState'
 import { unlockAudio } from '../lib/audio'
 
 export function Header() {
-  const { muted, reduceMotion, setMutedPref, setReduceMotionPref, vip, entitlements } = useAppState()
+  const { muted, reduceMotion, hall3d, setMutedPref, setReduceMotionPref, setHallPref, vip, entitlements } =
+    useAppState()
   const [open, setOpen] = useState(false)
 
   return (
@@ -64,6 +65,15 @@ export function Header() {
           aria-pressed={reduceMotion}
         >
           {reduceMotion ? 'Allow motion' : 'Reduce motion'}
+        </button>
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={() => setHallPref(hall3d ? '2d' : '3d')}
+          aria-pressed={hall3d}
+          disabled={reduceMotion}
+        >
+          {hall3d ? '2D hall' : '3D hall'}
         </button>
       </div>
     </header>

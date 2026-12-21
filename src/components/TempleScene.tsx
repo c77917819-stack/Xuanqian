@@ -1,0 +1,154 @@
+import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
+import * as THREE from 'three'
+import type { TongPhase } from './QianTong'
+import { buildTemple, disposeTemple, updateTemple } from '../scene/temple'
+import { applyPriestLikeness } from '../scene/priest'
+import { faceCanvasFromDataUrl, loadPriestFace, subscribePriestFace } from '../lib/faceLikeness'
+
+interface TempleSceneProps {
+  variant: 'home' | 'draw'
+  phase?: TongPhase
+  stickNumber?: number
+  reduceMotion: boolean
+  onFail: () => void
+  onCylinder?: () => void
+}
+
+export function TempleScene({
+  variant,
+  phase = 'idle',
+  stickNumber,
+  reduceMotion,
+  onFail,
+  onCylinder,
+}: TempleSceneProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const phaseRef = useRef(phase)
+  const stickRef = useRef(stickNumber)
+  const reduceRef = useRef(reduceMotion)
+  const cylinderRef = useRef(onCylinder)
+  const failRef = useRef(onFail)
+
+  useEffect(() => {
+    phaseRef.current = phase
+    stickRef.current = stickNumber
+    reduceRef.current = reduceMotion
+    cylinderRef.current = onCylinder
+    failRef.current = onFail
+  }, [phase, stickNumber, reduceMotion, onCylinder, onFail])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    let renderer: THREE.WebGLRenderer
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: window.innerWidth >= 768,
+        powerPreference: 'high-performance',
+        alpha: false,
+      })
+    } catch {
+      failRef.current()
+      return
+    }
+
+    const world = buildTemple(variant)
+    const clock = new THREE.Clock()
+    let disposed = false
+
+    const applyFace = async () => {
+      if (!world.priest) return
+      const face = loadPriestFace()
+      if (!face) {
+        applyPriestLikeness(world.priest, null)
+        return
+      }
+      try {
+        const faceCanvas = await faceCanvasFromDataUrl(face.dataUrl)
+        if (!disposed && world.priest) applyPriestLikeness(world.priest, faceCanvas, face.skin)
+      } catch {
+        if (!disposed && world.priest) applyPriestLikeness(world.priest, null)
+      }
+    }
+    const stopFace = subscribePriestFace(() => {
+      void applyFace()
+    })
+    void applyFace()
+    const raycaster = new THREE.Raycaster()
+    const pointer = new THREE.Vector2()
+    let frame = 0
+
+    const resize = () => {
+      const width = window.innerWidth
+      const height = window.innerHeight
+      const mobile = width < 768
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.2 : 1.5))
+      renderer.setSize(width, height, false)
+      world.camera.aspect = width / Math.max(height, 1)
+      world.camera.updateProjectionMatrix()
+    }
+    resize()
+    window.addEventListener('resize', resize)
+
+    const onPointer = (event: PointerEvent) => {
+      if (!cylinderRef.current) return
+      const rect = canvas.getBoundingClientRect()
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
+      raycaster.setFromCamera(pointer, world.camera)
+      const hits = raycaster.intersectObject(world.cylinderHit, false)
+      if (hits.length > 0) cylinderRef.current()
+    }
+    canvas.addEventListener('pointerup', onPointer)
+
+    const renderFrame = () => {
+      if (disposed) return
+      updateTemple(world, {
+        variant,
+        phase: phaseRef.current,
+        stickNumber: stickRef.current,
+        time: clock.getElapsedTime(),
+        reduceMotion: reduceRef.current,
+        mobile: window.innerWidth < 768,
+      })
+      renderer.render(world.scene, world.camera)
+    }
+
+    const tick = () => {
+      if (disposed) return
+      if (!document.hidden) renderFrame()
+      frame = requestAnimationFrame(tick)
+    }
+
+    const onContextLost = (event: Event) => {
+      event.preventDefault()
+      failRef.current()
+    }
+    canvas.addEventListener('webglcontextlost', onContextLost)
+
+    renderFrame()
+    frame = requestAnimationFrame(tick)
+
+    return () => {
+      disposed = true
+      stopFace()
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', resize)
+      canvas.removeEventListener('pointerup', onPointer)
+      canvas.removeEventListener('webglcontextlost', onContextLost)
+      disposeTemple(world.scene)
+      renderer.dispose()
+    }
+  }, [variant])
+
+  const stage = (
+    <div className="temple-stage" aria-hidden="true">
+      <canvas ref={canvasRef} />
+    </div>
+  )
+  const host = typeof document === 'undefined' ? null : document.getElementById('temple-root')
+  return host ? createPortal(stage, host) : stage
+}

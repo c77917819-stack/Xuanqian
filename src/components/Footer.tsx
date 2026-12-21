@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
+import { Saying } from './Saying'
 
 export function Footer() {
   return (
     <footer className="site-footer">
+      <Saying zh="道炁长存" en="May the Dao’s spirit endure." />
       <p className="disclaimer">
         For entertainment purposes only. Xuanqian is not medical, legal, financial, or
         psychological advice. Readings are original literary lots in the manner of Taoist temple

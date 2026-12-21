@@ -26,8 +26,9 @@ const COPY = {
   privacy: {
     title: 'Privacy policy',
     body: [
-      'Questions, draw history, mute settings, and purchase state are stored in this browser’s local storage so the hall can remember your scrolls.',
-      'This preview does not create a user account. Clearing site data removes local history.',
+      'Questions, draw history, mute settings, hall preference, and purchase state are stored in this browser’s local storage so the hall can remember your scrolls.',
+      'If you upload a face photo for the Taoist, the picture is processed in your browser and a small copy is kept only in this browser’s local storage. It is not uploaded to a server. Remove the photo on the draw page, or clear site data, to delete it.',
+      'This preview does not create a user account. Clearing site data removes local history and any saved face.',
       'When PayPal is configured, PayPal processes payment details under PayPal’s own privacy policy. This site receives order status, not full card numbers.',
       'The placeholder contact address is oracle@example.com.',
       'Do not submit sensitive personal data in a fortune question.',

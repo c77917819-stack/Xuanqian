@@ -1,0 +1,164 @@
+import { useEffect, useRef, useState } from 'react'
+import * as THREE from 'three'
+import type { TongPhase } from './QianTong'
+import { applyPriestLikeness, applyPriestPose, buildPriest, easePose, PRIEST_POSES, type PriestPose } from '../scene/priest'
+import { faceCanvasFromDataUrl, loadPriestFace, subscribePriestFace } from '../lib/faceLikeness'
+
+interface PriestStageProps {
+  phase: TongPhase
+  stickNumber?: number
+  reduceMotion: boolean
+}
+
+export function PriestStage({ phase, stickNumber, reduceMotion }: PriestStageProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const phaseRef = useRef(phase)
+  const stickRef = useRef(stickNumber)
+  const reduceRef = useRef(reduceMotion)
+  const redrawRef = useRef<(() => void) | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    phaseRef.current = phase
+    stickRef.current = stickNumber
+    reduceRef.current = reduceMotion
+    redrawRef.current?.()
+  }, [phase, stickNumber, reduceMotion])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    let renderer: THREE.WebGLRenderer
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: window.innerWidth >= 768,
+        powerPreference: 'low-power',
+      })
+    } catch {
+      setFailed(true)
+      return
+    }
+
+    const scene = new THREE.Scene()
+    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 20)
+    camera.position.set(0.28, 1.7, 3.55)
+    camera.lookAt(0.02, 1.32, 0)
+
+    scene.add(new THREE.HemisphereLight(0xfff1d6, 0x1a2030, 1.4))
+    const key = new THREE.DirectionalLight(0xffe6c2, 1.9)
+    key.position.set(1.8, 2.6, 2.8)
+    const fill = new THREE.DirectionalLight(0x9eb6d4, 0.5)
+    fill.position.set(-2, 1.2, 1.4)
+    scene.add(key, fill)
+
+    const priest = buildPriest()
+    scene.add(priest.root)
+
+    const pose: PriestPose = { ...PRIEST_POSES.ready }
+    const clock = new THREE.Clock()
+    let frame = 0
+    let disposed = false
+
+    const applyFace = async () => {
+      const face = loadPriestFace()
+      if (!face) {
+        applyPriestLikeness(priest, null)
+        redrawRef.current?.()
+        return
+      }
+      try {
+        const canvas = await faceCanvasFromDataUrl(face.dataUrl)
+        if (!disposed) applyPriestLikeness(priest, canvas, face.skin)
+      } catch {
+        if (!disposed) applyPriestLikeness(priest, null)
+      }
+      redrawRef.current?.()
+    }
+    const stopFace = subscribePriestFace(() => {
+      void applyFace()
+    })
+    void applyFace()
+
+    const resize = () => {
+      const width = canvas.clientWidth || 280
+      const height = canvas.clientHeight || 360
+      const ratio = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.25 : 1.6)
+      renderer.setPixelRatio(ratio)
+      renderer.setSize(width, height, false)
+      camera.aspect = width / Math.max(height, 1)
+      camera.position.z = camera.aspect > 1.15 ? 3.85 : 3.45
+      camera.updateProjectionMatrix()
+    }
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(canvas)
+
+    const renderFrame = () => {
+      if (disposed) return
+      const target = PRIEST_POSES[phaseRef.current] ?? PRIEST_POSES.ready
+      easePose(pose, target, reduceRef.current ? 1 : 0.1)
+      applyPriestPose(priest, pose, clock.getElapsedTime(), reduceRef.current, stickRef.current)
+      priest.root.rotation.y = pose.turn
+      priest.root.position.y = reduceRef.current ? 0 : Math.sin(clock.getElapsedTime() * 1.4) * 0.012
+      renderer.render(scene, camera)
+    }
+
+    const tick = () => {
+      if (disposed) return
+      if (!document.hidden) renderFrame()
+      if (!reduceRef.current) frame = requestAnimationFrame(tick)
+    }
+
+    redrawRef.current = () => {
+      if (reduceRef.current) {
+        cancelAnimationFrame(frame)
+        frame = 0
+        renderFrame()
+        return
+      }
+      if (!frame) frame = requestAnimationFrame(tick)
+    }
+
+    renderFrame()
+    if (!reduceRef.current) frame = requestAnimationFrame(tick)
+
+    return () => {
+      disposed = true
+      stopFace()
+      redrawRef.current = null
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      disposeScene(scene)
+      renderer.dispose()
+    }
+  }, [])
+
+  if (failed) {
+    return (
+      <div className="priest-stage priest-fallback" role="img" aria-label="Taoist priest of the hall">
+        <span>道士</span>
+      </div>
+    )
+  }
+
+  return (
+    <figure className="priest-stage">
+      <canvas ref={canvasRef} aria-label="Stylized 3D Taoist priest presenting the fortune stick" />
+      <figcaption>道士 · the priest presents the stick</figcaption>
+    </figure>
+  )
+}
+
+function disposeScene(scene: THREE.Scene) {
+  scene.traverse((object) => {
+    if (object instanceof THREE.Mesh) {
+      object.geometry.dispose()
+      const material = object.material
+      if (Array.isArray(material)) material.forEach((item) => item.dispose())
+      else material.dispose()
+    }
+  })
+}

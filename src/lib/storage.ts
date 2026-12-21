@@ -8,9 +8,12 @@ const KEYS = {
   lastDraw: 'cinnabar-oracle-last-draw',
 } as const
 
+export type HallPref = 'auto' | '2d' | '3d'
+
 export interface Prefs {
   muted: boolean
   reduceMotion: boolean
+  hall: HallPref
 }
 
 const DEFAULT_ENTITLEMENTS: Entitlements = {
@@ -23,6 +26,7 @@ const DEFAULT_ENTITLEMENTS: Entitlements = {
 const DEFAULT_PREFS: Prefs = {
   muted: false,
   reduceMotion: false,
+  hall: 'auto',
 }
 
 function readJson<T>(key: string, fallback: T): T {
@@ -68,7 +72,9 @@ export function savePending(pending: PendingAsk | null) {
 }
 
 export function loadPrefs(): Prefs {
-  return { ...DEFAULT_PREFS, ...readJson<Partial<Prefs>>(KEYS.prefs, {}) }
+  const stored = readJson<Partial<Prefs>>(KEYS.prefs, {})
+  const hall = stored.hall === '2d' || stored.hall === '3d' || stored.hall === 'auto' ? stored.hall : 'auto'
+  return { ...DEFAULT_PREFS, ...stored, hall }
 }
 
 export function savePrefs(prefs: Prefs) {

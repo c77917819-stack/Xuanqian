@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Ambient } from '../components/Ambient'
+import { Saying } from '../components/Saying'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
 import { PAGE_META } from '../seo/site'
@@ -42,6 +43,10 @@ export function Checkout() {
 
   const finish = (creditsAdded: number, vipDays: number) => {
     completeCheckout(sku, creditsAdded, vipDays, drawId)
+    if (vipDays > 0) {
+      setStatus('vip')
+      return
+    }
     setStatus('Payment complete. The scroll is opening.')
     window.setTimeout(() => {
       navigate(drawId ? `/result/${drawId}` : '/pricing')
@@ -139,7 +144,20 @@ export function Checkout() {
         ) : (
           <div id="paypal-button-host" />
         )}
-        {status ? <p className="notice">{status}</p> : null}
+        {status === 'vip' ? (
+          <div className="notice">
+            <Saying zh="道炁长存" en="May the Dao’s spirit endure. VIP is active." />
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => navigate(drawId ? `/result/${drawId}` : '/pricing')}
+            >
+              Continue
+            </button>
+          </div>
+        ) : status ? (
+          <p className="notice">{status}</p>
+        ) : null}
         <p className="fine-print">
           VIP plans auto-renew until cancelled. See the <Link to="/refund">refund policy</Link> and{' '}
           <Link to="/terms">terms</Link>.

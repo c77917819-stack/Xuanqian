@@ -30,6 +30,7 @@ export default function App() {
         <ScrollToTop />
         <div className="app-shell">
           <div id="ambient-root" />
+          <div id="temple-root" />
           <a className="skip-link" href="#main">
             Skip to content
           </a>

@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Ambient, IncenseBurner } from '../components/Ambient'
+import { Saying } from '../components/Saying'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
 import { CATEGORIES } from '../data/readings'
@@ -56,6 +57,7 @@ export function Ask() {
         <div className="panel">
         <p className="eyebrow">Step 1 of 3 · 問事</p>
         <h1>Offer incense, then ask</h1>
+        <Saying zh="慈悲" en="With kindness. Ask one matter only." />
         <p className="lede">
           Write one question. Choose the hall it belongs to. The smoke carries the asking; the
           cylinder answers with a stick.

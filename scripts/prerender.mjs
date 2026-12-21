@@ -65,6 +65,7 @@ const pages = [
   ]),
   legalPage('privacy', 'Privacy policy', [
     'Questions, draw history, and purchase state are stored in this browser’s local storage.',
+    'An optional face photo for the Taoist is processed in the browser and stored only on this device. It is not uploaded to a server.',
     'When PayPal is configured, PayPal processes payment details under PayPal’s own privacy policy.',
     'Contact: oracle@example.com.',
   ]),
@@ -149,6 +150,7 @@ function writePage(page) {
 
 function homeBody() {
   return `<main>
+    <p>道友吉祥 · Blessings, friend.</p>
     <h1>Xuanqian · Ask the bamboo. Draw one stick.</h1>
     <p>Ask a question, shake the fortune-stick cylinder, and receive an original temple lot with a Chinese poem, English rendering, and fortune level. For entertainment purposes only.</p>
     <p><a href="/ask">Ask and draw</a> · <a href="/library">Fortune stick library</a> · <a href="/pricing">Pricing</a> · <a href="/faq">FAQ</a></p>

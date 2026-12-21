@@ -1,0 +1,662 @@
+import * as THREE from 'three'
+import type { TongPhase } from '../components/QianTong'
+import { applyPriestPose, buildPriest, easePose, PRIEST_POSES, type PriestPose, type PriestRig } from './priest'
+
+export interface TempleWorld {
+  scene: THREE.Scene
+  camera: THREE.PerspectiveCamera
+  priest: PriestRig | null
+  cylinder: THREE.Group
+  cylinderHit: THREE.Object3D
+  risingStick: THREE.Group
+  bagua: THREE.Group
+  clouds: THREE.Group[]
+  smoke: THREE.Mesh[]
+  flames: THREE.Mesh[]
+  candleLights: THREE.PointLight[]
+  sticks: THREE.Mesh[]
+  pose: PriestPose
+}
+
+export function buildTemple(variant: 'home' | 'draw'): TempleWorld {
+  const scene = new THREE.Scene()
+  scene.background = new THREE.Color(0x0b0e14)
+  scene.fog = new THREE.FogExp2(0x0c1018, 0.028)
+
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80)
+  camera.position.set(variant === 'draw' ? 0.35 : 0.1, variant === 'draw' ? 1.7 : 2.15, variant === 'draw' ? 7.4 : 9.2)
+  camera.lookAt(variant === 'draw' ? -0.55 : 0, variant === 'draw' ? 1.05 : 1.35, variant === 'draw' ? 0.55 : -0.8)
+
+  scene.add(new THREE.HemisphereLight(0xc9d4ea, 0x1a120c, 0.85))
+  const key = new THREE.DirectionalLight(0xffe2b8, 1.55)
+  key.position.set(3.2, 6.5, 5)
+  const rim = new THREE.DirectionalLight(0x8eadd4, 0.35)
+  rim.position.set(-4, 3, -2)
+  scene.add(key, rim)
+
+  scene.add(makeMountains())
+  scene.add(makeGround())
+  const bagua = makeBagua()
+  scene.add(bagua)
+  scene.add(makeHall())
+  scene.add(makePaifang())
+
+  const clouds = makeClouds()
+  clouds.forEach((cloud) => scene.add(cloud))
+
+  const altar = makeAltar()
+  scene.add(altar.group)
+
+  let priest: PriestRig | null = null
+  if (variant === 'draw') {
+    priest = buildPriest()
+    priest.root.position.set(-1.28, 0.02, 1.05)
+    priest.root.scale.setScalar(1.12)
+    scene.add(priest.root)
+    const priestLight = new THREE.SpotLight(0xffe1b0, 8, 8, 0.55, 0.45, 1.2)
+    priestLight.position.set(-0.4, 3.4, 3.2)
+    priestLight.target = priest.root
+    scene.add(priestLight, priestLight.target)
+  }
+
+  return {
+    scene,
+    camera,
+    priest,
+    cylinder: altar.cylinder,
+    cylinderHit: altar.hit,
+    risingStick: altar.risingStick,
+    bagua,
+    clouds,
+    smoke: altar.smoke,
+    flames: altar.flames,
+    candleLights: altar.candleLights,
+    sticks: altar.sticks,
+    pose: { ...PRIEST_POSES.ready },
+  }
+}
+
+export function updateTemple(
+  world: TempleWorld,
+  options: {
+    variant: 'home' | 'draw'
+    phase: TongPhase
+    stickNumber?: number
+    time: number
+    reduceMotion: boolean
+    mobile: boolean
+  },
+) {
+  const { time, phase, reduceMotion, variant, mobile } = options
+  const drawing = phase === 'shaking' || phase === 'anticipating' || phase === 'drawing' || phase === 'fallen'
+
+  if (!reduceMotion) {
+    world.bagua.rotation.y = time * 0.08
+    world.clouds.forEach((cloud, index) => {
+      cloud.position.x = cloud.userData.baseX + Math.sin(time * 0.12 + index) * 0.45
+      cloud.position.y = cloud.userData.baseY + Math.sin(time * 0.2 + index * 1.3) * 0.08
+    })
+    world.smoke.forEach((puff, index) => {
+      const cycle = (time * 0.35 + index * 0.17) % 1
+      puff.position.y = puff.userData.baseY + cycle * 1.15
+      puff.position.x = puff.userData.baseX + Math.sin(time * 1.4 + index) * 0.06
+      const material = puff.material as THREE.MeshBasicMaterial
+      material.opacity = 0.28 * (1 - cycle)
+      puff.scale.setScalar(0.7 + cycle * 1.1)
+      puff.lookAt(world.camera.position)
+    })
+    world.flames.forEach((flame, index) => {
+      flame.scale.y = 1 + Math.sin(time * 9 + index) * 0.12
+      flame.rotation.z = Math.sin(time * 7 + index) * 0.08
+    })
+    world.candleLights.forEach((light, index) => {
+      light.intensity = 1.1 + Math.sin(time * 8 + index * 1.7) * 0.25
+    })
+  }
+
+  const shake = phase === 'shaking' && !reduceMotion ? Math.sin(time * 28) * 0.08 : 0
+  world.cylinder.rotation.z = shake
+  world.cylinder.rotation.x = phase === 'shaking' && !reduceMotion ? Math.sin(time * 22) * 0.04 : 0
+  world.sticks.forEach((stick, index) => {
+    stick.rotation.z = phase === 'shaking' && !reduceMotion ? Math.sin(time * 24 + index) * 0.08 : (index - 5) * 0.015
+  })
+
+  const showRise = phase === 'drawing' || phase === 'fallen'
+  world.risingStick.visible = showRise && variant === 'draw'
+  if (showRise) {
+    world.risingStick.position.y = phase === 'fallen' ? 1.55 : 1.25
+    setStickLabel(world.risingStick, options.stickNumber)
+  }
+
+  if (world.priest) {
+    const target = PRIEST_POSES[phase] ?? PRIEST_POSES.ready
+    easePose(world.pose, target, reduceMotion ? 1 : 0.08)
+    const baseY = world.priest.root.position.y
+    applyPriestPose(world.priest, world.pose, time, reduceMotion, options.stickNumber)
+    world.priest.root.rotation.y = world.pose.turn
+    world.priest.root.position.x = mobile ? -0.58 : -1.28
+    world.priest.root.position.y = 0.02 + (reduceMotion ? 0 : Math.sin(time * 1.4) * 0.012)
+    if (phase === 'shaking' && !reduceMotion) {
+      world.priest.rightArm.rotation.x += Math.sin(time * 14) * 0.1
+      world.priest.leftArm.rotation.x += Math.sin(time * 14 + 0.5) * 0.08
+    }
+    void baseY
+  }
+
+  const restZ = variant === 'draw' ? (mobile ? 7.4 : 7.3) : mobile ? 10.2 : 9.1
+  const closeZ = variant === 'draw' ? (mobile ? 6.4 : 6.2) : restZ
+  const targetZ = drawing ? closeZ : restZ
+  const targetY = drawing ? 1.7 : variant === 'draw' ? 1.85 : 2.15
+  const sway = reduceMotion ? 0 : Math.sin(time * 0.18) * 0.12
+  world.camera.position.z += (targetZ - world.camera.position.z) * (reduceMotion ? 1 : 0.035)
+  world.camera.position.y += (targetY - world.camera.position.y) * (reduceMotion ? 1 : 0.035)
+  world.camera.position.x = (variant === 'draw' ? 0.28 : 0) + sway
+  world.camera.lookAt(
+    variant === 'draw' ? (mobile ? -0.2 : -0.4) : 0,
+    drawing ? 1.35 : variant === 'draw' ? (mobile ? 1.72 : 1.28) : 1.35,
+    variant === 'draw' ? 0.45 : -0.8,
+  )
+}
+
+function makeGround() {
+  const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(16, 40),
+    new THREE.MeshStandardMaterial({ color: 0x16141a, roughness: 0.92 }),
+  )
+  ground.rotation.x = -Math.PI / 2
+  ground.position.y = 0
+  return ground
+}
+
+function makeMountains() {
+  const group = new THREE.Group()
+  const texture = mountainTexture()
+  const layers = [
+    { z: -18, y: 2.4, scale: 22, opacity: 0.55 },
+    { z: -14, y: 1.6, scale: 18, opacity: 0.72 },
+    { z: -11, y: 1.1, scale: 15, opacity: 0.88 },
+  ]
+  for (const layer of layers) {
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(layer.scale, layer.scale * 0.38),
+      new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: layer.opacity, depthWrite: false }),
+    )
+    mesh.position.set(0, layer.y, layer.z)
+    group.add(mesh)
+  }
+  return group
+}
+
+function makeHall() {
+  const hall = new THREE.Group()
+  hall.position.z = -3.4
+
+  const platform = new THREE.Mesh(
+    new THREE.BoxGeometry(7.2, 0.28, 2.4),
+    new THREE.MeshStandardMaterial({ color: 0x3a2a22, roughness: 0.8 }),
+  )
+  platform.position.y = 0.14
+  hall.add(platform)
+
+  const wall = new THREE.Mesh(
+    new THREE.BoxGeometry(6.4, 2.5, 0.3),
+    new THREE.MeshStandardMaterial({ color: 0x241c1a, roughness: 0.86 }),
+  )
+  wall.position.set(0, 1.5, -0.7)
+  hall.add(wall)
+
+  const door = new THREE.Mesh(
+    new THREE.BoxGeometry(1.5, 1.9, 0.08),
+    new THREE.MeshStandardMaterial({ color: 0x6e1c18, roughness: 0.55 }),
+  )
+  door.position.set(0, 1.2, -0.52)
+  hall.add(door)
+
+  const plaque = new THREE.Mesh(
+    new THREE.BoxGeometry(1.7, 0.38, 0.06),
+    new THREE.MeshStandardMaterial({ color: 0x1a120e, roughness: 0.5 }),
+  )
+  plaque.position.set(0, 2.45, -0.48)
+  hall.add(plaque)
+
+  const pillarMat = new THREE.MeshStandardMaterial({ color: 0x8e241c, roughness: 0.48 })
+  const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.35, metalness: 0.4 })
+  for (const x of [-2.6, -1.3, 1.3, 2.6]) {
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 2.35, 14), pillarMat)
+    pillar.position.set(x, 1.35, 0.55)
+    hall.add(pillar)
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.12, 12), gold)
+    base.position.set(x, 0.32, 0.55)
+    hall.add(base)
+  }
+
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.16, 0.22), gold)
+  beam.position.set(0, 2.55, 0.55)
+  hall.add(beam)
+
+  hall.add(makeRoof(0, 2.72, 0.05, 7.6, 3.1))
+  hall.add(makeEaveTips(7.4, 2.58, 1.35))
+
+  const sideRoofL = makeRoof(-3.55, 2.05, 0.15, 2.3, 1.9)
+  const sideRoofR = makeRoof(3.55, 2.05, 0.15, 2.3, 1.9)
+  hall.add(sideRoofL, sideRoofR)
+  return hall
+}
+
+function makeRoof(x: number, y: number, z: number, width: number, depth: number) {
+  const roof = new THREE.Group()
+  roof.position.set(x, y, z)
+  const tile = new THREE.MeshStandardMaterial({ color: 0x2a384c, roughness: 0.52, metalness: 0.1 })
+  const front = new THREE.Mesh(new THREE.BoxGeometry(width, 0.07, depth * 0.58), tile)
+  front.position.set(0, 0.22, depth * 0.2)
+  front.rotation.x = 0.34
+  const back = front.clone()
+  back.position.z = -depth * 0.2
+  back.rotation.x = -0.34
+  const ridge = new THREE.Mesh(
+    new THREE.BoxGeometry(width * 0.9, 0.1, 0.14),
+    new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.38, metalness: 0.38 }),
+  )
+  ridge.position.y = 0.52
+  const lip = new THREE.Mesh(
+    new THREE.BoxGeometry(width * 1.02, 0.05, 0.12),
+    new THREE.MeshStandardMaterial({ color: 0x1c2836, roughness: 0.5 }),
+  )
+  lip.position.set(0, 0.02, depth * 0.46)
+  roof.add(front, back, ridge, lip)
+  return roof
+}
+
+function makeEaveTips(width: number, y: number, z: number) {
+  const group = new THREE.Group()
+  const mat = new THREE.MeshStandardMaterial({ color: 0x243044, roughness: 0.5 })
+  const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.36, metalness: 0.4 })
+  for (const side of [-1, 1]) {
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 0.34), mat)
+    tip.position.set(side * width * 0.48, y + 0.08, z)
+    tip.rotation.z = side * -0.62
+    tip.rotation.x = -0.18
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), gold)
+    finial.position.set(side * width * 0.52, y + 0.22, z + 0.04)
+    group.add(tip, finial)
+  }
+  return group
+}
+
+function makePaifang() {
+  const gate = new THREE.Group()
+  const red = new THREE.MeshStandardMaterial({ color: 0x8d221c, roughness: 0.5 })
+  const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.34, metalness: 0.42 })
+  for (const x of [-4.15, 4.15]) {
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 3.4, 12), red)
+    pillar.position.set(x, 1.7, 2.55)
+    gate.add(pillar)
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.12, 12), gold)
+    base.position.set(x, 0.08, 2.55)
+    gate.add(base)
+  }
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.12, 0.16), gold)
+  beam.position.set(0, 3.28, 2.55)
+  gate.add(beam)
+  return gate
+}
+
+function makeBagua() {
+  const group = new THREE.Group()
+  group.position.set(0.15, 0.015, 0.7)
+  const disc = new THREE.Mesh(
+    new THREE.CircleGeometry(2.05, 48),
+    new THREE.MeshBasicMaterial({ map: baguaTexture() }),
+  )
+  disc.rotation.x = -Math.PI / 2
+  group.add(disc)
+  return group
+}
+
+function makeClouds() {
+  const texture = cloudTexture()
+  const clouds: THREE.Group[] = []
+  const spots = [
+    [-4.2, 3.6, -6.5],
+    [3.8, 3.9, -7.2],
+    [-2.2, 4.3, -8.4],
+    [2.4, 4.1, -5.8],
+    [0.2, 4.6, -9],
+  ]
+  spots.forEach(([x, y, z], index) => {
+    const cloud = new THREE.Group()
+    const sprite = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.4 + (index % 3) * 0.4, 0.9),
+      new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, opacity: 0.8 }),
+    )
+    cloud.add(sprite)
+    cloud.position.set(x, y, z)
+    cloud.userData.baseX = x
+    cloud.userData.baseY = y
+    clouds.push(cloud)
+  })
+  return clouds
+}
+
+function makeAltar() {
+  const group = new THREE.Group()
+  const smoke: THREE.Mesh[] = []
+  const flames: THREE.Mesh[] = []
+  const candleLights: THREE.PointLight[] = []
+  const sticks: THREE.Mesh[] = []
+
+  const dais = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.15, 1.28, 0.18, 28),
+    new THREE.MeshStandardMaterial({ color: 0x3a2c24, roughness: 0.75 }),
+  )
+  dais.position.set(0.15, 0.1, 0.7)
+  group.add(dais)
+
+  const cylinder = new THREE.Group()
+  cylinder.position.set(0.15, 0.2, 0.7)
+  const body = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.36, 0.95, 24),
+    new THREE.MeshStandardMaterial({ color: 0x8f241c, roughness: 0.46 }),
+  )
+  body.position.y = 0.55
+  cylinder.add(body)
+  const band = new THREE.Mesh(
+    new THREE.TorusGeometry(0.34, 0.025, 8, 24),
+    new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.32, metalness: 0.45 }),
+  )
+  band.rotation.x = Math.PI / 2
+  band.position.y = 0.78
+  cylinder.add(band)
+
+  const bamboo = new THREE.MeshStandardMaterial({ color: 0xe4c57a, roughness: 0.5 })
+  for (let i = 0; i < 11; i += 1) {
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.72, 6), bamboo)
+    const angle = (i / 11) * Math.PI * 2
+    stick.position.set(Math.cos(angle) * 0.12, 1.15, Math.sin(angle) * 0.12)
+    stick.rotation.z = (i - 5) * 0.02
+    cylinder.add(stick)
+    sticks.push(stick)
+  }
+  group.add(cylinder)
+
+  const hit = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.55, 0.55, 1.6, 12),
+    new THREE.MeshBasicMaterial({ visible: false }),
+  )
+  hit.position.set(0.15, 0.9, 0.7)
+  group.add(hit)
+
+  const risingStick = new THREE.Group()
+  risingStick.position.set(0.15, 1.25, 0.7)
+  risingStick.visible = false
+  const risen = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.03, 0.03, 0.9, 8),
+    new THREE.MeshStandardMaterial({ color: 0xf0d48a, roughness: 0.4 }),
+  )
+  risingStick.add(risen)
+  const labelCanvas = document.createElement('canvas')
+  labelCanvas.width = 64
+  labelCanvas.height = 64
+  const label = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.22, 0.22),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(labelCanvas), transparent: true }),
+  )
+  label.position.set(0, 0.1, 0.04)
+  risingStick.add(label)
+  group.add(risingStick)
+
+  for (const x of [-1.35, 1.55]) {
+    const burner = makeBurner()
+    burner.position.set(x, 0.18, 1.15)
+    group.add(burner)
+    for (let i = 0; i < 6; i += 1) {
+      const puff = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.28, 0.28),
+        new THREE.MeshBasicMaterial({ map: cloudTexture(), transparent: true, opacity: 0.35, depthWrite: false }),
+      )
+      puff.position.set(x, 0.85, 1.15)
+      puff.userData.baseX = x
+      puff.userData.baseY = 0.85
+      group.add(puff)
+      smoke.push(puff)
+    }
+  }
+
+  for (const x of [-2.15, 2.25]) {
+    const candle = makeCandle()
+    candle.group.position.set(x, 0.18, 1.45)
+    group.add(candle.group)
+    flames.push(candle.flame)
+    candleLights.push(candle.light)
+    group.add(candle.light)
+  }
+
+  for (const x of [-2.7, 2.85]) {
+    const talisman = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.28, 0.7),
+      new THREE.MeshBasicMaterial({ map: talismanTexture(), side: THREE.DoubleSide }),
+    )
+    talisman.position.set(x, 2.15, 1.6)
+    group.add(talisman)
+  }
+
+  return { group, cylinder, hit, risingStick, smoke, flames, candleLights, sticks }
+}
+
+function makeBurner() {
+  const burner = new THREE.Group()
+  const bronze = new THREE.MeshStandardMaterial({ color: 0x8a6232, roughness: 0.4, metalness: 0.45 })
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.22, 16), bronze)
+  bowl.position.y = 0.28
+  burner.add(bowl)
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.22, 10), bronze)
+  stem.position.y = 0.1
+  burner.add(stem)
+  for (const x of [-0.04, 0, 0.04]) {
+    const stick = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.008, 0.008, 0.28, 5),
+      new THREE.MeshStandardMaterial({ color: 0xc4a46a, roughness: 0.6 }),
+    )
+    stick.position.set(x, 0.52, 0)
+    burner.add(stick)
+  }
+  return burner
+}
+
+function makeCandle() {
+  const group = new THREE.Group()
+  const wax = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.06, 0.07, 0.32, 12),
+    new THREE.MeshStandardMaterial({ color: 0xf0e2c4, roughness: 0.55 }),
+  )
+  wax.position.y = 0.2
+  group.add(wax)
+  const flame = new THREE.Mesh(
+    new THREE.SphereGeometry(0.045, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffc56a }),
+  )
+  flame.scale.set(0.7, 1.4, 0.7)
+  flame.position.y = 0.42
+  group.add(flame)
+  const light = new THREE.PointLight(0xffb15a, 1.2, 4.5)
+  light.position.set(0, 0.5, 0)
+  group.add(light)
+  return { group, flame, light }
+}
+
+function setStickLabel(stick: THREE.Group, stickNumber?: number) {
+  const label = stick.children.find((child) => child instanceof THREE.Mesh && child.geometry instanceof THREE.PlaneGeometry)
+  if (!(label instanceof THREE.Mesh)) return
+  const material = label.material
+  if (!(material instanceof THREE.MeshBasicMaterial) || !material.map) return
+  const canvas = material.map.image as HTMLCanvasElement
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const text = stickNumber ? String(stickNumber) : ''
+  if (canvas.dataset.value === text) return
+  canvas.dataset.value = text
+  ctx.clearRect(0, 0, 64, 64)
+  ctx.fillStyle = '#5a1a14'
+  ctx.font = 'bold 32px serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(text, 32, 34)
+  material.map.needsUpdate = true
+}
+
+function mountainTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 1024
+  canvas.height = 384
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return new THREE.CanvasTexture(canvas)
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  const peaks = [
+    [0, 280, 180, 90, 360, 300],
+    [220, 310, 430, 70, 640, 320],
+    [520, 300, 760, 110, 1024, 290],
+  ]
+  ctx.fillStyle = 'rgba(18, 24, 34, 0.95)'
+  for (const [x1, y1, x2, y2, x3, y3] of peaks) {
+    ctx.beginPath()
+    ctx.moveTo(x1, 384)
+    ctx.lineTo(x1, y1)
+    ctx.lineTo(x2, y2)
+    ctx.lineTo(x3, y3)
+    ctx.lineTo(x3, 384)
+    ctx.closePath()
+    ctx.fill()
+  }
+  ctx.fillStyle = 'rgba(70, 84, 104, 0.28)'
+  ctx.beginPath()
+  ctx.moveTo(80, 384)
+  ctx.lineTo(300, 160)
+  ctx.lineTo(520, 384)
+  ctx.fill()
+  return new THREE.CanvasTexture(canvas)
+}
+
+function cloudTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 128
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return new THREE.CanvasTexture(canvas)
+  const gradient = ctx.createRadialGradient(128, 64, 8, 128, 64, 110)
+  gradient.addColorStop(0, 'rgba(236, 226, 206, 0.7)')
+  gradient.addColorStop(0.55, 'rgba(210, 200, 184, 0.28)')
+  gradient.addColorStop(1, 'rgba(210, 200, 184, 0)')
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, 256, 128)
+  return new THREE.CanvasTexture(canvas)
+}
+
+function baguaTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 512
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return new THREE.CanvasTexture(canvas)
+  ctx.fillStyle = '#1a1612'
+  ctx.beginPath()
+  ctx.arc(256, 256, 250, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.strokeStyle = '#c9a24b'
+  ctx.lineWidth = 8
+  ctx.stroke()
+  ctx.fillStyle = '#f3ebdd'
+  ctx.beginPath()
+  ctx.arc(256, 256, 78, Math.PI * 0.5, Math.PI * 1.5)
+  ctx.fill()
+  ctx.fillStyle = '#1a120e'
+  ctx.beginPath()
+  ctx.arc(256, 256, 78, Math.PI * 1.5, Math.PI * 0.5)
+  ctx.fill()
+  ctx.beginPath()
+  ctx.arc(256, 217, 39, 0, Math.PI * 2)
+  ctx.fillStyle = '#f3ebdd'
+  ctx.fill()
+  ctx.beginPath()
+  ctx.arc(256, 295, 39, 0, Math.PI * 2)
+  ctx.fillStyle = '#1a120e'
+  ctx.fill()
+  ctx.fillStyle = '#1a120e'
+  ctx.beginPath()
+  ctx.arc(256, 217, 10, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#f3ebdd'
+  ctx.beginPath()
+  ctx.arc(256, 295, 10, 0, Math.PI * 2)
+  ctx.fill()
+
+  ctx.strokeStyle = '#e6d3a1'
+  ctx.lineWidth = 7
+  for (let i = 0; i < 8; i += 1) {
+    const angle = (i / 8) * Math.PI * 2 - Math.PI / 2
+    const cx = 256 + Math.cos(angle) * 168
+    const cy = 256 + Math.sin(angle) * 168
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.rotate(angle + Math.PI / 2)
+    for (let line = 0; line < 3; line += 1) {
+      const y = (line - 1) * 14
+      const broken = ((i + line) % 2 === 0)
+      ctx.beginPath()
+      if (broken) {
+        ctx.moveTo(-28, y)
+        ctx.lineTo(-6, y)
+        ctx.moveTo(6, y)
+        ctx.lineTo(28, y)
+      } else {
+        ctx.moveTo(-28, y)
+        ctx.lineTo(28, y)
+      }
+      ctx.stroke()
+    }
+    ctx.restore()
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
+function talismanTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 128
+  canvas.height = 320
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return new THREE.CanvasTexture(canvas)
+  ctx.fillStyle = '#e6c15a'
+  ctx.fillRect(0, 0, 128, 320)
+  ctx.strokeStyle = '#8d221c'
+  ctx.lineWidth = 6
+  ctx.strokeRect(10, 10, 108, 300)
+  ctx.fillStyle = '#8d221c'
+  ctx.font = 'bold 54px serif'
+  ctx.textAlign = 'center'
+  ctx.fillText('敕', 64, 78)
+  ctx.lineWidth = 5
+  ctx.beginPath()
+  ctx.moveTo(64, 110)
+  ctx.lineTo(64, 250)
+  ctx.moveTo(36, 150)
+  ctx.lineTo(92, 150)
+  ctx.moveTo(40, 200)
+  ctx.quadraticCurveTo(64, 230, 90, 190)
+  ctx.stroke()
+  return new THREE.CanvasTexture(canvas)
+}
+
+export function disposeTemple(scene: THREE.Scene) {
+  scene.traverse((object) => {
+    if (object instanceof THREE.Mesh) {
+      object.geometry.dispose()
+      const material = object.material
+      const materials = Array.isArray(material) ? material : [material]
+      for (const item of materials) {
+        if ('map' in item && item.map) item.map.dispose()
+        item.dispose()
+      }
+    }
+  })
+}
