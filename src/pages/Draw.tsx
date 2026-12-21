@@ -117,7 +117,7 @@ export function Draw() {
     started.current = true
     await unlockAudio()
 
-    const record = createDraw(current.question, current.category)
+    const record = await createDraw(current.question, current.category)
     if (!record) {
       started.current = false
       navigate('/pricing')

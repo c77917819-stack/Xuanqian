@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
+import { RequireAuth } from './components/RequireAuth'
 import { AppStateProvider } from './context/AppState'
 import { LocaleProvider } from './context/Locale'
 import { Ask } from './pages/Ask'
@@ -12,7 +13,9 @@ import { History } from './pages/History'
 import { Home } from './pages/Home'
 import { Legal } from './pages/Legal'
 import { Library } from './pages/Library'
+import { Login } from './pages/Login'
 import { Pricing } from './pages/Pricing'
+import { Register } from './pages/Register'
 import { Result } from './pages/Result'
 import { StickPage } from './pages/StickPage'
 
@@ -40,12 +43,14 @@ export default function App() {
           <div id="main">
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="/ask" element={<Ask />} />
-              <Route path="/draw" element={<Draw />} />
-              <Route path="/result/:id" element={<Result />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/ask" element={<RequireAuth><Ask /></RequireAuth>} />
+              <Route path="/draw" element={<RequireAuth><Draw /></RequireAuth>} />
+              <Route path="/result/:id" element={<RequireAuth><Result /></RequireAuth>} />
               <Route path="/pricing" element={<Pricing />} />
-              <Route path="/checkout" element={<Checkout />} />
-              <Route path="/history" element={<History />} />
+              <Route path="/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
+              <Route path="/history" element={<RequireAuth><History /></RequireAuth>} />
               <Route path="/library" element={<Library />} />
               <Route path="/library/:number" element={<StickPage />} />
               <Route path="/faq" element={<Faq />} />

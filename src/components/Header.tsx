@@ -8,8 +8,18 @@ import { FaceUpload } from './FaceUpload'
 import { loadPriestFace, savePriestFace, subscribePriestFace } from '../lib/faceLikeness'
 
 export function Header() {
-  const { muted, reduceMotion, hall3d, setMutedPref, setReduceMotionPref, setHallPref, vip, entitlements } =
-    useAppState()
+  const {
+    muted,
+    reduceMotion,
+    hall3d,
+    setMutedPref,
+    setReduceMotionPref,
+    setHallPref,
+    vip,
+    entitlements,
+    user,
+    signOut,
+  } = useAppState()
   const { locale, setLocale, t } = useLocale()
   const [priestGender, setPriestGender] = usePriestGender()
   const [open, setOpen] = useState(false)
@@ -50,6 +60,11 @@ export function Header() {
         {vip ? <span className="vip-pill">VIP</span> : null}
         {!vip && entitlements.credits > 0 ? (
           <span className="credit-pill">{entitlements.credits} {t('credits')}</span>
+        ) : null}
+        {user ? (
+          <span className="auth-pill" title={user.email}>
+            {user.email}
+          </span>
         ) : null}
         <div className="lang-switch" role="group" aria-label="Language">
           <button type="button" className={locale === 'en' ? 'is-active' : undefined} onClick={() => setLocale('en')}>
@@ -134,6 +149,28 @@ export function Header() {
                   {t('settings.restoreTaoist')}
                 </button>
               </div>
+              {user ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="settings-item"
+                  onClick={() => {
+                    void signOut()
+                    setSettingsOpen(false)
+                  }}
+                >
+                  {t('auth.logout')}
+                </button>
+              ) : (
+                <NavLink
+                  to="/login"
+                  role="menuitem"
+                  className="settings-item"
+                  onClick={() => setSettingsOpen(false)}
+                >
+                  {t('auth.loginLink')}
+                </NavLink>
+              )}
             </div>
           ) : null}
         </div>
@@ -160,6 +197,22 @@ export function Header() {
         <NavLink to="/history" onClick={() => setOpen(false)}>
           {t('nav.history')}
         </NavLink>
+        {user ? (
+          <button
+            type="button"
+            className="nav-text-btn"
+            onClick={() => {
+              setOpen(false)
+              void signOut()
+            }}
+          >
+            {t('auth.logout')}
+          </button>
+        ) : (
+          <NavLink to="/login" onClick={() => setOpen(false)}>
+            {t('auth.loginLink')}
+          </NavLink>
+        )}
       </nav>
     </header>
   )

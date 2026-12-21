@@ -142,7 +142,7 @@ export function Result() {
                 onSubmit={(event) => {
                   event.preventDefault()
                   if (!followUp.trim()) return
-                  addFollowUp(draw.id, followUp.trim(), buildFollowUp(stick, draw.question, followUp))
+                  void addFollowUp(draw.id, followUp.trim(), buildFollowUp(stick, draw.question, followUp))
                   setFollowUp('')
                 }}
               >
@@ -182,8 +182,8 @@ export function Result() {
 <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => {
-                  if (entitlements.credits > 0 && unlockDraw(draw.id)) return
+                onClick={async () => {
+                  if (entitlements.credits > 0 && (await unlockDraw(draw.id))) return
                   navigate(`/checkout?sku=single&draw=${draw.id}`)
                 }}
               >

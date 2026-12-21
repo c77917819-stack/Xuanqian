@@ -53,4 +53,5 @@ export interface PublicConfig {
     vip_month: string | null
     vip_year: string | null
   }
+  authRequired?: boolean
 }

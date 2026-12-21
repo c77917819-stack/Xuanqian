@@ -249,8 +249,10 @@ export function Home() {
               type="button"
               className="btn btn-ghost"
               onClick={() => {
-                const draw = createDailyDraw()
-                if (draw) navigate(`/result/${draw.id}`)
+                void (async () => {
+                  const draw = await createDailyDraw()
+                  if (draw) navigate('/result/' + draw.id)
+                })()
               }}
             >
               {t('home.dailyTitle')} · {getStick(dailyStickNumber()).titleEn}

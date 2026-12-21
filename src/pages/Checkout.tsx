@@ -43,8 +43,8 @@ export function Checkout() {
     return '$59.99'
   }, [entitlements.firstPurchaseUsed, sku])
 
-  const finish = (creditsAdded: number, vipDays: number) => {
-    completeCheckout(sku, creditsAdded, vipDays, drawId)
+  const finish = async (creditsAdded: number, vipDays: number) => {
+    await completeCheckout(sku, creditsAdded, vipDays, drawId)
     if (vipDays > 0) {
       setStatus('vip')
       return
@@ -70,7 +70,7 @@ export function Checkout() {
           createOrder: isSub
             ? undefined
             : async () => {
-                const order = await createPayPalOrder(sku, entitlements.firstPurchaseUsed)
+                const order = await createPayPalOrder(sku)
                 return order.id
               },
           createSubscription: isSub
@@ -84,6 +84,7 @@ export function Checkout() {
               if (!data.subscriptionID) return
               const confirmed = await fetch('/api/paypal/confirm-subscription', {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ subscriptionId: data.subscriptionID }),
               })
@@ -93,7 +94,7 @@ export function Checkout() {
               return
             }
             if (!data.orderID) return
-            const captured = await capturePayPalOrder(data.orderID)
+            const captured = await capturePayPalOrder(data.orderID, drawId)
             finish(captured.creditsAdded, captured.vipDays)
           },
         })
@@ -141,7 +142,7 @@ export function Checkout() {
             disabled={busy}
             onClick={() => {
               setBusy(true)
-              void demoCheckout(sku, entitlements.firstPurchaseUsed)
+              void demoCheckout(sku, drawId)
                 .then((result) => finish(result.creditsAdded, result.vipDays))
                 .catch(() => setStatus('demoFailed'))
                 .finally(() => setBusy(false))

@@ -23,3 +23,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local SQLite database
+data/*.sqlite
+data/*.sqlite-*

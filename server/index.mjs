@@ -2,6 +2,26 @@ import express from 'express'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { getDbPath } from './db.mjs'
+import {
+  addFollowUpForUser,
+  applyPurchaseToUser,
+  authenticateRequest,
+  clearSessionCookie,
+  createDrawForUser,
+  createSession,
+  createUser,
+  destroySession,
+  getDraw,
+  getEntitlements,
+  getUserByEmail,
+  requireUser,
+  sessionCookieValue,
+  unlockDrawAfterPurchase,
+  unlockDrawForUser,
+  userState,
+  verifyPassword,
+} from './auth.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
@@ -19,7 +39,7 @@ const paypalBase =
   PAYPAL_MODE === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com'
 
 const app = express()
-app.use(express.json())
+app.use(express.json({ limit: '256kb' }))
 
 app.get('/api/config', (_req, res) => {
   res.json({
@@ -31,7 +51,100 @@ app.get('/api/config', (_req, res) => {
       vip_month: PLAN_MONTHLY || null,
       vip_year: PLAN_YEARLY || null,
     },
+    authRequired: true,
   })
+})
+
+app.get('/api/auth/me', (req, res) => {
+  const auth = authenticateRequest(req)
+  if (!auth) {
+    res.json({ user: null })
+    return
+  }
+  res.json({ user: auth.user })
+})
+
+app.post('/api/auth/register', (req, res) => {
+  try {
+    const user = createUser(req.body?.email, req.body?.password)
+    const session = createSession(user.id)
+    res.setHeader('Set-Cookie', sessionCookieValue(session.token))
+    res.status(201).json({ user: { id: user.id, email: user.email, createdAt: user.created_at } })
+  } catch (error) {
+    res.status(error.status || 500).json({ error: errorMessage(error) })
+  }
+})
+
+app.post('/api/auth/login', (req, res) => {
+  try {
+    const email = String(req.body?.email || '').trim()
+    const password = String(req.body?.password || '')
+    const row = getUserByEmail(email)
+    if (!row || !verifyPassword(password, row.password_salt, row.password_hash)) {
+      res.status(401).json({ error: 'Email or password is incorrect.' })
+      return
+    }
+    const session = createSession(row.id)
+    res.setHeader('Set-Cookie', sessionCookieValue(session.token))
+    res.json({ user: { id: row.id, email: row.email, createdAt: row.created_at } })
+  } catch (error) {
+    res.status(500).json({ error: errorMessage(error) })
+  }
+})
+
+app.post('/api/auth/logout', (req, res) => {
+  const auth = authenticateRequest(req)
+  if (auth?.token) destroySession(auth.token)
+  res.setHeader('Set-Cookie', clearSessionCookie())
+  res.json({ ok: true })
+})
+
+app.get('/api/me/state', (req, res) => {
+  const auth = requireUser(req, res)
+  if (!auth) return
+  res.json(userState(auth.user.id))
+})
+
+app.post('/api/draws', (req, res) => {
+  const auth = requireUser(req, res)
+  if (!auth) return
+  try {
+    const draw = createDrawForUser(auth.user.id, {
+      question: req.body?.question,
+      category: req.body?.category,
+      daily: Boolean(req.body?.daily),
+    })
+    res.status(201).json({
+      draw,
+      entitlements: getEntitlements(auth.user.id),
+      freeDrawUsedToday: userState(auth.user.id).freeDrawUsedToday,
+      vip: userState(auth.user.id).vip,
+    })
+  } catch (error) {
+    res.status(error.status || 500).json({ error: errorMessage(error), code: error.code })
+  }
+})
+
+app.post('/api/draws/:id/unlock', (req, res) => {
+  const auth = requireUser(req, res)
+  if (!auth) return
+  try {
+    const draw = unlockDrawForUser(auth.user.id, req.params.id)
+    res.json({ draw, entitlements: getEntitlements(auth.user.id) })
+  } catch (error) {
+    res.status(error.status || 500).json({ error: errorMessage(error), code: error.code })
+  }
+})
+
+app.post('/api/draws/:id/follow-up', (req, res) => {
+  const auth = requireUser(req, res)
+  if (!auth) return
+  try {
+    const draw = addFollowUpForUser(auth.user.id, req.params.id, req.body?.question, req.body?.answer)
+    res.json({ draw })
+  } catch (error) {
+    res.status(error.status || 500).json({ error: errorMessage(error) })
+  }
 })
 
 app.post('/api/demo/checkout', (req, res) => {
@@ -39,12 +152,24 @@ app.post('/api/demo/checkout', (req, res) => {
     res.status(403).json({ error: 'Demo checkout is disabled because PayPal is configured.' })
     return
   }
+  const auth = requireUser(req, res)
+  if (!auth) return
   const sku = req.body?.sku
-  const firstPurchaseUsed = Boolean(req.body?.firstPurchaseUsed)
-  const item = catalogItem(sku, firstPurchaseUsed)
+  // Server decides first-purchase pricing — never trust the client flag.
+  const entitlementsBefore = getEntitlements(auth.user.id)
+  const item = catalogItem(sku, entitlementsBefore.firstPurchaseUsed)
   if (!item) {
     res.status(400).json({ error: 'Unknown sku' })
     return
+  }
+  const entitlements = applyPurchaseToUser(auth.user.id, {
+    sku,
+    creditsAdded: item.creditsAdded,
+    vipDays: item.vipDays,
+  })
+  const drawId = req.body?.drawId ? String(req.body.drawId) : null
+  if (drawId) {
+    unlockDrawAfterPurchase(auth.user.id, drawId, getEntitlements(auth.user.id))
   }
   res.json({
     ok: true,
@@ -53,6 +178,9 @@ app.post('/api/demo/checkout', (req, res) => {
     creditsAdded: item.creditsAdded,
     vipDays: item.vipDays,
     amount: item.amount,
+    entitlements: getEntitlements(auth.user.id),
+    draw: drawId ? getDraw(auth.user.id, drawId) : null,
+    state: userState(auth.user.id),
   })
 })
 
@@ -61,9 +189,11 @@ app.post('/api/paypal/create-order', async (req, res) => {
     res.status(400).json({ error: 'PayPal is not configured' })
     return
   }
+  const auth = requireUser(req, res)
+  if (!auth) return
   const sku = req.body?.sku
-  const firstPurchaseUsed = Boolean(req.body?.firstPurchaseUsed)
-  const item = catalogItem(sku, firstPurchaseUsed)
+  const entitlements = getEntitlements(auth.user.id)
+  const item = catalogItem(sku, entitlements.firstPurchaseUsed)
   if (!item || item.vipDays > 0) {
     res.status(400).json({ error: 'This sku is not a one-time order' })
     return
@@ -76,7 +206,7 @@ app.post('/api/paypal/create-order', async (req, res) => {
         purchase_units: [
           {
             description: item.description,
-            custom_id: sku,
+            custom_id: `${sku}:${auth.user.id}`,
             amount: { currency_code: 'USD', value: item.amount },
           },
         ],
@@ -93,6 +223,8 @@ app.post('/api/paypal/capture-order', async (req, res) => {
     res.status(400).json({ error: 'PayPal is not configured' })
     return
   }
+  const auth = requireUser(req, res)
+  if (!auth) return
   const orderId = req.body?.orderId
   if (!orderId) {
     res.status(400).json({ error: 'Missing orderId' })
@@ -104,17 +236,26 @@ app.post('/api/paypal/capture-order', async (req, res) => {
       body: {},
     })
     const unit = captured.purchase_units?.[0]
-    const sku = unit?.payments?.captures?.[0]?.custom_id || unit?.custom_id
+    const custom = unit?.payments?.captures?.[0]?.custom_id || unit?.custom_id || ''
+    const sku = String(custom).split(':')[0]
     const item = catalogItem(sku, true)
     if (!item) {
       res.status(400).json({ error: 'Captured order sku is unknown' })
       return
     }
+    applyPurchaseToUser(auth.user.id, {
+      sku,
+      creditsAdded: item.creditsAdded,
+      vipDays: item.vipDays,
+    })
+    const drawId = req.body?.drawId ? String(req.body.drawId) : null
+    if (drawId) unlockDrawAfterPurchase(auth.user.id, drawId, getEntitlements(auth.user.id))
     res.json({
       ok: true,
       sku,
       creditsAdded: item.creditsAdded,
       vipDays: item.vipDays,
+      state: userState(auth.user.id),
     })
   } catch (error) {
     res.status(502).json({ error: errorMessage(error) })
@@ -126,6 +267,8 @@ app.post('/api/paypal/create-subscription', async (req, res) => {
     res.status(400).json({ error: 'PayPal is not configured' })
     return
   }
+  const auth = requireUser(req, res)
+  if (!auth) return
   const sku = req.body?.sku
   const planId = sku === 'vip_year' ? PLAN_YEARLY : sku === 'vip_month' ? PLAN_MONTHLY : ''
   if (!planId) {
@@ -137,7 +280,7 @@ app.post('/api/paypal/create-subscription', async (req, res) => {
       method: 'POST',
       body: {
         plan_id: planId,
-        custom_id: sku,
+        custom_id: `${sku}:${auth.user.id}`,
         application_context: {
           brand_name: 'Xuanqian',
           user_action: 'SUBSCRIBE_NOW',
@@ -156,6 +299,8 @@ app.post('/api/paypal/confirm-subscription', async (req, res) => {
     res.status(400).json({ error: 'PayPal is not configured' })
     return
   }
+  const auth = requireUser(req, res)
+  if (!auth) return
   const subscriptionId = req.body?.subscriptionId
   if (!subscriptionId) {
     res.status(400).json({ error: 'Missing subscriptionId' })
@@ -170,12 +315,19 @@ app.post('/api/paypal/confirm-subscription', async (req, res) => {
       res.status(400).json({ error: `Subscription status is ${subscription.status}` })
       return
     }
-    const sku = subscription.custom_id === 'vip_year' ? 'vip_year' : 'vip_month'
+    const custom = String(subscription.custom_id || '')
+    const sku = custom.startsWith('vip_year') || custom === 'vip_year' ? 'vip_year' : 'vip_month'
+    applyPurchaseToUser(auth.user.id, {
+      sku,
+      creditsAdded: 0,
+      vipDays: sku === 'vip_year' ? 365 : 31,
+    })
     res.json({
       ok: true,
       sku,
       creditsAdded: 0,
       vipDays: sku === 'vip_year' ? 365 : 31,
+      state: userState(auth.user.id),
     })
   } catch (error) {
     res.status(502).json({ error: errorMessage(error) })
@@ -200,7 +352,9 @@ if (fs.existsSync(dist)) {
 }
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Xuanqian server on http://127.0.0.1:${PORT} (${demoMode ? 'demo' : 'paypal'} mode)`)
+  console.log(
+    `Xuanqian server on http://127.0.0.1:${PORT} (${demoMode ? 'demo' : 'paypal'} mode) db=${getDbPath()}`,
+  )
 })
 
 function catalogItem(sku, firstPurchaseUsed) {
@@ -273,5 +427,5 @@ function loadEnv(file) {
 }
 
 function errorMessage(error) {
-  return error instanceof Error ? error.message : 'PayPal request failed'
+  return error instanceof Error ? error.message : 'Request failed'
 }
