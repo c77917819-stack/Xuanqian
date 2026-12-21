@@ -4050,3 +4050,385 @@ body:has(.home-float-actions) .site-footer { padding-bottom: 5.5rem; }
 @media (max-width: 720px) {
   .auth-pill { display: none; }
 }
+
+
+/* === 2.5D layered guofeng temple hall (default) === */
+#temple-root:has(.hall25d) {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.hall25d {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #c9a24b;
+}
+.hall25d-draw {
+  position: relative;
+  width: min(100%, 42rem);
+  height: min(62vh, 28rem);
+  margin: 0 auto;
+  border-radius: 1rem;
+  border: 1px solid rgba(201, 162, 75, 0.28);
+  background: #121820;
+}
+.hall25d-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(232, 176, 98, 0.22), transparent 42%),
+    linear-gradient(180deg, #2a3344 0%, #151c26 48%, #0c1018 100%);
+}
+.hall25d-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  transition: transform 0.35s ease-out;
+}
+.hall25d-far { z-index: 1; }
+.hall25d-mid { z-index: 2; }
+.hall25d-actor { z-index: 3; pointer-events: none; }
+.hall25d-fore { z-index: 4; pointer-events: none; }
+.hall25d-smoke {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hall25d-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(8, 10, 14, 0.55) 100%);
+}
+.hall25d-mountains {
+  position: absolute;
+  left: 0; right: 0; bottom: 18%;
+  width: 100%;
+  height: 42%;
+}
+.hall25d-mist {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  height: 28%;
+  bottom: 22%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(210, 200, 180, 0.16), transparent 70%);
+  filter: blur(8px);
+  animation: hall25d-mist 14s ease-in-out infinite alternate;
+}
+.hall25d-mist-b { bottom: 30%; opacity: 0.7; animation-delay: -6s; }
+.reduce-motion .hall25d-mist { animation: none; }
+@keyframes hall25d-mist {
+  from { transform: translateX(-2%); }
+  to { transform: translateX(2%); }
+}
+.hall25d-eaves {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: min(72vw, 640px);
+  transform: translateX(-50%);
+  opacity: 0.92;
+}
+.hall25d-interior {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  width: min(90vw, 820px);
+  height: 58%;
+  transform: translateX(-50%);
+  opacity: 0.95;
+}
+.hall25d-altar-table {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  width: min(70vw, 520px);
+  height: 2.4rem;
+  transform: translateX(-50%);
+  border-radius: 0.35rem 0.35rem 0.2rem 0.2rem;
+  background: linear-gradient(180deg, #5a3a22 0%, #2c1a10 100%);
+  box-shadow: 0 0.5rem 1.2rem rgba(0,0,0,0.45), inset 0 1px 0 rgba(201, 162, 75, 0.35);
+}
+.hall25d-priest {
+  position: absolute;
+  left: 50%;
+  bottom: 22%;
+  transform: translateX(-58%);
+  width: min(12rem, 34vw);
+}
+.hall25d-priest .priest-portrait { width: 100%; margin: 0; }
+.hall25d-priest .priest-portrait figcaption { display: none; }
+.hall25d-priest.is-breathing { animation: hall25d-breath 4.5s ease-in-out infinite; }
+.reduce-motion .hall25d-priest.is-breathing { animation: none; }
+@keyframes hall25d-breath {
+  0%, 100% { transform: translateX(-58%) translateY(0); }
+  50% { transform: translateX(-58%) translateY(-3px); }
+}
+.hall25d-vessels {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-42%);
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  pointer-events: auto;
+}
+.hall25d-tong { width: 8.5rem; position: relative; z-index: 2; }
+.hall25d-tong .qiantong-scene { width: 100%; height: 12rem; margin: 0; }
+.hall25d-tong .qiantong {
+  transform: scale(0.68);
+  transform-origin: center bottom;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  margin-left: -4.5rem;
+}
+.hall25d-tong .qiantong-hit { min-height: 0; height: 100%; width: 100%; }
+.hall25d-incense { transform: scale(0.72); transform-origin: center bottom; margin-bottom: 0.2rem; }
+.hall25d-candle {
+  position: relative;
+  width: 18px;
+  height: 64px;
+  margin: 0 0.4rem 0.5rem;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(180deg, #f3ebdd, #d8c49a);
+  box-shadow: inset 0 0 0 1px rgba(90, 60, 20, 0.25);
+}
+.hall25d-candle .flame {
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  width: 10px;
+  height: 16px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 40% 40%;
+  background: radial-gradient(circle at 40% 30%, #fff6c8, #ffb347 55%, #e07020 100%);
+  animation: hall25d-flame 1.4s ease-in-out infinite alternate;
+}
+.hall25d-candle .candle-glow {
+  position: absolute;
+  left: 50%;
+  top: -40px;
+  width: 70px;
+  height: 70px;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(255,184,84,0.35), transparent 70%);
+  pointer-events: none;
+}
+.reduce-motion .hall25d-candle .flame { animation: none; }
+@keyframes hall25d-flame {
+  from { transform: translateX(-50%) scale(1); }
+  to { transform: translateX(-48%) scale(1.08); }
+}
+.hall25d-scroll {
+  position: absolute;
+  left: 58%;
+  bottom: 38%;
+  width: 7.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 5;
+}
+.hall25d-scroll.is-unrolling .hall25d-scroll-paper { animation: hall25d-unroll 0.7s ease forwards; }
+.hall25d-scroll-rod {
+  width: 7.2rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6b4226, #c9a24b, #6b4226);
+}
+.hall25d-scroll-paper {
+  width: 6.2rem;
+  min-height: 4.5rem;
+  margin: 0.1rem 0;
+  padding: 0.55rem 0.4rem;
+  background: linear-gradient(180deg, #f3ebdd, #e4d5b5);
+  color: #2a1c12;
+  text-align: center;
+  box-shadow: 0 0.4rem 1rem rgba(0,0,0,0.35);
+  overflow: hidden;
+}
+.hall25d-scroll-mark {
+  font-family: "Ma Shan Zheng", serif;
+  font-size: 1.6rem;
+  color: #7a1f18;
+}
+.hall25d-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin-top: 0.35rem;
+  background: #b3261e;
+  color: #f3ebdd;
+  font-weight: 700;
+  border-radius: 0.2rem;
+}
+@keyframes hall25d-unroll {
+  from { max-height: 0; opacity: 0; min-height: 0; padding-top: 0; padding-bottom: 0; }
+  to { max-height: 8rem; opacity: 1; min-height: 4.5rem; }
+}
+.reduce-motion .hall25d-scroll.is-unrolling .hall25d-scroll-paper { animation: none; }
+.home-page.hall-25d {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+.home-page.hall-25d .home-hero {
+  position: relative;
+  z-index: 2;
+  min-height: auto;
+  padding-top: 0.4rem;
+  padding-bottom: 0.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.home-page.hall-25d .home-hero-copy {
+  max-width: 34rem;
+  padding: 0.5rem 0.85rem 0.6rem;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, rgba(10, 12, 18, 0.72), rgba(10, 12, 18, 0.42));
+  backdrop-filter: blur(2px);
+}
+.home-page.hall-25d .home-25d-spacer { min-height: 38vh; }
+.home-page.hall-25d .home-subtitle {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.home-page.hall-25d .home-cta-row { margin: 0.55rem 0 0.35rem; }
+.home-page.hall-25d .home-trust-line { font-size: 0.84rem; }
+.home-page.hall-25d .hall-mode-home { margin-top: 0.3rem; }
+@media (max-width: 767px) {
+  .home-page.hall-25d { padding-top: 0.2rem; }
+  .home-page.hall-25d .home-hero-copy h1 {
+    font-size: 1.42rem;
+    line-height: 1.22;
+    margin: 0.15rem 0;
+  }
+  .home-page.hall-25d .home-hero-copy .saying { margin-bottom: 0.15rem; }
+  .home-page.hall-25d .home-cta-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.45rem;
+  }
+  .home-page.hall-25d .home-25d-spacer { min-height: 34vh; }
+  .hall25d-priest { width: min(9.5rem, 40vw); bottom: 24%; }
+  .hall25d-vessels { transform: translateX(-46%); bottom: 11%; }
+  .hall25d-tong { width: 7.2rem; }
+  .hall25d-tong .qiantong-scene { height: 10.5rem; }
+}
+@media (min-width: 768px) {
+  .home-page.hall-25d .home-hero {
+    display: grid;
+    grid-template-columns: minmax(18rem, 34rem) 1fr;
+    align-items: end;
+    min-height: calc(100vh - 5.2rem);
+    padding-bottom: 1rem;
+    padding-top: 0.8rem;
+  }
+  .home-page.hall-25d .home-hero-copy {
+    padding: 0.55rem 0.95rem 0.65rem;
+  }
+  .home-page.hall-25d .home-hero-copy h1 {
+    font-size: clamp(1.55rem, 2.4vw, 2rem);
+    margin: 0.2rem 0 0.35rem;
+  }
+  .home-page.hall-25d .home-subtitle {
+    font-size: 0.95rem;
+    margin: 0 0 0.2rem;
+  }
+  .home-page.hall-25d .home-continue-last { display: none; }
+  .home-page.hall-25d .home-25d-spacer { min-height: 0; }
+  .hall25d-priest { width: 13rem; bottom: 20%; transform: translateX(-70%); }
+  .hall25d-priest.is-breathing { animation-name: hall25d-breath-desk; }
+  @keyframes hall25d-breath-desk {
+    0%, 100% { transform: translateX(-70%) translateY(0); }
+    50% { transform: translateX(-70%) translateY(-4px); }
+  }
+  .hall25d-vessels { left: 58%; transform: translateX(-20%); }
+}
+.draw-page.hall-25d .draw-rite-25d {
+  width: 100%;
+  margin: 0.4rem auto 0.6rem;
+  pointer-events: auto;
+}
+.draw-page.hall-25d .draw-rite-25d .hall25d-fore,
+.draw-page.hall-25d .draw-rite-25d .hall25d-tong { pointer-events: auto; }
+.hall25d .priest-eyes { transform-origin: center; animation: hall25d-blink 5.5s ease-in-out infinite; }
+.reduce-motion .hall25d .priest-eyes { animation: none; }
+@keyframes hall25d-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.1); }
+}
+body.home-past-hero #temple-root:has(.hall25d) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.hall25d.phase-incense .hall25d-incense,
+.hall25d.phase-meditating .hall25d-incense {
+  filter: drop-shadow(0 0 10px rgba(255, 180, 80, 0.35));
+}
+.hall25d.phase-incense .hall25d-priest { animation: hall25d-bow 2.1s ease-in-out 1; }
+@keyframes hall25d-bow {
+  0%, 100% { transform: translateX(-58%) rotate(0deg); }
+  40% { transform: translateX(-58%) rotate(6deg) translateY(4px); }
+  70% { transform: translateX(-58%) rotate(4deg); }
+}
+@media (min-width: 768px) {
+  @keyframes hall25d-bow {
+    0%, 100% { transform: translateX(-70%) rotate(0deg); }
+    40% { transform: translateX(-70%) rotate(6deg) translateY(4px); }
+    70% { transform: translateX(-70%) rotate(4deg); }
+  }
+}
+
+/* === Registration email verification code === */
+.auth-code-field {
+  display: grid;
+  gap: 0.35rem;
+}
+.auth-code-field > label {
+  color: rgba(245, 232, 204, 0.86);
+  font-size: 0.92rem;
+}
+.auth-code-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+.auth-code-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  letter-spacing: 0.12em;
+}
+.auth-code-send {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding-left: 0.9rem;
+  padding-right: 0.9rem;
+}
+.auth-code-send:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.auth-code-notice {
+  margin: 0.15rem 0 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: rgba(226, 194, 122, 0.9);
+}

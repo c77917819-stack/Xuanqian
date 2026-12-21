@@ -71,20 +71,17 @@ export function savePending(pending: PendingAsk | null) {
   writeJson(KEYS.pending, pending)
 }
 
-const HALL_MIGRATION_KEY = 'xuanqian-hall-default-3d-v1'
+const HALL_MIGRATION_KEY = 'xuanqian-hall-default-25d-v1'
 
 export function loadPrefs(): Prefs {
   const stored = readJson<Partial<Prefs>>(KEYS.prefs, {})
   let hall: HallPref = stored.hall === '2d' || stored.hall === '3d' || stored.hall === 'auto' ? stored.hall : 'auto'
-  // One-time migration: a stored 2D choice may be left over from the old behaviour that forced 2D
-  // (reduced motion / weak device). Reset it once so existing browsers open in 3D. After this,
-  // an explicit 2D choice is remembered.
+  // One-time migration: default to the 2.5D layered hall. Explicit later 3D choices are remembered
+  // after this key is set; the old forced-3D default is cleared once.
   try {
     if (!localStorage.getItem(HALL_MIGRATION_KEY)) {
-      if (hall === '2d') {
-        hall = 'auto'
-        writeJson(KEYS.prefs, { ...DEFAULT_PREFS, ...stored, hall })
-      }
+      hall = 'auto'
+      writeJson(KEYS.prefs, { ...DEFAULT_PREFS, ...stored, hall })
       localStorage.setItem(HALL_MIGRATION_KEY, '1')
     }
   } catch {

@@ -59,11 +59,40 @@ export async function fetchMe(): Promise<{ user: AuthUser | null }> {
   }
 }
 
-export async function registerAccount(email: string, password: string) {
+export async function registerAccount(email: string, password: string, code: string) {
   return request<{ user: AuthUser }>('/api/auth/register', {
     method: 'POST',
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, code }),
   })
+}
+
+export interface SendCodeResult {
+  ok: true
+  delivery: 'smtp' | 'log'
+  expiresInSec: number
+  resendAfterSec: number
+}
+
+export async function sendRegisterCode(email: string) {
+  const response = await fetch('/api/auth/register/send-code', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    const error = new Error((data as { error?: string }).error || 'Request failed') as Error & {
+      status?: number
+      code?: string
+      retryAfterSec?: number
+    }
+    error.status = response.status
+    error.code = (data as { code?: string }).code
+    error.retryAfterSec = (data as { retryAfterSec?: number }).retryAfterSec
+    throw error
+  }
+  return data as SendCodeResult
 }
 
 export async function loginAccount(email: string, password: string) {

@@ -1,11 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
-import { Ambient, IncenseBurner } from '../components/Ambient'
-import { QianTong } from '../components/QianTong'
 import { Saying } from '../components/Saying'
-import { PriestPortrait } from '../components/PriestPortrait'
 import { HallModeBadge } from '../components/HallModeBadge'
+import { TempleHall25D } from '../components/TempleHall25D'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
 import { useLocale } from '../context/Locale'
@@ -88,6 +86,10 @@ export function Home() {
   }, [sceneReady])
 
   useEffect(() => {
+    if (!hall3d) setSceneReady(true)
+  }, [hall3d])
+
+  useEffect(() => {
     document.body.classList.toggle('home-past-hero', pastHero)
     return () => document.body.classList.remove('home-past-hero')
   }, [pastHero])
@@ -123,7 +125,7 @@ export function Home() {
 
   return (
     <main
-      className={`page home-page ${hall3d ? 'hall-3d' : ''} ${sceneReady ? 'scene-ready' : 'scene-loading'} ${
+      className={`page home-page ${hall3d ? 'hall-3d' : 'hall-25d'} ${sceneReady ? 'scene-ready' : 'scene-loading'} ${
         pastHero ? 'past-hero' : ''
       }`}
     >
@@ -176,7 +178,7 @@ export function Home() {
           </Suspense>
         </>
       ) : (
-        <Ambient intense />
+        <TempleHall25D variant="home" phase="idle" />
       )}
 
       <section className="hero hall home-hero" aria-labelledby="home-title">
@@ -223,13 +225,7 @@ export function Home() {
         {hall3d ? (
           <div className="home-scene-spacer" aria-hidden="true" />
         ) : (
-          <div className="hero-altar hall-altar home-2d-altar" aria-hidden="true">
-            <div className="home-2d-priest-figure">
-              <PriestPortrait />
-            </div>
-            <IncenseBurner />
-            <QianTong phase="idle" />
-          </div>
+          <div className="home-scene-spacer home-25d-spacer" aria-hidden="true" />
         )}
       </section>
 

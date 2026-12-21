@@ -3,142 +3,184 @@ import { useLocale } from '../context/Locale'
 import { loadPriestFace, subscribePriestFace, type PriestFace } from '../lib/faceLikeness'
 import { usePriestGender } from '../lib/priestGender'
 
+/** High-quality-leaning 2D guofeng half-body: blue robe, black wrapped 道巾, adult proportions. */
 export function PriestPortrait() {
   const { t } = useLocale()
-  const [face, setFace] = useState<PriestFace | null>(() => loadPriestFace())
   const [gender] = usePriestGender()
   const female = gender === 'female'
+  const [face, setFace] = useState<PriestFace | null>(() => loadPriestFace())
 
   useEffect(() => subscribePriestFace(setFace), [])
 
   return (
-    <figure className={female ? 'priest-portrait is-priestess' : 'priest-portrait'} aria-label={female ? 'Taoist priestess of the hall' : 'Taoist priest of the hall'}>
-      <div className="priest-portrait-figure">
-        <svg className="priest-illustration" viewBox="0 0 200 320" role="img" aria-hidden="true">
+    <figure className={`priest-portrait ${female ? 'is-female' : 'is-male'} ${face ? 'has-clay-face' : ''}`}>
+      <div className="priest-portrait-frame">
+        <svg viewBox="0 0 200 320" role="img" aria-label={female ? t('portrait.caption.female') : t('portrait.caption')}>
           <defs>
             <linearGradient id="robeGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1a4580" />
-              <stop offset="45%" stopColor="#0c2d62" />
-              <stop offset="100%" stopColor="#061a3d" />
+              <stop offset="0%" stopColor="#3d6fa8" />
+              <stop offset="42%" stopColor="#2a5688" />
+              <stop offset="100%" stopColor="#1a3a5c" />
             </linearGradient>
-            <linearGradient id="sleeveGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#2a5f9a" />
-              <stop offset="100%" stopColor="#082450" />
+            <linearGradient id="robeShade" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#12263d" stopOpacity="0.35" />
+              <stop offset="50%" stopColor="#12263d" stopOpacity="0" />
+              <stop offset="100%" stopColor="#0c1828" stopOpacity="0.4" />
             </linearGradient>
-            <linearGradient id="sashGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#c43b30" />
-              <stop offset="100%" stopColor="#7a1c16" />
+            <linearGradient id="daoGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#2a2622" />
+              <stop offset="100%" stopColor="#0c0a09" />
             </linearGradient>
             <radialGradient id="skinGrad" cx="45%" cy="35%" r="65%">
-              <stop offset="0%" stopColor="#f2ceb4" />
-              <stop offset="100%" stopColor="#d4a484" />
+              <stop offset="0%" stopColor={face?.skin ?? '#efd0b6'} />
+              <stop offset="70%" stopColor={face?.skin ?? '#e0b394'} />
+              <stop offset="100%" stopColor="#c99478" />
             </radialGradient>
-            <linearGradient id="daoGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1a1714" />
-              <stop offset="100%" stopColor="#0a0908" />
+            <linearGradient id="collarGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#f3ebdd" />
+              <stop offset="100%" stopColor="#d5c7ad" />
             </linearGradient>
           </defs>
-          <ellipse cx="100" cy="304" rx="52" ry="9" fill="#000" opacity="0.25" />
-          {/* ankle-length robe */}
-          <path d="M54 148 C44 198 38 248 46 298 L154 298 C162 248 156 198 146 148 Z" fill="url(#robeGrad)" />
-          <path d="M70 155 C66 210 64 255 68 292" stroke="#071833" strokeWidth="2.5" fill="none" opacity="0.3" />
-          <path d="M100 150 C98 215 98 255 100 294" stroke="#071833" strokeWidth="2" fill="none" opacity="0.22" />
-          <path d="M130 155 C134 210 136 255 132 292" stroke="#071833" strokeWidth="2.5" fill="none" opacity="0.3" />
-          {/* wide sleeves */}
-          <path d="M54 146 C18 162 8 214 26 258 C40 244 50 208 58 172 Z" fill="url(#sleeveGrad)" />
-          <path d="M146 146 C182 162 192 214 174 258 C160 244 150 208 142 172 Z" fill="url(#sleeveGrad)" />
-          <path d="M30 250 C36 258 44 260 52 254" stroke="#c9a24b" strokeWidth="1.8" fill="none" />
-          <path d="M170 250 C164 258 156 260 148 254" stroke="#c9a24b" strokeWidth="1.8" fill="none" />
-          {/* chest + 交领 */}
-          <path d="M68 106 C74 138 82 148 100 152 C118 148 126 138 132 106 Z" fill="url(#robeGrad)" />
-          <path d="M84 110 L100 150 L116 110" fill="#14366c" />
-          <path d="M72 110 L100 152" stroke="#c9a24b" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-          <path d="M128 110 L100 152" stroke="#c9a24b" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-          <path d="M90 116 L100 138 L110 116" fill="#1e4a86" />
-          {/* sash */}
-          <path d="M62 166 C82 176 118 176 138 166 L136 182 C116 192 84 192 64 182 Z" fill="url(#sashGrad)" />
-          <path d="M95 174 L105 174 L112 246 L88 246 Z" fill="url(#sashGrad)" />
-          <circle cx="100" cy="174" r="6" fill="#c9a24b" />
-          {/* hands */}
-          <ellipse cx="34" cy="254" rx="11" ry="8" fill="url(#skinGrad)" />
-          <ellipse cx="166" cy="254" rx="11" ry="8" fill="url(#skinGrad)" />
-          {/* neck + head */}
-          <rect x="90" y="92" width="20" height="18" rx="6" fill="url(#skinGrad)" />
+
+          {/* soft ground shadow */}
+          <ellipse cx="100" cy="302" rx="54" ry="8" fill="#0a0c10" opacity="0.45" />
+
+          {/* robe body — adult torso, soft sleeve curves (not boards) */}
+          <path
+            className="priest-robe"
+            d="M58 118
+               C48 150 40 190 36 236
+               C34 258 48 274 70 278
+               L130 278
+               C152 274 166 258 164 236
+               C160 190 152 150 142 118
+               C132 108 120 102 100 100
+               C80 102 68 108 58 118 Z"
+            fill="url(#robeGrad)"
+          />
+          <path
+            d="M58 118
+               C48 150 40 190 36 236
+               C34 258 48 274 70 278
+               L130 278
+               C152 274 166 258 164 236
+               C160 190 152 150 142 118
+               C132 108 120 102 100 100
+               C80 102 68 108 58 118 Z"
+            fill="url(#robeShade)"
+          />
+          {/* sleeve drapes */}
+          <path d="M58 130 C44 168 38 210 42 248" stroke="#1a3558" strokeWidth="3" fill="none" opacity="0.45" />
+          <path d="M142 130 C156 168 162 210 158 248" stroke="#1a3558" strokeWidth="3" fill="none" opacity="0.45" />
+          {/* white cross collar */}
+          <path d="M86 108 L100 168 L114 108 Z" fill="url(#collarGrad)" opacity="0.95" />
+          <path d="M78 112 C90 148 90 148 100 168" stroke="#f3ebdd" strokeWidth="5" fill="none" strokeLinecap="round" />
+          <path d="M122 112 C110 148 110 148 100 168" stroke="#f3ebdd" strokeWidth="5" fill="none" strokeLinecap="round" />
+          {/* dark waist sash — ink, not bright red */}
+          <path d="M62 208 C80 200 120 200 138 208 C136 218 64 218 62 208 Z" fill="#1a1612" opacity="0.85" />
+          <path d="M94 206 V230" stroke="#c9a24b" strokeWidth="1.4" opacity="0.7" />
+
+          {/* hands resting — refined, not finger sticks */}
+          <ellipse cx="56" cy="248" rx="10" ry="7" fill="url(#skinGrad)" />
+          <ellipse cx="144" cy="248" rx="10" ry="7" fill="url(#skinGrad)" />
+
+          {/* neck */}
+          <rect x="90" y="96" width="20" height="16" rx="6" fill="url(#skinGrad)" />
+
+          {/* head */}
           {female ? (
-            <path
-              d="M69 62 C69 40 82 30 100 30 C118 30 131 40 131 62 C131 80 124 92 112 98 C106 101 94 101 88 98 C76 92 69 80 69 62 Z"
-              fill="url(#skinGrad)"
-            />
+            <ellipse cx="100" cy="68" rx="30" ry="34" fill="url(#skinGrad)" />
           ) : (
-            <ellipse cx="100" cy="66" rx="32" ry="36" fill="url(#skinGrad)" />
+            <ellipse cx="100" cy="70" rx="29" ry="33" fill="url(#skinGrad)" />
           )}
+
           {/* ears */}
-          {female ? (
-            <path d="M80 104 C88 112 112 112 120 104 L118 96 L82 96 Z" fill="url(#skinGrad)" />
-          ) : null}
-          <ellipse cx="68" cy="68" rx="5" ry="8" fill="url(#skinGrad)" />
-          <ellipse cx="132" cy="68" rx="5" ry="8" fill="url(#skinGrad)" />
-          {/* black 道巾 */}
+          <ellipse cx="70" cy="74" rx="4.5" ry="7" fill="url(#skinGrad)" />
+          <ellipse cx="130" cy="74" rx="4.5" ry="7" fill="url(#skinGrad)" />
+
+          {/* black 道巾 / hair */}
           {female ? (
             <g className="priestess-hair">
-              {/* side locks falling past the jaw toward the shoulders */}
-              <path d="M70 56 C62 72 62 96 66 112 C68 118 76 118 77 110 C74 94 73 76 76 60 Z" fill="#15110f" />
-              <path d="M130 56 C138 72 138 96 134 112 C132 118 124 118 123 110 C126 94 127 76 124 60 Z" fill="#15110f" />
-              {/* hair pulled back smoothly, forehead and temples open */}
-              <path d="M69 60 C67 40 80 29 100 29 C120 29 133 40 131 60 C128 48 120 41 111 41 C106 44 94 44 89 41 C80 41 72 48 69 60 Z" fill="#15110f" />
-              {/* rounded woman's bun wrapped in modest black cloth, simple wooden pin */}
-              <ellipse cx="100" cy="19" rx="16" ry="13" fill="#1a1613" />
-              <path d="M84 21 C86 12 114 12 116 21 C116 26 84 26 84 21 Z" fill="url(#daoGrad)" />
-              <path d="M85 14 C90 6 110 6 115 14 C108 11 92 11 85 14 Z" fill="#0c0a09" />
-              <rect x="78" y="17.5" width="44" height="2.4" rx="1.2" fill="#b08a45" transform="rotate(-7 100 18.5)" />
+              <path d="M72 58 C64 76 64 100 68 116 C70 122 78 122 79 114 C76 96 75 78 78 62 Z" fill="#15110f" />
+              <path d="M128 58 C136 76 136 100 132 116 C130 122 122 122 121 114 C124 96 125 78 122 62 Z" fill="#15110f" />
+              <path
+                d="M71 62 C69 42 82 30 100 30 C118 30 131 42 129 62 C126 50 118 42 110 42 C105 45 95 45 90 42 C82 42 74 50 71 62 Z"
+                fill="#15110f"
+              />
+              <ellipse cx="100" cy="22" rx="15" ry="12" fill="#1a1613" />
+              <path d="M85 24 C87 14 113 14 115 24 C115 28 85 28 85 24 Z" fill="url(#daoGrad)" />
+              <rect x="80" y="18" width="40" height="2.2" rx="1.1" fill="#b08a45" transform="rotate(-6 100 19)" />
             </g>
           ) : (
-          <>
-          <path d="M70 56 C72 36 88 26 100 26 C112 26 128 36 130 56 L124 52 C114 38 86 38 76 52 Z" fill="url(#daoGrad)" />
-          <path d="M68 50 C74 28 90 22 100 22 C110 22 126 28 132 50 C122 38 110 34 100 34 C90 34 78 38 68 50 Z" fill="#0e0c0a" />
-          <path d="M72 48 C84 40 116 40 128 48 C124 56 112 60 100 56 C88 60 76 56 72 48 Z" fill="#12100e" />
-          <ellipse cx="100" cy="30" rx="10" ry="7" fill="#0a0908" />
-          <rect x="97" y="26" width="6" height="14" rx="2" fill="#c9a24b" />
-          <path d="M68 52 C62 66 62 80 68 90 C70 78 72 64 74 54 Z" fill="#12100e" />
-          <path d="M132 52 C138 66 138 80 132 90 C130 78 128 64 126 54 Z" fill="#12100e" />
-          </>
+            <g className="priest-dao-jin">
+              {/* wrapped black cloth, low and neat — not stacked brown rings */}
+              <path
+                d="M72 58 C74 36 88 26 100 26 C112 26 126 36 128 58 L122 54 C114 40 86 40 78 54 Z"
+                fill="url(#daoGrad)"
+              />
+              <path
+                d="M70 52 C76 30 90 24 100 24 C110 24 124 30 130 52 C122 40 110 36 100 36 C90 36 78 40 70 52 Z"
+                fill="#0e0c0a"
+              />
+              <path
+                d="M74 50 C86 42 114 42 126 50 C122 58 112 62 100 58 C88 62 78 58 74 50 Z"
+                fill="#161310"
+              />
+              <ellipse cx="100" cy="32" rx="9" ry="6" fill="#0a0908" />
+              {/* side cloth tails */}
+              <path d="M74 56 C70 78 68 96 70 112" stroke="#12100e" strokeWidth="7" strokeLinecap="round" fill="none" />
+              <path d="M126 56 C130 78 132 96 130 112" stroke="#12100e" strokeWidth="7" strokeLinecap="round" fill="none" />
+            </g>
           )}
+
+          {/* face: clay overlay or drawn features — no glasses */}
           {face ? (
-            <image href={face.dataUrl} x="74" y="44" width="52" height="56" preserveAspectRatio="xMidYMid slice" />
+            <image
+              href={face.dataUrl}
+              x="72"
+              y="42"
+              width="56"
+              height="56"
+              preserveAspectRatio="xMidYMid slice"
+              clipPath="inset(0% round 28px)"
+            />
           ) : (
-            <g>
+            <g className="priest-face-features">
+              {/* brows */}
+              <path
+                d={female ? 'M82 66 Q90 62 96 65' : 'M82 68 Q90 64 96 67'}
+                stroke="#2a221c"
+                strokeWidth="1.6"
+                fill="none"
+                strokeLinecap="round"
+              />
+              <path
+                d={female ? 'M104 65 Q110 62 118 66' : 'M104 67 Q110 64 118 68'}
+                stroke="#2a221c"
+                strokeWidth="1.6"
+                fill="none"
+                strokeLinecap="round"
+              />
+              {/* eyes with soft lids */}
+              <g className="priest-eyes">
+                <ellipse cx="88" cy="74" rx="4.2" ry="2.6" fill="#1a1410" />
+                <ellipse cx="112" cy="74" rx="4.2" ry="2.6" fill="#1a1410" />
+                <circle cx="89.2" cy="73.4" r="1.1" fill="#f3ebdd" opacity="0.7" />
+                <circle cx="113.2" cy="73.4" r="1.1" fill="#f3ebdd" opacity="0.7" />
+              </g>
+              {/* nose */}
+              <path d="M100 76 C98 82 98 86 100 88" stroke="#c4927c" strokeWidth="1.6" fill="none" strokeLinecap="round" />
               {female ? (
                 <g>
-                  <path d="M78 51 C84 46 92 46 97 50" stroke="#2a211c" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-                  <path d="M103 50 C108 46 116 46 122 51" stroke="#2a211c" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+                  <ellipse cx="80" cy="82" rx="5" ry="3" fill="#d98a84" opacity="0.28" />
+                  <ellipse cx="120" cy="82" rx="5" ry="3" fill="#d98a84" opacity="0.28" />
+                  <path d="M92 92 Q96 89.5 100 91.5 Q104 89.5 108 92 Q100 97 92 92 Z" fill="#b5605f" />
                 </g>
               ) : (
-                <g>
-                  <path d="M78 52 C84 46 92 46 96 52" stroke="#2a211c" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-                  <path d="M104 52 C108 46 116 46 122 52" stroke="#2a211c" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-                </g>
-              )}
-              <ellipse cx="87" cy="62" rx="7.4" ry="4.8" fill="#f7f3ee" />
-              <ellipse cx="113" cy="62" rx="7.4" ry="4.8" fill="#f7f3ee" />
-              <circle cx="87" cy="62.5" r="2.9" fill="#2a1c16" />
-              <circle cx="113" cy="62.5" r="2.9" fill="#2a1c16" />
-              <circle cx="88.3" cy="61.3" r="1" fill="#fff" opacity="0.9" />
-              <circle cx="114.3" cy="61.3" r="1" fill="#fff" opacity="0.9" />
-              <path d="M100 64 C98 72 98 76 100 80" stroke="#c4927c" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-              <ellipse cx="100" cy="72" rx="3.2" ry="2.2" fill="#e0b394" opacity="0.55" />
-              {female ? (
-                <g>
-                  <ellipse cx="80" cy="76" rx="5" ry="3" fill="#d98a84" opacity="0.28" />
-                  <ellipse cx="120" cy="76" rx="5" ry="3" fill="#d98a84" opacity="0.28" />
-                  <path d="M92 86 Q96 83.5 100 85.5 Q104 83.5 108 86 Q100 91.5 92 86 Z" fill="#b5605f" />
-                </g>
-              ) : (
-                <path d="M93 86 C98 91 102 91 107 86" stroke="#b56b64" strokeWidth="2.1" fill="none" strokeLinecap="round" />
+                <path d="M93 92 C98 96.5 102 96.5 107 92" stroke="#b56b64" strokeWidth="2" fill="none" strokeLinecap="round" />
               )}
             </g>
           )}
-          <ellipse cx="78" cy="296" rx="15" ry="6" fill="#14110f" />
-          <ellipse cx="122" cy="296" rx="15" ry="6" fill="#14110f" />
         </svg>
       </div>
       <figcaption>{female ? t('portrait.caption.female') : t('portrait.caption')}</figcaption>

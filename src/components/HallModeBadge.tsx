@@ -2,7 +2,7 @@ import { useLocale } from '../context/Locale'
 import { useAppState } from '../context/AppState'
 import { webglAvailable } from '../lib/hall'
 
-/** Shown on the home and draw pages while the hall is rendered in 2D, with a way back to 3D when WebGL works. */
+/** Shown while the default 2.5D hall is active, with an optional switch to legacy 3D when WebGL works. */
 export function HallModeBadge({ className = '' }: { className?: string }) {
   const { t } = useLocale()
   const { hall3d, setHallPref } = useAppState()
@@ -11,7 +11,7 @@ export function HallModeBadge({ className = '' }: { className?: string }) {
   return (
     <div className={('hall-mode-badge ' + className).trim()} role="status">
       <span className="hall-mode-dot" aria-hidden="true" />
-      <span>{t('hall.mode2d')}</span>
+      <span>{t('hall.mode25d')}</span>
       {canUse3d ? (
         <button type="button" className="hall-mode-switch" onClick={() => setHallPref('3d')}>
           {t('hall.switch3d')}

@@ -22,6 +22,12 @@ import {
   userState,
   verifyPassword,
 } from './auth.mjs'
+import {
+  checkRegisterCode,
+  consumeRegisterCode,
+  dropRegisterCode,
+  issueRegisterCode,
+} from './emailCodes.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
@@ -64,14 +70,51 @@ app.get('/api/auth/me', (req, res) => {
   res.json({ user: auth.user })
 })
 
+app.post('/api/auth/register/send-code', async (req, res) => {
+  let issued
+  try {
+    issued = issueRegisterCode(req.body?.email)
+  } catch (error) {
+    if (error.retryAfterSec) res.setHeader('Retry-After', String(error.retryAfterSec))
+    res.status(error.status || 500).json({
+      error: errorMessage(error),
+      code: error.code,
+      retryAfterSec: error.retryAfterSec,
+    })
+    return
+  }
+  const expiresMin = Math.round(issued.expiresInSec / 60)
+  try {
+    const delivery = await deliverRegisterCode(issued.email, issued.code, expiresMin)
+    if (delivery === 'log') {
+      console.log(
+        `[email-code] registration verification code for ${issued.email}: ${issued.code} (valid ${expiresMin} min; no mail service configured, not emailed)`,
+      )
+    }
+    res.json({
+      ok: true,
+      delivery,
+      expiresInSec: issued.expiresInSec,
+      resendAfterSec: issued.resendAfterSec,
+    })
+  } catch (error) {
+    dropRegisterCode(issued.email)
+    console.error(`[email-code] failed to send registration code to ${issued.email}: ${errorMessage(error)}`)
+    res.status(502).json({ error: 'Could not send the verification email. Please try again later.', code: 'CODE_SEND_FAILED' })
+  }
+})
+
 app.post('/api/auth/register', (req, res) => {
   try {
-    const user = createUser(req.body?.email, req.body?.password)
+    // Validate the code before creating anything; no user or session until it matches.
+    const email = checkRegisterCode(req.body?.email, req.body?.code)
+    const user = createUser(email, req.body?.password)
+    consumeRegisterCode(email)
     const session = createSession(user.id)
     res.setHeader('Set-Cookie', sessionCookieValue(session.token))
     res.status(201).json({ user: { id: user.id, email: user.email, createdAt: user.created_at } })
   } catch (error) {
-    res.status(error.status || 500).json({ error: errorMessage(error) })
+    res.status(error.status || 500).json({ error: errorMessage(error), code: error.code })
   }
 })
 
@@ -411,6 +454,38 @@ async function paypalToken() {
     throw new Error(data.error_description || 'Unable to authenticate with PayPal')
   }
   return data.access_token
+}
+
+/**
+ * Deliver a registration code. Uses SMTP only if SMTP_HOST is configured in the environment
+ * and nodemailer is installed; otherwise the code is written to the server log.
+ * Returns 'smtp' or 'log'.
+ */
+async function deliverRegisterCode(email, code, expiresMin) {
+  const host = process.env.SMTP_HOST
+  if (!host) return 'log'
+  let nodemailer
+  try {
+    nodemailer = await import('nodemailer')
+  } catch {
+    console.warn('[email-code] SMTP_HOST is set but nodemailer is not installed; writing the code to the log instead.')
+    return 'log'
+  }
+  const port = Number(process.env.SMTP_PORT || 587)
+  const transport = nodemailer.createTransport({
+    host,
+    port,
+    secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465,
+    auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS || '' } : undefined,
+  })
+  await transport.sendMail({
+    from: process.env.SMTP_FROM || process.env.SMTP_USER || `no-reply@${host}`,
+    to: email,
+    subject: 'Xuanqian registration verification code / 玄籤注册验证码',
+    text: `Your Xuanqian verification code is ${code}. It expires in ${expiresMin} minutes.\n\n您的玄籤注册验证码是 ${code}，${expiresMin} 分钟内有效。`,
+  })
+  console.log(`[email-code] registration verification code emailed to ${email}`)
+  return 'smtp'
 }
 
 function loadEnv(file) {

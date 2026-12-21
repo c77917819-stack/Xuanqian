@@ -90,7 +90,7 @@ export function TempleScene({
       }
       try {
         const faceCanvas = await faceCanvasFromDataUrl(face.dataUrl)
-        if (!disposed && world.priest) applyPriestLikeness(world.priest, faceCanvas, face.skin, face.eyes)
+        if (!disposed && world.priest) applyPriestLikeness(world.priest, faceCanvas, face.skin, null)
       } catch {
         if (!disposed && world.priest) applyPriestLikeness(world.priest, null)
       }

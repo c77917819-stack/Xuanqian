@@ -39,6 +39,7 @@ function isSoftwareRenderer(): boolean {
   }
 }
 
+/** Default hall is the 2.5D layered scene. Full 3D only when the visitor explicitly chooses it. */
 export function resolveHall3d(options: {
   ready: boolean
   /** Kept for callers; reduced motion only calms animation and no longer forces the 2D hall. */
@@ -47,8 +48,7 @@ export function resolveHall3d(options: {
   failed: boolean
 }): boolean {
   if (!options.ready || options.failed) return false
-  if (options.hallPref === '2d') return false
+  if (options.hallPref !== '3d') return false
   if (!webglAvailable()) return false
-  // Default is 3D whenever WebGL works: reduced motion and weak-device hints no longer pick 2D.
   return true
 }

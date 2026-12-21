@@ -1,9 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Ambient, IncenseBurner } from '../components/Ambient'
+import { TempleHall25D } from '../components/TempleHall25D'
 import { FaceUpload } from '../components/FaceUpload'
 import { HallModeBadge } from '../components/HallModeBadge'
-import { PriestPortrait } from '../components/PriestPortrait'
 import { Saying } from '../components/Saying'
 import { Seo } from '../components/Seo'
 import { QianTong, type TongPhase } from '../components/QianTong'
@@ -271,7 +270,7 @@ export function Draw() {
   const showShakeEnable = phase === 'ready' && motionPermissionState() === 'prompt'
 
   return (
-    <main className={`page draw-page phase-${phase} ${hall3d ? 'hall-3d' : ''}`}>
+    <main className={`page draw-page phase-${phase} ${hall3d ? 'hall-3d' : 'hall-25d'}`}>
       <Seo {...PAGE_META.draw} />
       {!hall3d ? <HallModeBadge className="hall-mode-draw" /> : null}
       {hall3d ? (
@@ -287,9 +286,7 @@ export function Draw() {
             }}
           />
         </Suspense>
-      ) : (
-        <Ambient intense ritual={phase !== 'ready'} draw />
-      )}
+      ) : null}
       <section className="draw-stage">
                 <div className={hall3d ? 'draw-banner' : undefined}>
           <p className="eyebrow">{t(stepKey)}</p>
@@ -308,28 +305,21 @@ export function Draw() {
         </div>
 
         {!hall3d ? (
-          <div className="draw-rite">
-            <PriestPortrait />
-            <div className="hero-altar">
-              <IncenseBurner />
-              <div
-                onPointerDown={onHoldStart}
-                onPointerUp={onHoldEnd}
-                onPointerLeave={onHoldEnd}
-                onPointerCancel={onHoldEnd}
-              >
-                <QianTong
-                  phase={phase}
-                  stickNumber={stickNumber}
-                  onActivate={() => {
-                    void runSequence()
-                  }}
-                  holdHint={motionNote}
-                />
-              </div>
-              <IncenseBurner />
-            </div>
-            {/* 2D mode: illustration only, no crude WebGL doll beside 2D cylinder */}
+          <div
+            className="draw-rite draw-rite-25d"
+            onPointerDown={onHoldStart}
+            onPointerUp={onHoldEnd}
+            onPointerLeave={onHoldEnd}
+            onPointerCancel={onHoldEnd}
+          >
+            <TempleHall25D
+              variant="draw"
+              phase={phase}
+              stickNumber={stickNumber}
+              onCylinder={() => {
+                void runSequence()
+              }}
+            />
           </div>
         ) : null}
 
