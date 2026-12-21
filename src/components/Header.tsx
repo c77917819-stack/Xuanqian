@@ -4,6 +4,8 @@ import { useAppState } from '../context/AppState'
 import { useLocale } from '../context/Locale'
 import { unlockAudio } from '../lib/audio'
 import { usePriestGender, type PriestGender } from '../lib/priestGender'
+import { FaceUpload } from './FaceUpload'
+import { loadPriestFace, savePriestFace, subscribePriestFace } from '../lib/faceLikeness'
 
 export function Header() {
   const { muted, reduceMotion, hall3d, setMutedPref, setReduceMotionPref, setHallPref, vip, entitlements } =
@@ -12,7 +14,10 @@ export function Header() {
   const [priestGender, setPriestGender] = usePriestGender()
   const [open, setOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [hasFace, setHasFace] = useState(() => Boolean(loadPriestFace()))
   const settingsRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => subscribePriestFace((face) => setHasFace(Boolean(face))), [])
 
   useEffect(() => {
     const onPointer = (event: MouseEvent) => {
@@ -115,6 +120,19 @@ export function Header() {
                     </button>
                   ))}
                 </div>
+              </div>
+              <div className="settings-face">
+                <span className="settings-gender-label">{t('settings.face')}</span>
+                <FaceUpload compact />
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="settings-item"
+                  disabled={!hasFace}
+                  onClick={() => savePriestFace(null)}
+                >
+                  {t('settings.restoreTaoist')}
+                </button>
               </div>
             </div>
           ) : null}

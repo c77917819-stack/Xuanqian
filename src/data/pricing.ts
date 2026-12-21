@@ -47,7 +47,7 @@ export const VIP_PLANS: PriceItem[] = [
     features: [
       'Unlimited personalized readings',
       'Draw history',
-      'Daily fortune stick',
+      'Daily Lot',
       'Follow-up questions',
       'Auto-renews until cancelled',
     ],
@@ -61,7 +61,7 @@ export const VIP_PLANS: PriceItem[] = [
     features: [
       'Unlimited personalized readings',
       'Draw history',
-      'Daily fortune stick',
+      'Daily Lot',
       'Follow-up questions',
       'Auto-renews until cancelled',
     ],

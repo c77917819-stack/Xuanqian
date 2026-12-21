@@ -3487,3 +3487,73 @@ html[lang^='en'] .ask-echo .ask-label::after {
     padding: 0.2rem 0 0.3rem;
   }
 }
+
+
+/* homepage-review-polish */
+.settings-menu {
+  min-width: 12.5rem;
+  max-height: min(70vh, 28rem);
+  overflow: auto;
+}
+.settings-face {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.35rem 0.35rem 0.2rem;
+  border-top: 1px solid rgba(201, 162, 75, 0.18);
+  margin-top: 0.15rem;
+}
+.settings-face .face-upload-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.settings-face .face-compact-btn {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0.4rem 0.55rem;
+  font-size: 0.86rem;
+}
+.settings-face .face-remove-link {
+  font-size: 0.78rem;
+  margin-left: 0.35rem;
+}
+.home-continue-last {
+  margin: 0.45rem 0 0.15rem;
+}
+.home-continue-btn {
+  width: auto;
+  min-height: 2.35rem;
+  padding-inline: 0.95rem;
+}
+.home-saved-note {
+  margin: 0 0 0.65rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.home-page .home-scene-skeleton {
+  background: radial-gradient(ellipse at 50% 38%, #243044 0%, #0a1018 68%);
+}
+.hall-3d.home-page .home-hero-copy {
+  max-width: 30rem;
+  background: rgba(8, 10, 16, 0.62);
+}
+@media (min-width: 900px) {
+  .hall-3d.home-page .home-hero {
+    grid-template-columns: minmax(260px, 30rem) 1fr;
+  }
+  .hall-3d.home-page .home-hero-copy {
+    max-width: 30rem;
+  }
+}
+@media (max-width: 899px) {
+  .hall-3d.home-page .home-hero {
+    grid-template-rows: minmax(42vh, 52vh) auto;
+  }
+  .hall-3d.home-page .home-scene-spacer {
+    min-height: 42vh;
+  }
+  .hall-3d.home-page .home-continue-btn {
+    width: 100%;
+  }
+}

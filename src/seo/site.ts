@@ -40,7 +40,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   pricing: {
     title: 'Pricing · Xuanqian Readings and VIP',
     description:
-      'Free daily fortune stick, single readings from $1.99, reading packs, and VIP monthly or yearly plans. Entertainment only.',
+      'Free Daily Lot, single readings from $1.99, reading packs, and VIP monthly or yearly plans. Entertainment only.',
     path: '/pricing',
   },
   library: {
@@ -103,7 +103,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'What does VIP include?',
-    a: 'VIP is $9.99 per month or $59.99 per year. It includes unlimited personalized readings, draw history, a daily fortune stick, and follow-up questions. VIP auto-renews until cancelled.',
+    a: 'VIP is $9.99 per month or $59.99 per year. It includes unlimited personalized readings, draw history, a Daily Lot, and follow-up questions. VIP auto-renews until cancelled.',
   },
   {
     q: 'How do I cancel VIP?',

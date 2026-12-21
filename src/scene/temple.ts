@@ -17,56 +17,62 @@ export interface TempleWorld {
   candleLights: THREE.PointLight[]
   sticks: THREE.Mesh[]
   pose: PriestPose
+  rimLight: THREE.DirectionalLight
 }
 
-export function buildTemple(variant: 'home' | 'draw'): TempleWorld {
+export function buildTemple(variant: 'home' | 'draw', options?: { mobile?: boolean }): TempleWorld {
+  const mobile = Boolean(options?.mobile)
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color(0x7d8f9e)
-  scene.fog = new THREE.FogExp2(0x9aabba, 0.009)
+  scene.background = new THREE.Color(0x0a101c)
+  scene.fog = new THREE.FogExp2(0x121a28, 0.017)
 
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80)
-  camera.position.set(variant === 'draw' ? 0.35 : 0.55, variant === 'draw' ? 1.55 : 2.05, variant === 'draw' ? 6.2 : 10.4)
-  camera.lookAt(variant === 'draw' ? -0.55 : -0.35, variant === 'draw' ? 1.05 : 1.25, variant === 'draw' ? 0.55 : 0.2)
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 80)
+  camera.position.set(variant === 'draw' ? 0.28 : 0.42, variant === 'draw' ? 1.48 : 1.65, variant === 'draw' ? 5.9 : 8.2)
+  camera.lookAt(variant === 'draw' ? -0.35 : 0.15, variant === 'draw' ? 1.05 : 1.15, variant === 'draw' ? 0.55 : 0.7)
 
-  scene.add(new THREE.HemisphereLight(0xc9d4ea, 0x1a120c, 0.72))
-  const key = new THREE.DirectionalLight(0xffe2b8, 1.25)
-  key.position.set(3.2, 6.5, 5)
-  const rim = new THREE.DirectionalLight(0x8eadd4, 0.35)
-  rim.position.set(-4, 3, -2)
-  scene.add(key, rim)
+  const hemi = new THREE.HemisphereLight(0x3a4a68, 0x120c08, 0.34)
+  const key = new THREE.DirectionalLight(0xffd2a0, 0.72)
+  key.position.set(2.2, 4.8, 3.8)
+  const rim = new THREE.DirectionalLight(0xffc878, 0.95)
+  rim.position.set(-3.4, 2.6, 2.2)
+  const fill = new THREE.DirectionalLight(0x4a6088, 0.18)
+  fill.position.set(1.5, 2.2, -3)
+  scene.add(hemi, key, rim, fill)
 
   scene.add(makeMountains())
-  scene.add(makeBamboo())
+  scene.add(makeDistantFoliage(mobile))
   scene.add(makeMist())
-  scene.add(makeGround())
+  scene.add(makeGround(mobile))
   const bagua = makeBagua()
   scene.add(bagua)
-  scene.add(makeHall())
-  scene.add(makePaifang())
+  scene.add(makeHall(mobile))
+  scene.add(makePaifang(mobile))
 
-  const clouds = makeClouds()
+  const clouds = makeClouds(mobile)
   clouds.forEach((cloud) => scene.add(cloud))
 
-  const altar = makeAltar()
+  const altar = makeAltar(mobile)
   scene.add(altar.group)
 
-  let priest: PriestRig | null = null
-  priest = buildPriest(loadPriestGender())
+  const priest = buildPriest(loadPriestGender())
   if (variant === 'home') {
-    priest.root.position.set(-0.85, 0.02, 1.35)
-    priest.root.scale.setScalar(1.28)
-    priest.root.rotation.y = 0.18
+    priest.root.position.set(-0.7, 0.02, 1.2)
+    priest.root.scale.setScalar(1.32)
+    priest.root.rotation.y = 0.28
   } else {
-    priest.root.position.set(-1.28, 0.02, 1.05)
+    priest.root.position.set(-1.05, 0.02, 1.05)
     priest.root.scale.setScalar(1.38)
   }
   scene.add(priest.root)
-  const priestLight = new THREE.SpotLight(0xffe6c4, variant === 'home' ? 2.6 : 3.4, 8, 0.78, 0.5, 1.15)
-  priestLight.position.set(-0.15, 3.4, 3.6)
+
+  const priestLight = new THREE.SpotLight(0xffe0b0, variant === 'home' ? 2.6 : 3.4, 9, 0.72, 0.45, 1.1)
+  priestLight.position.set(0.2, 3.4, 3.6)
   priestLight.target = priest.root
-  const priestFill = new THREE.PointLight(0xffd2a0, variant === 'home' ? 1.35 : 1.8, 5)
-  priestFill.position.set(-1.85, 1.7, 2.3)
-  scene.add(priestLight, priestLight.target, priestFill)
+  const priestFill = new THREE.PointLight(0xffc090, variant === 'home' ? 1.35 : 1.8, 5.2)
+  priestFill.position.set(-1.55, 1.7, 2.35)
+  const priestRim = new THREE.PointLight(0xffb56a, variant === 'home' ? 1.15 : 1.35, 4.5)
+  priestRim.position.set(-1.7, 2.05, 0.4)
+  scene.add(priestLight, priestLight.target, priestFill, priestRim)
 
   return {
     scene,
@@ -82,6 +88,7 @@ export function buildTemple(variant: 'home' | 'draw'): TempleWorld {
     candleLights: altar.candleLights,
     sticks: altar.sticks,
     pose: { ...PRIEST_POSES.ready },
+    rimLight: rim,
   }
 }
 
@@ -99,27 +106,40 @@ export function updateTemple(
   const { time, phase, reduceMotion, variant, mobile } = options
   const drawing = phase === 'shaking' || phase === 'anticipating' || phase === 'drawing' || phase === 'fallen' || phase === 'reading'
 
+  world.rimLight.intensity = mobile ? 0.72 : 0.95
+
   if (!reduceMotion) {
-    world.bagua.rotation.y = time * 0.08
+    world.bagua.rotation.y = time * 0.06
     world.clouds.forEach((cloud, index) => {
-      cloud.position.x = cloud.userData.baseX + Math.sin(time * 0.12 + index) * 0.45
-      cloud.position.y = cloud.userData.baseY + Math.sin(time * 0.2 + index * 1.3) * 0.08
+      cloud.position.x = cloud.userData.baseX + Math.sin(time * 0.1 + index) * 0.35
+      cloud.position.y = cloud.userData.baseY + Math.sin(time * 0.16 + index * 1.3) * 0.06
     })
     world.smoke.forEach((puff, index) => {
-      const cycle = (time * 0.35 + index * 0.17) % 1
-      puff.position.y = puff.userData.baseY + cycle * 1.15
-      puff.position.x = puff.userData.baseX + Math.sin(time * 1.4 + index) * 0.06
+      if (mobile && index % 2 === 1) {
+        puff.visible = false
+        return
+      }
+      puff.visible = true
+      const cycle = (time * 0.32 + index * 0.17) % 1
+      puff.position.y = puff.userData.baseY + cycle * 1.25
+      puff.position.x = puff.userData.baseX + Math.sin(time * 1.2 + index) * 0.05
       const material = puff.material as THREE.MeshBasicMaterial
-      material.opacity = 0.48 * (1 - cycle)
-      puff.scale.setScalar(0.85 + cycle * 1.35)
+      material.opacity = (mobile ? 0.32 : 0.42) * (1 - cycle)
+      puff.scale.setScalar(0.9 + cycle * 1.4)
       puff.lookAt(world.camera.position)
     })
     world.flames.forEach((flame, index) => {
-      flame.scale.y = 1 + Math.sin(time * 9 + index) * 0.12
-      flame.rotation.z = Math.sin(time * 7 + index) * 0.08
+      flame.scale.y = 1 + Math.sin(time * 9 + index) * 0.16
+      flame.scale.x = 0.75 + Math.sin(time * 11 + index) * 0.08
+      flame.rotation.z = Math.sin(time * 7 + index) * 0.1
     })
     world.candleLights.forEach((light, index) => {
-      light.intensity = 1.1 + Math.sin(time * 8 + index * 1.7) * 0.25
+      const base = mobile ? 1.35 : 1.85
+      light.intensity = base + Math.sin(time * 7.5 + index * 1.7) * 0.28
+    })
+  } else {
+    world.smoke.forEach((puff, index) => {
+      puff.visible = !(mobile && index % 2 === 1)
     })
   }
 
@@ -133,7 +153,7 @@ export function updateTemple(
   const showRise = phase === 'drawing' || phase === 'fallen'
   world.risingStick.visible = showRise && variant === 'draw'
   if (showRise) {
-    world.risingStick.position.y = phase === 'fallen' ? 1.55 : 1.25
+    world.risingStick.position.y = phase === 'fallen' ? 1.2 : 1.0
     setStickLabel(world.risingStick, options.stickNumber)
   }
 
@@ -142,15 +162,15 @@ export function updateTemple(
     const target = PRIEST_POSES[targetPhase] ?? PRIEST_POSES.ready
     easePose(world.pose, target, reduceMotion ? 1 : 0.08)
     applyPriestPose(world.priest, world.pose, time, reduceMotion, options.stickNumber)
-    const homeTurn = variant === 'home' ? 0.18 : 0
+    const homeTurn = variant === 'home' ? 0.22 : 0
     world.priest.root.rotation.y = homeTurn + world.pose.turn
     if (variant === 'home') {
-      world.priest.root.position.x = mobile ? -0.15 : -0.85
+      world.priest.root.position.x = mobile ? -0.2 : -0.7
       world.priest.root.position.y = 0.02
-      world.priest.root.scale.setScalar(mobile ? 1.12 : 1.28)
+      world.priest.root.scale.setScalar(mobile ? 1.18 : 1.32)
     } else {
-      world.priest.root.position.x = mobile ? -0.2 : -1.28
-      world.priest.root.scale.setScalar(mobile ? 1.18 : 1.38)
+      world.priest.root.position.x = mobile ? -0.15 : -1.05
+      world.priest.root.scale.setScalar(mobile ? 1.2 : 1.38)
     }
     if (world.pose.sit < 0.2) {
       world.priest.root.position.y += reduceMotion ? 0 : Math.sin(time * 1.4) * 0.012
@@ -161,43 +181,170 @@ export function updateTemple(
     }
   }
 
-  const restZ = variant === 'draw' ? (mobile ? 8.8 : 6.7) : mobile ? 9.6 : 10.2
-  const closeZ = variant === 'draw' ? (mobile ? 7.6 : 6.1) : restZ
-  const incenseZ = variant === 'draw' ? (mobile ? 7.2 : 6.3) : restZ
+  const restZ = variant === 'draw' ? (mobile ? 8.2 : 6.4) : mobile ? 7.6 : 8.0
+  const closeZ = variant === 'draw' ? (mobile ? 7.2 : 5.85) : restZ
+  const incenseZ = variant === 'draw' ? (mobile ? 6.9 : 6.0) : restZ
   const targetZ = phase === 'incense' || phase === 'meditating' ? incenseZ : drawing ? closeZ : restZ
-  const targetY = phase === 'incense' ? (mobile ? 1.72 : 1.55) : drawing ? (mobile ? 1.78 : 1.65) : variant === 'draw' ? (mobile ? 1.92 : 1.85) : (mobile ? 1.55 : 2.05)
+  const targetY =
+    phase === 'incense'
+      ? mobile
+        ? 1.65
+        : 1.5
+      : drawing
+        ? mobile
+          ? 1.7
+          : 1.58
+        : variant === 'draw'
+          ? mobile
+            ? 1.82
+            : 1.72
+          : mobile
+            ? 1.48
+            : 1.68
   const sway = reduceMotion || variant === 'home' ? 0 : Math.sin(time * 0.18) * 0.08
   world.camera.position.z += (targetZ - world.camera.position.z) * (reduceMotion ? 1 : 0.035)
   world.camera.position.y += (targetY - world.camera.position.y) * (reduceMotion ? 1 : 0.035)
-  world.camera.position.x = (variant === 'draw' ? (mobile ? 0.05 : 0.22) : (mobile ? 0.15 : 0.45)) + sway
-  const lookX = variant === 'draw' ? (mobile ? -0.05 : -0.55) : (mobile ? -0.15 : -0.25)
-  const lookY = phase === 'incense' ? (mobile ? 0.72 : 1.15) : drawing ? (mobile ? 0.7 : 1.2) : variant === 'draw' ? (mobile ? 0.62 : 1.22) : (mobile ? 1.15 : 1.25)
-  const lookZ = variant === 'draw' ? 0.55 : 0.35
+  world.camera.position.x = (variant === 'draw' ? (mobile ? 0.05 : 0.22) : mobile ? 0.18 : 0.4) + sway
+  const lookX = variant === 'draw' ? (mobile ? -0.05 : -0.4) : mobile ? 0.1 : 0.12
+  const lookY =
+    phase === 'incense'
+      ? mobile
+        ? 0.78
+        : 1.1
+      : drawing
+        ? mobile
+          ? 0.75
+          : 1.15
+        : variant === 'draw'
+          ? mobile
+            ? 0.68
+            : 1.18
+          : mobile
+            ? 1.12
+            : 1.2
+  const lookZ = variant === 'draw' ? 0.55 : 0.55
   world.camera.lookAt(lookX, lookY, lookZ)
 }
 
-function makeGround() {
+
+function makeBeveledBox(
+  width: number,
+  height: number,
+  depth: number,
+  bevel = 0.035,
+): THREE.ExtrudeGeometry {
+  const hw = width / 2
+  const hd = depth / 2
+  const b = Math.min(bevel, hw * 0.35, hd * 0.35)
+  const shape = new THREE.Shape()
+  shape.moveTo(-hw + b, -hd)
+  shape.lineTo(hw - b, -hd)
+  shape.quadraticCurveTo(hw, -hd, hw, -hd + b)
+  shape.lineTo(hw, hd - b)
+  shape.quadraticCurveTo(hw, hd, hw - b, hd)
+  shape.lineTo(-hw + b, hd)
+  shape.quadraticCurveTo(-hw, hd, -hw, hd - b)
+  shape.lineTo(-hw, -hd + b)
+  shape.quadraticCurveTo(-hw, -hd, -hw + b, -hd)
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: height,
+    bevelEnabled: true,
+    bevelThickness: b * 0.55,
+    bevelSize: b * 0.45,
+    bevelSegments: 1,
+    curveSegments: 2,
+  })
+  geo.rotateX(-Math.PI / 2)
+  geo.translate(0, height / 2, 0)
+  return geo
+}
+
+function beveledMesh(
+  width: number,
+  height: number,
+  depth: number,
+  material: THREE.Material,
+  bevel = 0.035,
+) {
+  return new THREE.Mesh(makeBeveledBox(width, height, depth, bevel), material)
+}
+
+function stoneFloorTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 512
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#3a4652'
+  ctx.fillRect(0, 0, 512, 512)
+  for (let row = 0; row < 10; row += 1) {
+    for (let col = 0; col < 10; col += 1) {
+      const x = col * 51 + (row % 2) * 12
+      const y = row * 51
+      const moss = (row + col) % 7 === 0
+      ctx.fillStyle = moss ? '#2f3d36' : row % 2 === 0 ? '#414d5a' : '#384450'
+      ctx.fillRect(x + 1, y + 1, 48, 48)
+      ctx.strokeStyle = 'rgba(18, 22, 28, 0.55)'
+      ctx.strokeRect(x + 1, y + 1, 48, 48)
+    }
+  }
+  // ash grit near center
+  const g = ctx.createRadialGradient(256, 300, 10, 256, 300, 90)
+  g.addColorStop(0, 'rgba(55, 48, 40, 0.55)')
+  g.addColorStop(1, 'rgba(55, 48, 40, 0)')
+  ctx.fillStyle = g
+  ctx.fillRect(160, 220, 200, 180)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping
+  texture.repeat.set(4, 4)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
+function treeSilhouetteTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 384
+  const ctx = canvas.getContext('2d')!
+  ctx.clearRect(0, 0, 256, 384)
+  ctx.fillStyle = 'rgba(12, 18, 14, 0.92)'
+  ctx.fillRect(118, 210, 20, 150)
+  for (const [cx, cy, r] of [
+    [128, 170, 70],
+    [100, 140, 48],
+    [160, 145, 50],
+    [128, 110, 55],
+    [110, 95, 36],
+    [150, 90, 38],
+  ] as const) {
+    ctx.beginPath()
+    ctx.arc(cx, cy, r, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
+function makeGround(mobile = false) {
   const group = new THREE.Group()
-  const stone = new THREE.MeshStandardMaterial({ color: 0x6d7884, roughness: 0.92 })
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 64), stone)
-  floor.rotation.x = -Math.PI / 2
-  floor.position.y = 0
-  group.add(floor)
-  const path = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.2, 8.5),
-    new THREE.MeshStandardMaterial({ color: 0x7a8794, roughness: 0.88 }),
+  const floorMap = stoneFloorTexture()
+  const courtyard = new THREE.Mesh(
+    new THREE.CircleGeometry(13, mobile ? 40 : 56),
+    new THREE.MeshStandardMaterial({
+      map: floorMap,
+      color: 0xb8c0c8,
+      roughness: 0.78,
+      metalness: 0.12,
+    }),
   )
-  path.rotation.x = -Math.PI / 2
-  path.position.set(0, 0.01, 1.2)
-  group.add(path)
-  // flagstones
-  for (let i = 0; i < 10; i += 1) {
-    const slab = new THREE.Mesh(
-      new THREE.BoxGeometry(0.85 + (i % 3) * 0.08, 0.04, 0.55),
-      new THREE.MeshStandardMaterial({ color: 0x667280, roughness: 0.9 }),
-    )
-    slab.position.set(((i % 5) - 2) * 1.05, 0.02, -0.4 + Math.floor(i / 5) * 1.1)
-    group.add(slab)
+  courtyard.rotation.x = -Math.PI / 2
+  group.add(courtyard)
+
+  const stepMat = new THREE.MeshStandardMaterial({ color: 0x4a5866, roughness: 0.72, metalness: 0.08 })
+  for (let i = 0; i < 3; i += 1) {
+    const step = beveledMesh(4.0 - i * 0.28, 0.07, 0.5, stepMat, 0.025)
+    step.position.set(0.05, i * 0.07, -1.45 - i * 0.45)
+    group.add(step)
   }
   return group
 }
@@ -206,19 +353,19 @@ function makeMountains() {
   const group = new THREE.Group()
   const texture = mountainTexture()
   const layers = [
-    { z: -22, y: 5.0, scale: 36, opacity: 0.38 },
-    { z: -18, y: 4.0, scale: 28, opacity: 0.52 },
-    { z: -14.5, y: 3.0, scale: 23, opacity: 0.66 },
-    { z: -11.5, y: 2.15, scale: 18, opacity: 0.8 },
+    { z: -26, y: 5.4, scale: 42, opacity: 0.22 },
+    { z: -20, y: 4.3, scale: 32, opacity: 0.34 },
+    { z: -15.5, y: 3.2, scale: 24, opacity: 0.48 },
   ]
   for (const layer of layers) {
     const mesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(layer.scale, layer.scale * 0.36),
+      new THREE.PlaneGeometry(layer.scale, layer.scale * 0.34),
       new THREE.MeshBasicMaterial({
         map: texture,
         transparent: true,
         opacity: layer.opacity,
         depthWrite: false,
+        color: 0x6a7e96,
       }),
     )
     mesh.position.set(0, layer.y, layer.z)
@@ -227,47 +374,32 @@ function makeMountains() {
   return group
 }
 
-
-function makeBamboo() {
+function makeDistantFoliage(mobile = false) {
   const group = new THREE.Group()
-  const culm = new THREE.MeshStandardMaterial({ color: 0x2a5536, roughness: 0.62 })
-  const joint = new THREE.MeshStandardMaterial({ color: 0x1e3f28, roughness: 0.55 })
-  const leaf = new THREE.MeshStandardMaterial({
-    color: 0x4a7a52,
-    roughness: 0.55,
-    side: THREE.DoubleSide,
+  const map = treeSilhouetteTexture()
+  const mat = new THREE.MeshBasicMaterial({
+    map,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.72,
+    color: 0x9aa89a,
   })
-  const clumps: Array<[number, number, number, number]> = [
-    [-5.2, -1.2, 3.4, 0],
-    [-4.55, 0.35, 2.8, 0.2],
-    [-4.9, -0.4, 3.0, -0.15],
-    [4.8, -0.8, 3.2, 0.1],
-    [5.35, 0.55, 2.6, -0.2],
-    [5.0, -0.15, 2.9, 0.05],
-    [-3.7, -2.3, 2.4, 0.12],
-    [4.15, -2.15, 2.7, -0.08],
-    [-5.6, 1.0, 2.2, 0.25],
-    [5.7, 1.1, 2.1, -0.18],
-  ]
-  for (const [x, z, h, lean] of clumps) {
-    const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.048, h, 10), culm)
-    stalk.position.set(x, h / 2, z)
-    stalk.rotation.z = lean
-    group.add(stalk)
-    const segments = Math.max(4, Math.floor(h / 0.55))
-    for (let s = 1; s < segments; s += 1) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.008, 6, 12), joint)
-      ring.rotation.x = Math.PI / 2
-      ring.position.set(x + lean * (s / segments) * h * 0.4, (s / segments) * h, z)
-      group.add(ring)
-    }
-    for (let i = 0; i < 8; i += 1) {
-      const blade = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.1), leaf)
-      const yy = h * (0.35 + (i % 5) * 0.12)
-      blade.position.set(x + Math.sin(i * 1.7) * 0.28, yy, z + Math.cos(i * 1.3) * 0.22)
-      blade.rotation.set(-0.5 + (i % 3) * 0.15, i * 0.9, 0.35 * ((i % 2) * 2 - 1))
-      group.add(blade)
-    }
+  const spots = mobile
+    ? [
+        [-6.4, -0.2, 2.6, 1.0],
+        [6.5, 0.3, 2.4, 0.95],
+        [-7.2, 1.5, 2.0, 0.8],
+      ]
+    : [
+        [-6.4, -0.2, 2.6, 1.0],
+        [-5.6, 1.1, 2.2, 0.85],
+        [6.5, 0.3, 2.4, 0.95],
+        [7.1, 1.4, 2.0, 0.8],
+      ]
+  for (const [x, z, h, s] of spots) {
+    const card = new THREE.Mesh(new THREE.PlaneGeometry(1.35 * s, 2.0 * s), mat)
+    card.position.set(x, h * 0.55, z)
+    group.add(card)
   }
   return group
 }
@@ -275,15 +407,16 @@ function makeBamboo() {
 function makeMist() {
   const group = new THREE.Group()
   const mistMat = new THREE.MeshBasicMaterial({
-    color: 0xc5d0da,
+    color: 0x152032,
     transparent: true,
-    opacity: 0.18,
+    opacity: 0.3,
     depthWrite: false,
   })
   for (const [x, y, z, sx, sy] of [
-    [0, 1.8, -6.5, 16, 3.2],
-    [-3, 1.2, -4.2, 8, 2.0],
-    [3.5, 1.4, -5.0, 9, 2.4],
+    [0, 1.55, -7.0, 20, 3.6],
+    [-3.4, 1.05, -4.6, 10, 2.2],
+    [3.5, 1.15, -5.3, 10, 2.3],
+    [0.2, 0.5, 2.6, 6.5, 1.1],
   ] as const) {
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), mistMat.clone())
     plane.position.set(x, y, z)
@@ -292,157 +425,278 @@ function makeMist() {
   return group
 }
 
-function makeHall() {
+function makeHall(mobile = false) {
   const hall = new THREE.Group()
-  hall.position.z = -3.4
+  hall.position.z = -3.35
 
-  const platform = new THREE.Mesh(
-    new THREE.BoxGeometry(7.2, 0.28, 2.4),
-    new THREE.MeshStandardMaterial({ color: 0x3a2a22, roughness: 0.8 }),
-  )
-  platform.position.y = 0.14
+  const wood = new THREE.MeshStandardMaterial({ color: 0x2a1c14, roughness: 0.7 })
+  const woodMid = new THREE.MeshStandardMaterial({ color: 0x3a281c, roughness: 0.66 })
+  const tile = new THREE.MeshStandardMaterial({ color: 0x161e2a, roughness: 0.46, metalness: 0.14 })
+  const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.34, metalness: 0.42 })
+  const glow = new THREE.MeshStandardMaterial({
+    color: 0xffb060,
+    emissive: 0xff8a30,
+    emissiveIntensity: 0.85,
+    roughness: 0.55,
+  })
+
+  const platform = beveledMesh(7.4, 0.28, 2.55, wood, 0.04)
+  platform.position.y = 0.02
   hall.add(platform)
 
-  // Low rear screen — open courtyard toward mountains, no closed interior wall
-  const wall = new THREE.Mesh(
-    new THREE.BoxGeometry(6.4, 1.15, 0.28),
-    new THREE.MeshStandardMaterial({ color: 0x3a4552, roughness: 0.9 }),
-  )
-  wall.position.set(0, 0.72, -2.4)
+  const wall = beveledMesh(6.5, 1.2, 0.24, woodMid, 0.03)
+  wall.position.set(0, 0.82, -2.3)
   hall.add(wall)
 
-  // Side screens only; center stays open
-  for (const x of [-2.35, 2.35]) {
-    const wing = new THREE.Mesh(
-      new THREE.BoxGeometry(1.55, 2.1, 0.22),
-      new THREE.MeshStandardMaterial({ color: 0x33404c, roughness: 0.9 }),
-    )
-    wing.position.set(x, 1.2, -2.35)
-    hall.add(wing)
+  const windowXs = mobile ? [0] : [-1.7, 0, 1.7]
+  for (const x of windowXs) {
+    const windowPane = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.5), glow)
+    windowPane.position.set(x, 0.95, -2.16)
+    hall.add(windowPane)
+    const lamp = new THREE.PointLight(0xffa850, mobile ? 0.4 : 0.55, 4.2)
+    lamp.position.set(x, 1.05, -1.8)
+    hall.add(lamp)
   }
 
-  const plaque = new THREE.Mesh(
-    new THREE.BoxGeometry(1.1, 1.1, 0.08),
-    new THREE.MeshStandardMaterial({ color: 0x1a120e, roughness: 0.5, map: daoPlaqueTexture() }),
-  )
-  plaque.position.set(0, 2.72, 0.62)
-  hall.add(plaque)
-  const taiji = new THREE.Mesh(
-    new THREE.CircleGeometry(0.22, 32),
-    new THREE.MeshBasicMaterial({ map: baguaTexture(), transparent: true, opacity: 0.85 }),
-  )
-  taiji.position.set(1.05, 2.72, 0.66)
-  hall.add(taiji)
+  for (const x of [-2.35, 2.35]) {
+    const wing = beveledMesh(1.45, 2.05, 0.2, woodMid, 0.03)
+    wing.position.set(x, 1.2, -2.25)
+    hall.add(wing)
+    if (!mobile) {
+      const wingGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.65), glow)
+      wingGlow.position.set(x, 1.15, -2.12)
+      hall.add(wingGlow)
+    }
+  }
 
-  const pillarMat = new THREE.MeshStandardMaterial({ color: 0x3a2a22, roughness: 0.62 })
-  const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.35, metalness: 0.4 })
-  for (const x of [-2.6, -1.3, 1.3, 2.6]) {
-    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 2.35, 14), pillarMat)
+  const plaque = beveledMesh(
+    1.0,
+    1.0,
+    0.08,
+    new THREE.MeshStandardMaterial({ color: 0x1a120e, roughness: 0.5, map: daoPlaqueTexture() }),
+    0.02,
+  )
+  plaque.position.set(0, 2.72, 0.68)
+  hall.add(plaque)
+
+  for (const x of [-2.65, -1.3, 1.3, 2.65]) {
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.35, mobile ? 10 : 14), wood)
     pillar.position.set(x, 1.35, 0.55)
     hall.add(pillar)
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.12, 12), gold)
-    base.position.set(x, 0.32, 0.55)
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.09, 10), gold)
+    base.position.set(x, 0.26, 0.55)
     hall.add(base)
+    const capital = beveledMesh(0.26, 0.07, 0.26, gold, 0.015)
+    capital.position.set(x, 2.5, 0.55)
+    hall.add(capital)
   }
 
-  const beam = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.16, 0.22), gold)
+  const beam = beveledMesh(6.7, 0.13, 0.18, gold, 0.02)
   beam.position.set(0, 2.55, 0.55)
   hall.add(beam)
+  const fascia = beveledMesh(6.95, 0.1, 0.12, tile, 0.02)
+  fascia.position.set(0, 2.68, 0.85)
+  hall.add(fascia)
 
-  hall.add(makeRoof(0, 2.72, 0.05, 7.6, 3.1))
+  hall.add(makeRoof(0, 2.72, 0.05, 7.7, 3.15, mobile))
   hall.add(makeEaveTips(7.4, 2.58, 1.35))
-
-  const sideRoofL = makeRoof(-3.55, 2.05, 0.15, 2.3, 1.9)
-  const sideRoofR = makeRoof(3.55, 2.05, 0.15, 2.3, 1.9)
-  hall.add(sideRoofL, sideRoofR)
+  if (!mobile) {
+    hall.add(makeRoof(-3.55, 2.05, 0.15, 2.25, 1.9, true))
+    hall.add(makeRoof(3.55, 2.05, 0.15, 2.25, 1.9, true))
+  }
   return hall
 }
 
-function makeRoof(x: number, y: number, z: number, width: number, depth: number) {
+function makeRoof(x: number, y: number, z: number, width: number, depth: number, lite = false) {
   const roof = new THREE.Group()
   roof.position.set(x, y, z)
-  const tile = new THREE.MeshStandardMaterial({ color: 0x2a384c, roughness: 0.52, metalness: 0.1 })
-  const front = new THREE.Mesh(new THREE.BoxGeometry(width, 0.07, depth * 0.58), tile)
-  front.position.set(0, 0.22, depth * 0.2)
-  front.rotation.x = 0.34
+  const tile = new THREE.MeshStandardMaterial({ color: 0x161e2a, roughness: 0.46, metalness: 0.14 })
+  const front = new THREE.Mesh(new THREE.BoxGeometry(width, 0.065, depth * 0.56), tile)
+  front.position.set(0, 0.2, depth * 0.2)
+  front.rotation.x = 0.36
   const back = front.clone()
   back.position.z = -depth * 0.2
-  back.rotation.x = -0.34
-  const ridge = new THREE.Mesh(
-    new THREE.BoxGeometry(width * 0.9, 0.1, 0.14),
-    new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.38, metalness: 0.38 }),
+  back.rotation.x = -0.36
+  const ridge = beveledMesh(
+    width * 0.88,
+    0.09,
+    0.12,
+    new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.36, metalness: 0.4 }),
+    0.02,
   )
-  ridge.position.y = 0.52
-  const lip = new THREE.Mesh(
-    new THREE.BoxGeometry(width * 1.02, 0.05, 0.12),
-    new THREE.MeshStandardMaterial({ color: 0x1c2836, roughness: 0.5 }),
+  ridge.position.y = 0.5
+  roof.add(front, back, ridge)
+  if (!lite) {
+    for (let i = 0; i < 5; i += 1) {
+      const rib = new THREE.Mesh(
+        new THREE.BoxGeometry(0.035, 0.025, depth * 0.48),
+        new THREE.MeshStandardMaterial({ color: 0x0e141c, roughness: 0.55 }),
+      )
+      rib.position.set(-width * 0.36 + i * (width * 0.18), 0.16, depth * 0.16)
+      rib.rotation.x = 0.34
+      roof.add(rib)
+    }
+  }
+  const lip = beveledMesh(
+    width * 1.02,
+    0.045,
+    0.1,
+    new THREE.MeshStandardMaterial({ color: 0x121820, roughness: 0.5 }),
+    0.015,
   )
-  lip.position.set(0, 0.02, depth * 0.46)
-  roof.add(front, back, ridge, lip)
+  lip.position.set(0, 0.01, depth * 0.46)
+  roof.add(lip)
   return roof
 }
 
 function makeEaveTips(width: number, y: number, z: number) {
   const group = new THREE.Group()
-  const mat = new THREE.MeshStandardMaterial({ color: 0x243044, roughness: 0.5 })
-  const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.36, metalness: 0.4 })
+  const mat = new THREE.MeshStandardMaterial({ color: 0x1a2434, roughness: 0.48 })
+  const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.34, metalness: 0.42 })
   for (const side of [-1, 1]) {
-    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 0.34), mat)
+    const tip = beveledMesh(0.55, 0.045, 0.34, mat, 0.015)
     tip.position.set(side * width * 0.48, y + 0.08, z)
-    tip.rotation.z = side * -0.62
-    tip.rotation.x = -0.18
-    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), gold)
-    finial.position.set(side * width * 0.52, y + 0.22, z + 0.04)
+    tip.rotation.z = side * -0.65
+    tip.rotation.x = -0.2
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), gold)
+    finial.position.set(side * width * 0.52, y + 0.24, z + 0.04)
     group.add(tip, finial)
   }
   return group
 }
 
-function makePaifang() {
+function makePaifang(mobile = false) {
   const gate = new THREE.Group()
-  const red = new THREE.MeshStandardMaterial({ color: 0x8d221c, roughness: 0.5 })
+  const wood = new THREE.MeshStandardMaterial({ color: 0x2a1c14, roughness: 0.62 })
   const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.34, metalness: 0.42 })
-  for (const x of [-4.15, 4.15]) {
-    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 3.4, 12), red)
-    pillar.position.set(x, 1.7, 2.55)
+  const tile = new THREE.MeshStandardMaterial({ color: 0x161e2a, roughness: 0.5 })
+
+  for (const x of [-3.45, 3.45]) {
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.08, 3.4, mobile ? 10 : 14), wood)
+    pillar.position.set(x, 1.72, 2.3)
     gate.add(pillar)
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.12, 12), gold)
-    base.position.set(x, 0.08, 2.55)
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.1, 10), gold)
+    base.position.set(x, 0.07, 2.3)
     gate.add(base)
   }
-  const beam = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.12, 0.16), gold)
-  beam.position.set(0, 3.28, 2.55)
-  gate.add(beam)
+
+  const lower = beveledMesh(7.2, 0.09, 0.14, gold, 0.02)
+  lower.position.set(0, 3.1, 2.3)
+  const upper = beveledMesh(7.7, 0.07, 0.12, wood, 0.02)
+  upper.position.set(0, 3.28, 2.3)
+  gate.add(lower, upper)
+
+  const eave = beveledMesh(8.2, 0.055, 0.62, tile, 0.02)
+  eave.position.set(0, 3.42, 2.3)
+  eave.rotation.x = -0.1
+  gate.add(eave)
+  for (const side of [-1, 1]) {
+    const tip = beveledMesh(0.4, 0.045, 0.3, tile, 0.015)
+    tip.position.set(side * 4.05, 3.36, 2.4)
+    tip.rotation.z = side * -0.52
+    tip.rotation.x = -0.18
+    gate.add(tip)
+  }
+
+  for (const x of [-2.25, 2.25]) {
+    const lantern = makeLantern(mobile)
+    lantern.position.set(x, 2.5, 2.5)
+    gate.add(lantern)
+  }
   return gate
+}
+
+function makeLantern(mobile = false) {
+  const group = new THREE.Group()
+  const frame = new THREE.MeshStandardMaterial({ color: 0x3a2418, roughness: 0.55 })
+  const paper = new THREE.MeshStandardMaterial({
+    color: 0xffb060,
+    emissive: 0xff7a28,
+    emissiveIntensity: 0.9,
+    roughness: 0.6,
+    transparent: true,
+    opacity: 0.92,
+  })
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.26, 10), paper)
+  group.add(body)
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.09, 0.05, 10), frame)
+  top.position.y = 0.16
+  const bottom = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.045, 10), frame)
+  bottom.position.y = -0.15
+  group.add(top, bottom)
+  if (!mobile) {
+    const light = new THREE.PointLight(0xff9a40, 0.75, 4.5)
+    light.position.set(0, 0, 0.08)
+    group.add(light)
+  }
+  return group
 }
 
 function makeBagua() {
   const group = new THREE.Group()
-  group.position.set(0.15, 0.015, 0.7)
-  const disc = new THREE.Mesh(
-    new THREE.CircleGeometry(2.05, 48),
-    new THREE.MeshBasicMaterial({ map: baguaTexture() }),
+  group.position.set(0.05, 0.0, 0.55)
+
+  const stone = new THREE.MeshStandardMaterial({ color: 0x3a414c, roughness: 0.78, metalness: 0.1 })
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.6, 0.07, 40), stone)
+  rim.position.y = 0.015
+  group.add(rim)
+
+  const recess = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.42, 1.42, 0.035, 40),
+    new THREE.MeshStandardMaterial({ color: 0x2a3038, roughness: 0.88, metalness: 0.06 }),
   )
-  disc.rotation.x = -Math.PI / 2
+  recess.position.y = 0.04
+  group.add(recess)
+
+  const disc = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.36, 1.36, 0.03, 40),
+    new THREE.MeshStandardMaterial({
+      map: baguaTexture(),
+      roughness: 0.5,
+      metalness: 0.28,
+      color: 0xc9b896,
+    }),
+  )
+  disc.position.y = 0.06
   group.add(disc)
+
+  const bronzeRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.38, 0.025, 8, 40),
+    new THREE.MeshStandardMaterial({ color: 0x8a6a32, roughness: 0.38, metalness: 0.55 }),
+  )
+  bronzeRing.rotation.x = Math.PI / 2
+  bronzeRing.position.y = 0.08
+  group.add(bronzeRing)
   return group
 }
 
-function makeClouds() {
+function makeClouds(mobile = false) {
   const texture = cloudTexture()
   const clouds: THREE.Group[] = []
-  const spots = [
-    [-4.2, 3.6, -6.5],
-    [3.8, 3.9, -7.2],
-    [-2.2, 4.3, -8.4],
-    [2.4, 4.1, -5.8],
-    [0.2, 4.6, -9],
-  ]
+  const spots = mobile
+    ? [
+        [-4.2, 3.7, -7.2],
+        [3.8, 3.9, -7.8],
+        [0.1, 4.5, -9.2],
+      ]
+    : [
+        [-4.4, 3.8, -7.0],
+        [3.9, 4.0, -7.6],
+        [-2.0, 4.4, -8.8],
+        [2.6, 4.2, -6.2],
+        [0.1, 4.7, -9.4],
+      ]
   spots.forEach(([x, y, z], index) => {
     const cloud = new THREE.Group()
     const sprite = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.4 + (index % 3) * 0.4, 0.9),
-      new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, opacity: 0.8 }),
+      new THREE.PlaneGeometry(2.4 + (index % 3) * 0.3, 0.8),
+      new THREE.MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        depthWrite: false,
+        opacity: 0.4,
+        color: 0x9aa8bc,
+      }),
     )
     cloud.add(sprite)
     cloud.position.set(x, y, z)
@@ -453,59 +707,97 @@ function makeClouds() {
   return clouds
 }
 
-function makeAltar() {
+function makeAltar(mobile = false) {
   const group = new THREE.Group()
   const smoke: THREE.Mesh[] = []
   const flames: THREE.Mesh[] = []
   const candleLights: THREE.PointLight[] = []
   const sticks: THREE.Mesh[] = []
 
-  const dais = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.15, 1.28, 0.18, 28),
-    new THREE.MeshStandardMaterial({ color: 0x3a2c24, roughness: 0.75 }),
-  )
-  dais.position.set(0.15, 0.1, 0.7)
-  group.add(dais)
+  const wood = new THREE.MeshStandardMaterial({ color: 0x2a1c14, roughness: 0.65 })
+  const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.34, metalness: 0.42 })
+
+  const centerTable = beveledMesh(0.95, 0.12, 0.7, wood, 0.03)
+  centerTable.position.set(0.08, 0.42, 1.15)
+  group.add(centerTable)
+  for (const lx of [-0.32, 0.32]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.4, 8), wood)
+    leg.position.set(lx, 0.2, 1.15)
+    group.add(leg)
+  }
+
+  const burner = makeBurner()
+  burner.scale.setScalar(1.7)
+  burner.position.set(0.08, 0.48, 1.15)
+  group.add(burner)
+  const puffCount = mobile ? 5 : 9
+  for (let i = 0; i < puffCount; i += 1) {
+    const puff = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.34, 0.34),
+      new THREE.MeshBasicMaterial({
+        map: cloudTexture(),
+        transparent: true,
+        opacity: 0.42,
+        depthWrite: false,
+        color: 0xd8c8a8,
+      }),
+    )
+    puff.position.set(0.08, 1.05, 1.15)
+    puff.userData.baseX = 0.08
+    puff.userData.baseY = 1.05
+    group.add(puff)
+    smoke.push(puff)
+  }
+
+  const lotTable = beveledMesh(0.7, 0.1, 0.55, wood, 0.025)
+  lotTable.position.set(0.95, 0.38, 0.95)
+  group.add(lotTable)
+  const lotLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.36, 8), wood)
+  lotLeg.position.set(0.95, 0.18, 0.95)
+  group.add(lotLeg)
 
   const cylinder = new THREE.Group()
-  cylinder.position.set(0.15, 0.2, 0.7)
-  const body = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.32, 0.36, 0.95, 24),
-    new THREE.MeshStandardMaterial({ color: 0x8f241c, roughness: 0.46 }),
-  )
-  body.position.y = 0.55
+  cylinder.position.set(0.95, 0.44, 0.95)
+  const lacquer = new THREE.MeshStandardMaterial({ color: 0x6e1c16, roughness: 0.42, metalness: 0.08 })
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.165, 0.72, mobile ? 14 : 20), lacquer)
+  body.position.y = 0.38
   cylinder.add(body)
-  const band = new THREE.Mesh(
-    new THREE.TorusGeometry(0.34, 0.025, 8, 24),
-    new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.32, metalness: 0.45 }),
-  )
-  band.rotation.x = Math.PI / 2
-  band.position.y = 0.78
-  cylinder.add(band)
+  const rimBand = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.015, 6, 18), gold)
+  rimBand.rotation.x = Math.PI / 2
+  rimBand.position.y = 0.72
+  cylinder.add(rimBand)
+  const midBand = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.012, 6, 18), gold)
+  midBand.rotation.x = Math.PI / 2
+  midBand.position.y = 0.42
+  cylinder.add(midBand)
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.05, 14), gold)
+  foot.position.y = 0.03
+  cylinder.add(foot)
 
-  const bamboo = new THREE.MeshStandardMaterial({ color: 0xe4c57a, roughness: 0.5 })
-  for (let i = 0; i < 11; i += 1) {
-    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.72, 6), bamboo)
-    const angle = (i / 11) * Math.PI * 2
-    stick.position.set(Math.cos(angle) * 0.12, 1.15, Math.sin(angle) * 0.12)
-    stick.rotation.z = (i - 5) * 0.02
+  const bamboo = new THREE.MeshStandardMaterial({ color: 0xe4c57a, roughness: 0.48 })
+  const stickCount = mobile ? 7 : 11
+  for (let i = 0; i < stickCount; i += 1) {
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.55, 5), bamboo)
+    const angle = (i / stickCount) * Math.PI * 2
+    stick.position.set(Math.cos(angle) * 0.06, 0.82, Math.sin(angle) * 0.06)
+    stick.rotation.z = (i - stickCount / 2) * 0.015
     cylinder.add(stick)
     sticks.push(stick)
   }
   group.add(cylinder)
 
   const hit = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.55, 0.55, 1.6, 12),
+    new THREE.CylinderGeometry(0.28, 0.28, 1.15, 10),
     new THREE.MeshBasicMaterial({ visible: false }),
   )
-  hit.position.set(0.15, 0.9, 0.7)
+  hit.position.set(0.95, 0.85, 0.95)
   group.add(hit)
 
   const risingStick = new THREE.Group()
-  risingStick.position.set(0.15, 1.25, 0.7)
+  risingStick.position.set(0.95, 1.05, 0.95)
   risingStick.visible = false
   const risen = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.03, 0.03, 0.9, 8),
+    new THREE.CylinderGeometry(0.02, 0.02, 0.7, 6),
     new THREE.MeshStandardMaterial({ color: 0xf0d48a, roughness: 0.4 }),
   )
   risingStick.add(risen)
@@ -513,33 +805,17 @@ function makeAltar() {
   labelCanvas.width = 64
   labelCanvas.height = 64
   const label = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.22, 0.22),
+    new THREE.PlaneGeometry(0.16, 0.16),
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(labelCanvas), transparent: true }),
   )
-  label.position.set(0, 0.1, 0.04)
+  label.position.set(0, 0.1, 0.03)
   risingStick.add(label)
   group.add(risingStick)
 
-  for (const x of [-1.35, 1.55]) {
-    const burner = makeBurner()
-    burner.position.set(x, 0.18, 1.15)
-    group.add(burner)
-    for (let i = 0; i < 10; i += 1) {
-      const puff = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.28, 0.28),
-        new THREE.MeshBasicMaterial({ map: cloudTexture(), transparent: true, opacity: 0.5, depthWrite: false }),
-      )
-      puff.position.set(x, 0.85, 1.15)
-      puff.userData.baseX = x
-      puff.userData.baseY = 0.85
-      group.add(puff)
-      smoke.push(puff)
-    }
-  }
-
-  for (const x of [-2.15, 2.25]) {
+  for (const x of [-0.55, 0.7]) {
     const candle = makeCandle()
-    candle.group.position.set(x, 0.18, 1.45)
+    candle.group.scale.setScalar(1.25)
+    candle.group.position.set(x, 0.48, 1.35)
     group.add(candle.group)
     flames.push(candle.flame)
     candleLights.push(candle.light)
@@ -551,19 +827,29 @@ function makeAltar() {
 
 function makeBurner() {
   const burner = new THREE.Group()
-  const bronze = new THREE.MeshStandardMaterial({ color: 0x8a6232, roughness: 0.4, metalness: 0.45 })
-  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.22, 16), bronze)
-  bowl.position.y = 0.28
+  const bronze = new THREE.MeshStandardMaterial({ color: 0x7a5528, roughness: 0.38, metalness: 0.5 })
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.2, 0.28, 16), bronze)
+  bowl.position.y = 0.34
   burner.add(bowl)
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.22, 10), bronze)
-  stem.position.y = 0.1
+  const lip = new THREE.Mesh(
+    new THREE.TorusGeometry(0.28, 0.02, 8, 18),
+    new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.35, metalness: 0.45 }),
+  )
+  lip.rotation.x = Math.PI / 2
+  lip.position.y = 0.47
+  burner.add(lip)
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 0.28, 10), bronze)
+  stem.position.y = 0.12
   burner.add(stem)
-  for (const x of [-0.04, 0, 0.04]) {
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.05, 12), bronze)
+  base.position.y = 0.02
+  burner.add(base)
+  for (const x of [-0.06, 0, 0.06]) {
     const stick = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.008, 0.008, 0.28, 5),
-      new THREE.MeshStandardMaterial({ color: 0xc4a46a, roughness: 0.6 }),
+      new THREE.CylinderGeometry(0.012, 0.012, 0.42, 5),
+      new THREE.MeshStandardMaterial({ color: 0xc4a46a, roughness: 0.55 }),
     )
-    stick.position.set(x, 0.52, 0)
+    stick.position.set(x, 0.68, 0)
     burner.add(stick)
   }
   return burner
@@ -572,24 +858,40 @@ function makeBurner() {
 function makeCandle() {
   const group = new THREE.Group()
   const wax = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.06, 0.07, 0.32, 12),
-    new THREE.MeshStandardMaterial({ color: 0xf0e2c4, roughness: 0.55 }),
+    new THREE.CylinderGeometry(0.05, 0.06, 0.4, 12),
+    new THREE.MeshStandardMaterial({ color: 0x8a1e18, roughness: 0.55 }),
   )
-  wax.position.y = 0.2
+  wax.position.y = 0.22
   group.add(wax)
+  const drip = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.065, 0.055, 0.05, 10),
+    new THREE.MeshStandardMaterial({ color: 0x6e1612, roughness: 0.6 }),
+  )
+  drip.position.y = 0.04
+  group.add(drip)
+  const wick = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.005, 0.005, 0.045, 4),
+    new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.8 }),
+  )
+  wick.position.y = 0.45
+  group.add(wick)
   const flame = new THREE.Mesh(
-    new THREE.SphereGeometry(0.045, 8, 8),
+    new THREE.ConeGeometry(0.04, 0.13, 8),
     new THREE.MeshBasicMaterial({ color: 0xffc56a }),
   )
-  flame.scale.set(0.7, 1.4, 0.7)
-  flame.position.y = 0.42
+  flame.position.y = 0.53
   group.add(flame)
-  const light = new THREE.PointLight(0xffb15a, 1.2, 4.5)
-  light.position.set(0, 0.5, 0)
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(0.02, 6, 6),
+    new THREE.MeshBasicMaterial({ color: 0xfff2c0 }),
+  )
+  core.position.y = 0.49
+  group.add(core)
+  const light = new THREE.PointLight(0xffa040, 1.7, 5)
+  light.position.set(0, 0.55, 0)
   group.add(light)
   return { group, flame, light }
 }
-
 function setStickLabel(stick: THREE.Group, stickNumber?: number) {
   const label = stick.children.find((child) => child instanceof THREE.Mesh && child.geometry instanceof THREE.PlaneGeometry)
   if (!(label instanceof THREE.Mesh)) return

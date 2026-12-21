@@ -60,10 +60,16 @@ export function TempleScene({
       return
     }
 
-    const world = buildTemple(variant)
+    const mobile = window.innerWidth < 768
+    const world = buildTemple(variant, { mobile })
     const clock = new THREE.Clock()
     let disposed = false
     let readySent = false
+
+    renderer.outputColorSpace = THREE.SRGBColorSpace
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    // Soft film response on desktop; keep mobile flatter/cheaper (no bloom pass).
+    renderer.toneMappingExposure = mobile ? 0.92 : 1.08
 
     const applyFace = async () => {
       if (!world.priest) return

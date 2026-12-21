@@ -178,7 +178,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   )
 
   const createDailyDraw = useCallback(() => {
-    return createDraw('Daily fortune stick', 'career', true)
+    return createDraw('Daily Lot', 'career', true)
   }, [createDraw])
 
   const unlockDraw = useCallback(

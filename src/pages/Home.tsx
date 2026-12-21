@@ -18,6 +18,15 @@ const TempleScene = lazy(() =>
 
 const PREVIEW_LOTS = [1, 5, 9, 12, 16, 20]
 
+/** Hide obvious test junk like a lone "ww" without wiping real saved draws. */
+function isDisplayableSavedQuestion(question: string) {
+  const text = question.trim()
+  if (!text) return false
+  if (text.length <= 2 && /^[a-zA-Z0-9\u4e00-\u9fff]+$/.test(text)) return false
+  if (/^(.)\1{1,3}$/u.test(text) && text.length <= 4) return false
+  return true
+}
+
 export function Home() {
   const navigate = useNavigate()
   const { t, locale } = useLocale()
@@ -134,23 +143,29 @@ export function Home() {
           <div className="home-cta-row">
             {needsPricing ? (
               <Link className="btn btn-primary" to="/pricing">
-                {t('home.ctaPricing')}
+                {t('home.ctaUnlock')}
               </Link>
             ) : (
               <button type="button" className="btn btn-primary" onClick={goAsk}>
                 {creditDraw ? t('home.ctaCredit') : t('home.ctaPrimary')}
               </button>
             )}
-            <Link className="btn btn-ghost" to="/library">
-              {t('home.ctaSecondary')}
-            </Link>
+            {needsPricing ? (
+              <Link className="btn btn-ghost" to="/library">
+                {t('home.ctaSecondary')}
+              </Link>
+            ) : (
+              <Link className="btn btn-ghost" to="/pricing">
+                {t('home.ctaPricing')}
+              </Link>
+            )}
           </div>
           {lastDrawId ? (
-            <p className="home-continue-last">
-              <Link className="text-link" to={'/result/' + lastDrawId}>
+            <div className="home-continue-last">
+              <Link className="btn btn-ghost home-continue-btn" to={'/result/' + lastDrawId}>
                 {t('home.continueLast')}
               </Link>
-            </p>
+            </div>
           ) : null}
           <HallModeBadge className="hall-mode-home" />
           <p className="home-trust-line">{t('home.trustLine')}</p>
@@ -236,7 +251,7 @@ export function Home() {
       </section>
 
       <section className="panel home-vip-daily" aria-labelledby="daily-title">
-        <h2 id="daily-title">VIP daily stick</h2>
+        <h2 id="daily-title">{t('home.dailyTitle')}</h2>
         <p>
           {t('home.dailyBody')}
         </p>
@@ -307,32 +322,37 @@ export function Home() {
       ) : null}
 
       {/* keep draws reference quiet for returning visitors without cluttering hero */}
-      {draws.length > 0 ? (
-        <section className="panel saved-draws" aria-labelledby="saved-title">
-          <h2 id="saved-title">{t('home.savedTitle')}</h2>
-          <ul className="history-list">
-            {draws.slice(0, 3).map((draw) => {
-              const stick = getStick(draw.stickNumber)
-              return (
-                <li key={draw.id}>
-                  <Link to={`/result/${draw.id}`}>
-                    <span className="level-seal">{stick.level}</span>
-                    <span>
-                      <strong>
-                        Lot {stick.number} · {stick.titleEn}
-                      </strong>
-                      <em>{draw.question}</em>
-                    </span>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-          <p className="center-note">
-            <Link to="/history">{t('home.openSaved')}</Link>
-          </p>
-        </section>
-      ) : null}
+      {(() => {
+        const visibleDraws = draws.filter((draw) => isDisplayableSavedQuestion(draw.question)).slice(0, 3)
+        if (visibleDraws.length === 0) return null
+        return (
+          <section className="panel saved-draws" aria-labelledby="saved-title">
+            <h2 id="saved-title">{t('home.savedTitle')}</h2>
+            <p className="home-saved-note">{t('home.savedBrowserNote')}</p>
+            <ul className="history-list">
+              {visibleDraws.map((draw) => {
+                const stick = getStick(draw.stickNumber)
+                return (
+                  <li key={draw.id}>
+                    <Link to={`/result/${draw.id}`}>
+                      <span className="level-seal">{stick.level}</span>
+                      <span>
+                        <strong>
+                          Lot {stick.number} · {stick.titleEn}
+                        </strong>
+                        <em>{draw.question.length > 48 ? draw.question.slice(0, 48) + '…' : draw.question}</em>
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+            <p className="center-note">
+              <Link to="/history">{t('home.openSaved')}</Link>
+            </p>
+          </section>
+        )
+      })()}
     </main>
   )
 }
