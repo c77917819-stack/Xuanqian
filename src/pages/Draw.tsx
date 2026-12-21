@@ -8,6 +8,7 @@ import { Seo } from '../components/Seo'
 import { QianTong, type TongPhase } from '../components/QianTong'
 import { PAGE_META } from '../seo/site'
 import { useAppState } from '../context/AppState'
+import { useLocale } from '../context/Locale'
 import { playAnticipate, playBambooClacks, playStickDrop, unlockAudio, vibrateShake } from '../lib/audio'
 import { motionPermissionState, requestMotionPermission, subscribeShake } from '../lib/motion'
 
@@ -79,6 +80,7 @@ function phaseCopy(phase: TongPhase): { title: string; titleZh?: string; lede: s
 }
 
 export function Draw() {
+  const { t, locale } = useLocale()
   const navigate = useNavigate()
   const { pending, createDraw, reduceMotion, setPendingAsk, hall3d, setHallFailed } = useAppState()
   const [phase, setPhase] = useState<TongPhase>('ready')
@@ -168,11 +170,11 @@ export function Draw() {
     const arm = async () => {
       const state = motionPermissionState()
       if (state === 'unsupported') {
-        setMotionNote('Shake is not available here. Click, hold, or press Enter on the cylinder.')
+        setMotionNote(t('draw.shakeUnavailable'))
         return
       }
       if (state === 'prompt') {
-        setMotionNote('On iPhone, tap Enable shake first. Tap and hold also work.')
+        setMotionNote(t('draw.iphoneHint'))
         return
       }
       stop = subscribeShake(() => {
@@ -181,17 +183,17 @@ export function Draw() {
     }
     void arm()
     return () => stop?.()
-  }, [runSequence])
+  }, [runSequence, t])
 
   const enableShake = async () => {
     const result = await requestMotionPermission()
     if (result === 'granted') {
-      setMotionNote('Shake the phone to rattle the sticks.')
+      setMotionNote(t('draw.shakePhone'))
       subscribeShake(() => {
         void runSequence()
       })
     } else {
-      setMotionNote('Motion permission was declined. Tap or press and hold the cylinder.')
+      setMotionNote(t('draw.motionDenied'))
     }
   }
 
@@ -248,7 +250,7 @@ export function Draw() {
       )}
       <section className="draw-stage">
                 <div className={hall3d ? 'draw-banner' : undefined}>
-          <p className="eyebrow">Step 2 of 3 · 上香摇籤</p>
+          <p className="eyebrow">{t('draw.step')}</p>
           <h1>
             {copy.title}
             {copy.titleZh ? <span className="draw-title-zh">{copy.titleZh}</span> : null}
@@ -261,7 +263,7 @@ export function Draw() {
             </p>
           ) : null}
           <p className="hero-note ask-echo">
-            <span className="ask-label">Your question / 所问</span>
+            <span className="ask-label">{t('draw.questionLabel')}</span>
             <span className="ask-text">
               {ask.category} · {ask.question.length > 90 ? ask.question.slice(0, 87) + '…' : ask.question}
             </span>
@@ -296,10 +298,10 @@ export function Draw() {
 
         {hall3d ? (
           <div className="draw-dock">
-            <p className="hero-note">{motionNote}</p>
+            <p className="hero-note draw-dock-note">{motionNote}</p>
             {showShakeEnable ? (
               <button type="button" className="btn btn-ghost" onClick={() => void enableShake()}>
-                Enable shake
+                {t('draw.enableShake')}
               </button>
             ) : null}
             <div className="action-row">
@@ -311,27 +313,27 @@ export function Draw() {
                 }}
                 disabled={animating}
               >
-                {phase === 'ready' ? 'Shake / 摇籤' : 'Drawing…'}
+                {phase === 'ready' ? t('draw.shake') : t('draw.drawing')}
               </button>
               {phase === 'ready' ? (
                 <Link className="btn btn-ghost" to="/ask">
-                  Change the question / 修改问题
+                  {t('draw.changeQuestion')}
                 </Link>
               ) : null}
             </div>
-            <div className={phase === 'ready' ? undefined : 'face-upload-hold'} aria-hidden={phase === 'ready' ? undefined : true}>
-              {phase === 'ready' ? <FaceUpload /> : null}
+            <div className={phase === 'ready' ? 'face-upload-slot' : 'face-upload-hold'} aria-hidden={phase === 'ready' ? undefined : true}>
+              {phase === 'ready' ? <FaceUpload compact /> : null}
             </div>
           </div>
         ) : null}
-        {!hall3d && phase === 'ready' ? <FaceUpload /> : null}
+        {!hall3d && phase === 'ready' ? <FaceUpload compact /> : null}
       </section>
       {hall3d ? null : (
         <div className="draw-actions">
           <p className="hero-note">{motionNote}</p>
           {showShakeEnable ? (
             <button type="button" className="btn btn-ghost" onClick={() => void enableShake()}>
-              Enable shake
+              {t('draw.enableShake')}
             </button>
           ) : null}
           <div className="action-row">
@@ -343,11 +345,11 @@ export function Draw() {
               }}
               disabled={animating}
             >
-              {phase === 'ready' ? 'Shake / 摇籤' : 'Drawing…'}
+              {phase === 'ready' ? t('draw.shake') : t('draw.drawing')}
             </button>
             {phase === 'ready' ? (
               <Link className="btn btn-ghost" to="/ask">
-                Change the question / 修改问题
+                {t('draw.changeQuestion')}
               </Link>
             ) : null}
           </div>

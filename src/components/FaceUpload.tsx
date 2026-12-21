@@ -1,7 +1,13 @@
+import { useLocale } from '../context/Locale'
 import { useEffect, useId, useState } from 'react'
 import { loadPriestFace, processFaceFile, savePriestFace, subscribePriestFace, type PriestFace } from '../lib/faceLikeness'
 
-export function FaceUpload() {
+interface FaceUploadProps {
+  compact?: boolean
+}
+
+export function FaceUpload({ compact = false }: FaceUploadProps) {
+  const { t } = useLocale()
   const inputId = useId()
   const [face, setFace] = useState<PriestFace | null>(() => loadPriestFace())
   const [error, setError] = useState('')
@@ -21,6 +27,45 @@ export function FaceUpload() {
     } finally {
       setBusy(false)
     }
+  }
+
+  if (compact) {
+    return (
+      <div className="face-upload face-upload-compact">
+        <label className="btn btn-ghost face-compact-btn" htmlFor={inputId} title="Upload a front-facing photo. Processed in this browser only.">
+          {busy ? '…' : face ? t('draw.changeFace') : t('draw.uploadFace')}
+        </label>
+        <input
+          id={inputId}
+          className="face-input"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          disabled={busy}
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            event.target.value = ''
+            void onFile(file)
+          }}
+        />
+        {face ? (
+          <button
+            type="button"
+            className="text-link face-remove-link"
+            onClick={() => {
+              savePriestFace(null)
+              setError('')
+            }}
+          >
+            Remove
+          </button>
+        ) : null}
+        {error ? (
+          <p className="face-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    )
   }
 
   return (

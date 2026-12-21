@@ -57,24 +57,24 @@ export const PRIEST_POSES: Record<TongPhase, PriestPose> = {
   idle: { ...REST_POSE, bow: 0.08, rightArm: -0.18, leftArm: 0.22, rightLift: 0.04, turn: 0.04 },
   ready: { ...REST_POSE, bow: 0.03, rightArm: -0.28, leftArm: 0.24, rightLift: 0.1, turn: 0.08 },
   incense: {
-    bow: 0.12,
-    rightArm: -1.55,
-    leftArm: -0.35,
-    rightLift: 0.55,
+    bow: 0.18,
+    rightArm: -1.25,
+    leftArm: -0.45,
+    rightLift: 0.72,
     present: 0,
-    turn: 0.02,
+    turn: 0.12,
     sit: 0,
     incense: 1,
     scroll: 0,
   },
   meditating: {
-    bow: 0.08,
-    rightArm: -0.72,
-    leftArm: -0.72,
-    rightLift: 0.22,
+    bow: 0.12,
+    rightArm: -0.95,
+    leftArm: -0.95,
+    rightLift: 0.42,
     present: 0,
     turn: 0,
-    sit: 0.55,
+    sit: 0.92,
     incense: 0,
     scroll: 0,
   },
@@ -85,10 +85,10 @@ export const PRIEST_POSES: Record<TongPhase, PriestPose> = {
   reading: { bow: 0.04, rightArm: -1.1, leftArm: -0.85, rightLift: 0.4, present: 0.35, turn: 0.05, sit: 0, incense: 0, scroll: 1 },
 }
 
-const HEAD_RADIUS = 0.186
-const HEAD_Y_SCALE = 1.24
-const EYE_X = 0.058
-const EYE_Y = 0.02
+const HEAD_RADIUS = 0.158
+const HEAD_Y_SCALE = 1.18
+const EYE_X = 0.048
+const EYE_Y = 0.018
 const DEFAULT_SKIN = '#e0b394'
 
 export function buildPriest(): PriestRig {
@@ -96,7 +96,7 @@ export function buildPriest(): PriestRig {
   const torso = new THREE.Group()
   root.add(torso)
 
-  const robeMap = clothTexture('#0c2b62', '#081f48', '#b9984a')
+  const robeMap = clothTexture('#0a2a68', '#061a42', '#b9984a')
   const robe = new THREE.MeshPhysicalMaterial({
     map: robeMap,
     color: 0xffffff,
@@ -131,11 +131,12 @@ export function buildPriest(): PriestRig {
     sheenRoughness: 0.35,
   })
   const lacquer = new THREE.MeshPhysicalMaterial({
-    color: 0x161310,
-    roughness: 0.28,
-    metalness: 0.18,
-    clearcoat: 0.45,
-    clearcoatRoughness: 0.3,
+    color: 0x12100e,
+    roughness: 0.62,
+    metalness: 0.04,
+    sheen: 0.25,
+    sheenColor: new THREE.Color(0x3a322c),
+    sheenRoughness: 0.55,
   })
   const shoe = new THREE.MeshStandardMaterial({ color: 0x14110f, roughness: 0.55 })
 
@@ -151,12 +152,12 @@ export function buildPriest(): PriestRig {
   torso.add(hem)
 
   const chest = new THREE.Mesh(new THREE.SphereGeometry(0.26, 36, 24), robe)
-  chest.scale.set(1.22, 0.82, 0.74)
+  chest.scale.set(1.15, 0.88, 0.78)
   chest.position.set(0, 1.3, 0.01)
   torso.add(chest)
 
   const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 16), robe)
-  shoulderL.scale.set(1.2, 0.7, 0.95)
+  shoulderL.scale.set(1.05, 0.78, 0.9)
   shoulderL.position.set(-0.27, 1.42, 0.01)
   const shoulderR = shoulderL.clone()
   shoulderR.position.x = 0.27
@@ -299,10 +300,11 @@ export function applyPriestPose(
   const breath = reduceMotion ? 0 : Math.sin(time * 1.35)
   const sit = pose.sit
   priest.torso.rotation.x = pose.bow + sit * 0.35
-  priest.root.position.y = 0.02 - sit * 0.28
-  priest.skirt.scale.y = 1 - sit * 0.12
-  priest.skirt.scale.x = 1 + sit * 0.08
-  priest.skirt.scale.z = 1 + sit * 0.06
+  priest.root.position.y = 0.02 - sit * 0.48
+  priest.skirt.scale.y = 1 - sit * 0.22
+  priest.skirt.scale.x = 1 + sit * 0.16
+  priest.skirt.scale.z = 1 + sit * 0.14
+  priest.torso.position.z = sit * 0.08
   priest.head.rotation.x = -pose.bow * 0.35 + (reduceMotion ? 0 : Math.sin(time * 0.7) * 0.018)
   priest.head.rotation.y = reduceMotion ? 0 : Math.sin(time * 0.45) * 0.028
   priest.rightArm.rotation.x = pose.rightArm + (reduceMotion ? 0 : Math.sin(time * 1.2) * 0.018)
@@ -316,8 +318,11 @@ export function applyPriestPose(
   priest.stick.visible = pose.present > 0.08 && pose.scroll < 0.6
   priest.stick.scale.setScalar(0.55 + pose.present * 0.45)
   priest.incense.visible = pose.incense > 0.08
-  priest.incense.scale.setScalar(0.6 + pose.incense * 0.45)
-  priest.incense.rotation.x = -0.4 - pose.incense * 0.5
+  priest.incense.scale.setScalar(0.75 + pose.incense * 0.4)
+  // Keep sticks mostly upright so tips and glow stay readable in frame
+  priest.incense.rotation.x = -0.08 - pose.incense * 0.12
+  priest.incense.rotation.z = 0.04
+  priest.incense.position.set(0.04, -0.88, 0.12)
   priest.incenseTips.forEach((tip, index) => {
     const mat = tip.material as THREE.MeshBasicMaterial
     mat.opacity = 0.55 + Math.sin(time * 10 + index) * 0.25
@@ -326,10 +331,9 @@ export function applyPriestPose(
   priest.scroll.visible = pose.scroll > 0.08
   priest.scroll.scale.set(0.3 + pose.scroll * 0.7, 0.3 + pose.scroll * 0.7, 0.3 + pose.scroll * 0.7)
   priest.scroll.rotation.z = -0.2 + pose.scroll * 0.15
-  const blink = !reduceMotion && priest.features[0]?.visible && Math.sin(time * 0.85) > 0.992
+  // Never flash a dark band across the eyes.
   priest.lids.forEach((lid) => {
-    lid.scale.y = blink ? 1 : 0.08
-    lid.visible = blink
+    lid.visible = false
   })
   updateStickLabel(priest.stickLabel, stickNumber)
 }
@@ -725,9 +729,9 @@ function addHair(head: THREE.Group, hair: THREE.Material) {
   head.add(nape)
 
   for (const side of [-1, 1]) {
-    const lock = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, 0.11, 4, 8), hair)
-    lock.position.set(side * 0.158, -0.005, 0.018)
-    lock.rotation.z = side * 0.16
+    const lock = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.1, 4, 8), hair)
+    lock.position.set(side * 0.165, -0.02, -0.06)
+    lock.rotation.z = side * 0.12
     head.add(lock)
   }
 
@@ -738,40 +742,35 @@ function addHair(head: THREE.Group, hair: THREE.Material) {
 }
 
 function addDaojin(head: THREE.Group, lacquer: THREE.Material, hair: THREE.Material, gold: THREE.Material) {
-  const wrap = new THREE.Group()
-  wrap.position.set(0, 0.16, -0.01)
-  const cloth = new THREE.MeshPhysicalMaterial({
-    color: 0x12110f,
-    roughness: 0.48,
-    metalness: 0.04,
-    sheen: 0.25,
-    sheenColor: new THREE.Color(0x3a342e),
-    sheenRoughness: 0.45,
-  })
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.145, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.55), cloth)
-  dome.scale.set(1.12, 0.72, 1.08)
-  dome.position.set(0, 0.04, 0)
-  wrap.add(dome)
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.018, 10, 36), cloth)
-  band.rotation.x = Math.PI / 2
-  band.position.set(0, 0.01, 0.01)
-  wrap.add(band)
-  const brow = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.035, 0.04), cloth)
-  brow.position.set(0, 0.02, 0.11)
-  brow.rotation.x = -0.18
-  wrap.add(brow)
-  for (const side of [-1, 1]) {
-    const flap = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.16, 0.02), cloth)
-    flap.position.set(side * 0.1, -0.05, -0.08)
-    flap.rotation.x = 0.35
-    flap.rotation.z = side * -0.2
-    wrap.add(flap)
-  }
-  const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.18, 8), gold)
-  pin.rotation.z = Math.PI / 2
-  pin.position.set(0, 0.08, -0.01)
-  wrap.add(pin)
+  // Crown wrap only — nothing across the eye line.
+  const wrap = new THREE.Mesh(
+    new THREE.SphereGeometry(HEAD_RADIUS * 1.0, 36, 22, 0, Math.PI * 2, 0, Math.PI * 0.38),
+    lacquer,
+  )
+  wrap.scale.set(1.06, 0.7, 1.02)
+  wrap.position.set(0, HEAD_RADIUS * 0.62, -0.03)
   head.add(wrap)
+
+  const bunCover = new THREE.Mesh(new THREE.SphereGeometry(HEAD_RADIUS * 0.36, 18, 12), lacquer)
+  bunCover.scale.set(1.05, 0.72, 1.0)
+  bunCover.position.set(0, HEAD_RADIUS * 1.02, -0.04)
+  head.add(bunCover)
+
+  for (const side of [-1, 1]) {
+    const flap = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.1, 0.02), lacquer)
+    flap.position.set(side * HEAD_RADIUS * 0.98, HEAD_RADIUS * 0.2, -0.06)
+    flap.rotation.z = side * 0.1
+    head.add(flap)
+  }
+
+  const rearKnot = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 10), lacquer)
+  rearKnot.position.set(0, HEAD_RADIUS * 0.45, -HEAD_RADIUS * 1.0)
+  head.add(rearKnot)
+
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.09, 8), gold)
+  pin.rotation.z = Math.PI / 2
+  pin.position.set(0, HEAD_RADIUS * 1.05, -0.01)
+  head.add(pin)
 }
 function clothTexture(base: string, shade: string, trim: string) {
   const canvas = document.createElement('canvas')

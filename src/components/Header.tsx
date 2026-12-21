@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useAppState } from '../context/AppState'
+import { useLocale } from '../context/Locale'
 import { unlockAudio } from '../lib/audio'
 
 export function Header() {
   const { muted, reduceMotion, hall3d, setMutedPref, setReduceMotionPref, setHallPref, vip, entitlements } =
     useAppState()
+  const { locale, setLocale, t } = useLocale()
   const [open, setOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const settingsRef = useRef<HTMLDivElement>(null)
@@ -40,8 +42,16 @@ export function Header() {
       <div className="header-right">
         {vip ? <span className="vip-pill">VIP</span> : null}
         {!vip && entitlements.credits > 0 ? (
-          <span className="credit-pill">{entitlements.credits} credits</span>
+          <span className="credit-pill">{entitlements.credits} {t('credits')}</span>
         ) : null}
+        <div className="lang-switch" role="group" aria-label="Language">
+          <button type="button" className={locale === 'en' ? 'is-active' : undefined} onClick={() => setLocale('en')}>
+            {t('lang.en')}
+          </button>
+          <button type="button" className={locale === 'zh' ? 'is-active' : undefined} onClick={() => setLocale('zh')}>
+            {t('lang.zh')}
+          </button>
+        </div>
         <div className="header-settings" ref={settingsRef}>
           <button
             type="button"
@@ -49,8 +59,8 @@ export function Header() {
             aria-expanded={settingsOpen}
             aria-haspopup="true"
             aria-controls="header-settings-menu"
-            title="Settings"
-            aria-label="Settings"
+            title={t('nav.settings')}
+            aria-label={t('nav.settings')}
             onClick={() => setSettingsOpen((value) => !value)}
           >
             <span aria-hidden="true">⚙</span>
@@ -67,7 +77,7 @@ export function Header() {
                 }}
                 aria-pressed={muted}
               >
-                {muted ? 'Sound: Off' : 'Sound: On'}
+                {muted ? t('settings.soundOff') : t('settings.soundOn')}
               </button>
               <button
                 type="button"
@@ -76,7 +86,7 @@ export function Header() {
                 onClick={() => setReduceMotionPref(!reduceMotion)}
                 aria-pressed={reduceMotion}
               >
-                {reduceMotion ? 'Motion: Reduced' : 'Motion: Full'}
+                {reduceMotion ? t('settings.motionReduced') : t('settings.motionFull')}
               </button>
               <button
                 type="button"
@@ -86,7 +96,7 @@ export function Header() {
                 aria-pressed={hall3d}
                 disabled={reduceMotion}
               >
-                {hall3d ? 'View: 3D' : 'View: 2D'}
+                {hall3d ? t('settings.view3d') : t('settings.view2d')}
               </button>
             </div>
           ) : null}
@@ -98,21 +108,21 @@ export function Header() {
           aria-controls="site-nav"
           onClick={() => setOpen((value) => !value)}
         >
-          {open ? 'Close' : 'Menu'}
+          {open ? t('nav.close') : t('nav.menu')}
         </button>
       </div>
       <nav id="site-nav" className={`site-nav ${open ? 'is-open' : ''}`}>
         <NavLink to="/library" onClick={() => setOpen(false)}>
-          Library
+          {t('nav.library')}
         </NavLink>
         <NavLink to="/pricing" onClick={() => setOpen(false)}>
-          Pricing
+          {t('nav.pricing')}
         </NavLink>
         <NavLink to="/faq" onClick={() => setOpen(false)}>
-          FAQ
+          {t('nav.faq')}
         </NavLink>
         <NavLink to="/history" onClick={() => setOpen(false)}>
-          Saved draws
+          {t('nav.history')}
         </NavLink>
       </nav>
     </header>

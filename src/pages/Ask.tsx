@@ -4,12 +4,14 @@ import { Ambient, IncenseBurner } from '../components/Ambient'
 import { Saying } from '../components/Saying'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
+import { useLocale } from '../context/Locale'
 import { CATEGORIES } from '../data/readings'
 import { unlockAudio } from '../lib/audio'
 import { PAGE_META } from '../seo/site'
 import type { Category } from '../types'
 
 export function Ask() {
+  const { t } = useLocale()
   const navigate = useNavigate()
   const { setPendingAsk, vip, freeDrawUsedToday, entitlements } = useAppState()
   const [params] = useSearchParams()

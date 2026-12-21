@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { AppStateProvider } from './context/AppState'
+import { LocaleProvider } from './context/Locale'
 import { Ask } from './pages/Ask'
 import { Checkout } from './pages/Checkout'
 import { Draw } from './pages/Draw'
@@ -25,6 +26,7 @@ function ScrollToTop() {
 
 export default function App() {
   return (
+    <LocaleProvider>
     <AppStateProvider>
       <BrowserRouter>
         <ScrollToTop />
@@ -57,5 +59,6 @@ export default function App() {
         </div>
       </BrowserRouter>
     </AppStateProvider>
+    </LocaleProvider>
   )
 }

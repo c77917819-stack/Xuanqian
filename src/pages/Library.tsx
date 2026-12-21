@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom'
+import { useLocale } from '../context/Locale'
 import { Ambient } from '../components/Ambient'
 import { Seo } from '../components/Seo'
 import { STICKS } from '../data/sticks'
 import { PAGE_META, siteUrl } from '../seo/site'
 
 export function Library() {
+  const { t } = useLocale()
   const meta = PAGE_META.library
   return (
     <main className="page library-page">

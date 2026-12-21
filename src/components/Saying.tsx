@@ -1,3 +1,5 @@
+import { useLocale } from '../context/Locale'
+
 interface SayingProps {
   zh: string
   en: string
@@ -5,10 +7,12 @@ interface SayingProps {
 }
 
 export function Saying({ zh, en, className }: SayingProps) {
+  const { locale } = useLocale()
+  const cls = ['saying', className].filter(Boolean).join(' ')
   return (
-    <p className={`saying ${className ?? ''}`.trim()}>
+    <p className={cls}>
       <span lang="zh-Hant">{zh}</span>
-      <em>{en}</em>
+      {locale === 'en' ? <em>{en}</em> : null}
     </p>
   )
 }

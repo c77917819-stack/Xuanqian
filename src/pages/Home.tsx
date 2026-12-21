@@ -5,6 +5,7 @@ import { QianTong } from '../components/QianTong'
 import { Saying } from '../components/Saying'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
+import { useLocale } from '../context/Locale'
 import { dailyStickNumber, getStick, STICKS } from '../data/sticks'
 import { formatCountdown, msUntilNextFreeDraw } from '../lib/storage'
 import { FAQ_ITEMS, PAGE_META, SITE_NAME, siteUrl } from '../seo/site'
@@ -17,6 +18,7 @@ const PREVIEW_LOTS = [1, 5, 9, 12, 16, 20]
 
 export function Home() {
   const navigate = useNavigate()
+  const { t, locale } = useLocale()
   const {
     vip,
     createDailyDraw,
@@ -116,23 +118,23 @@ export function Home() {
 
       <section className="hero hall home-hero" aria-labelledby="home-title">
         <div className="hall-copy home-hero-copy">
-          <Saying zh="道友吉祥" en="Blessings, friend." />
+          <Saying zh={t('home.welcomeZh')} en={t('home.welcomeEn')} />
           <h1 id="home-title">
-            Draw a Lot. Read a Poem.
-            <span>Pause for a Moment.</span>
+            {t('home.title1')}
+            <span>{t('home.title2')}</span>
           </h1>
           <p className="lede home-subtitle">
-            A Daoist-inspired lot-drawing experience for fun and reflection. Not fortune-telling.
+            {t('home.subtitle')}
           </p>
           <div className="home-cta-row">
             <button type="button" className="btn btn-primary" onClick={goAsk}>
-              Ask a Question &amp; Draw
+              {t('home.ctaPrimary')}
             </button>
             <Link className="btn btn-ghost" to="/library">
-              Browse the Lot Library
+              {t('home.ctaSecondary')}
             </Link>
           </div>
-          <p className="home-trust-line">Free daily draw · No sign-up required · Entertainment only</p>
+          <p className="home-trust-line">{t('home.trustLine')}</p>
         </div>
 
         {hall3d ? (
@@ -152,13 +154,13 @@ export function Home() {
         <section className="panel home-continue" aria-label="Continue">
           {lastDrawId ? (
             <Link className="text-link" to={`/result/${lastDrawId}`}>
-              Continue last draw
+              {t('home.continueLast')}
             </Link>
           ) : null}
           {!freeDrawUsedToday ? (
-            <p className="hero-note">Today’s free draw is still available.</p>
+            <p className="hero-note">{t('home.freeAvailable')}</p>
           ) : (
-            <p className="hero-note">Today’s free draw is complete. Next free draw in {countdown}.</p>
+            <p className="hero-note">{t('home.freeDone', { countdown })}</p>
           )}
           {vip ? (
             <button
@@ -169,32 +171,32 @@ export function Home() {
                 if (draw) navigate(`/result/${draw.id}`)
               }}
             >
-              VIP daily stick · {getStick(dailyStickNumber()).titleEn}
+              {t('home.dailyTitle')} · {getStick(dailyStickNumber()).titleEn}
             </button>
           ) : null}
         </section>
       )}
 
       <section className="panel home-steps" aria-labelledby="steps-title">
-        <h2 id="steps-title">Three quiet steps</h2>
+        <h2 id="steps-title">{t('home.stepsTitle')}</h2>
         <ol className="home-step-cards">
           <li>
-            <strong>1 · Write a question</strong>
-            <span>One honest question. Choose a category on the ask page.</span>
+            <strong>{t('home.step1')}</strong>
+            <span>{t('home.step1Body')}</span>
           </li>
           <li>
-            <strong>2 · Offer incense &amp; shake</strong>
-            <span>Light incense with respect, then shake the bamboo cylinder.</span>
+            <strong>{t('home.step2')}</strong>
+            <span>{t('home.step2Body')}</span>
           </li>
           <li>
-            <strong>3 · Read the poem</strong>
-            <span>See the lot number, fortune level, and original poem. Unlock a reading if you wish.</span>
+            <strong>{t('home.step3')}</strong>
+            <span>{t('home.step3Body')}</span>
           </li>
         </ol>
       </section>
 
       <section className="panel home-library-preview" aria-labelledby="preview-title">
-        <h2 id="preview-title">A few lots from the library</h2>
+        <h2 id="preview-title">{t('home.previewTitle')}</h2>
         <ul className="home-lot-grid">
           {PREVIEW_LOTS.map((number) => {
             const stick = getStick(number) ?? STICKS[number - 1]
@@ -213,44 +215,43 @@ export function Home() {
           })}
         </ul>
         <p className="center-note">
-          <Link to="/library">Open the full lot library</Link>
+          <Link to="/library">{t('home.openLibrary')}</Link>
         </p>
       </section>
 
       <section className="panel home-vip-daily" aria-labelledby="daily-title">
         <h2 id="daily-title">VIP daily stick</h2>
         <p>
-          VIP guests may draw one fixed stick each day, automatically unlocked. It is a quiet benefit,
-          not the main path into the hall.
+          {t('home.dailyBody')}
         </p>
         {!vip ? (
           <p className="center-note">
-            <Link to="/pricing">See VIP plans</Link>
+            <Link to="/pricing">{t('home.seeVip')}</Link>
           </p>
         ) : null}
       </section>
 
       <section className="panel home-pricing-line" aria-label="Pricing summary">
         <p>
-          Free daily draw · first reading $1.99 · VIP unlimited ·{' '}
-          <Link to="/pricing">See pricing</Link>
+          {t('home.pricingLine')}{' '}
+          <Link to="/pricing">{t('home.seePricing')}</Link>
         </p>
       </section>
 
       <section className="panel home-trust" aria-labelledby="trust-title">
-        <h2 id="trust-title">Why this hall</h2>
+        <h2 id="trust-title">{t('home.trustTitle')}</h2>
         <ul className="home-trust-list">
-          <li>Original Chinese poems with English renderings — literary lots, not copied temple text.</li>
-          <li>For entertainment and reflection only — not fate prediction, not medical or legal advice.</li>
-          <li>Face photos for likeness stay on your device; they are not uploaded.</li>
+          <li>{t('home.trust1')}</li>
+          <li>{t('home.trust2')}</li>
+          <li>{t('home.trust3')}</li>
           <li>
-            <Link to="/privacy">Read the privacy policy</Link>
+            <Link to="/privacy">{t('home.privacy')}</Link>
           </li>
         </ul>
       </section>
 
       <section className="panel home-faq" aria-labelledby="home-faq-title">
-        <h2 id="home-faq-title">Quick questions</h2>
+        <h2 id="home-faq-title">{t('home.faqTitle')}</h2>
         <div className="faq-list home-faq-list">
           {FAQ_ITEMS.slice(0, 5).map((item) => (
             <article key={item.q}>
@@ -260,30 +261,30 @@ export function Home() {
           ))}
         </div>
         <p className="center-note">
-          <Link to="/faq">More in the FAQ</Link>
+          <Link to="/faq">{t('home.moreFaq')}</Link>
         </p>
       </section>
 
       {guideOpen ? (
         <aside className="home-guide-tip" aria-labelledby="guide-title">
           <div className="home-guide-card">
-            <h2 id="guide-title">A light guide</h2>
+            <h2 id="guide-title">{t('home.guideTitle')}</h2>
             <ol>
               <li>
-                <strong>Ask</strong> — write one question.
+                {t('home.guide1')}
               </li>
               <li>
-                <strong>Shake</strong> — offer incense, then draw one stick.
+                {t('home.guide2')}
               </li>
               <li>
-                <strong>Read</strong> — enjoy the poem; unlock a reading only if you want it.
+                {t('home.guide3')}
               </li>
             </ol>
             <button type="button" className="btn btn-primary" onClick={dismissGuide}>
-              Begin
+              {t('home.begin')}
             </button>
             <button type="button" className="btn btn-ghost" onClick={dismissGuide}>
-              Skip
+              {t('home.skip')}
             </button>
           </div>
         </aside>
@@ -292,7 +293,7 @@ export function Home() {
       {/* keep draws reference quiet for returning visitors without cluttering hero */}
       {draws.length > 0 ? (
         <section className="panel saved-draws" aria-labelledby="saved-title">
-          <h2 id="saved-title">Saved draws on this device</h2>
+          <h2 id="saved-title">{t('home.savedTitle')}</h2>
           <ul className="history-list">
             {draws.slice(0, 3).map((draw) => {
               const stick = getStick(draw.stickNumber)
@@ -312,7 +313,7 @@ export function Home() {
             })}
           </ul>
           <p className="center-note">
-            <Link to="/history">Open all saved draws</Link>
+            <Link to="/history">{t('home.openSaved')}</Link>
           </p>
         </section>
       ) : null}

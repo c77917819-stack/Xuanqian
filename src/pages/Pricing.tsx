@@ -2,10 +2,12 @@ import { Link } from 'react-router-dom'
 import { Ambient } from '../components/Ambient'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
+import { useLocale } from '../context/Locale'
 import { PACKS, VIP_PLANS, formatUsd, singlePrice } from '../data/pricing'
 import { PAGE_META, siteUrl } from '../seo/site'
 
 export function Pricing() {
+  const { t } = useLocale()
   const { entitlements, vip, config } = useAppState()
   const single = formatUsd(singlePrice(entitlements.firstPurchaseUsed))
 
@@ -32,7 +34,7 @@ export function Pricing() {
       <Ambient />
       <section className="panel">
         <p className="eyebrow">Offerings</p>
-        <h1>Pricing</h1>
+        <h1>{t('pricing.title')}</h1>
         <p className="lede">
           The poem is free once a day. The personalized reading is a paid scroll. Checkout is{' '}
           {config.demoMode ? 'in demo mode until PayPal is configured' : 'handled by PayPal'}.

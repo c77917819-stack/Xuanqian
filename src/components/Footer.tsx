@@ -1,21 +1,19 @@
 import { Link } from 'react-router-dom'
 import { Saying } from './Saying'
+import { useLocale } from '../context/Locale'
 
 export function Footer() {
+  const { t } = useLocale()
   return (
     <footer className="site-footer">
-      <Saying zh="道炁长存" en="May the Dao’s spirit endure." />
-      <p className="disclaimer">
-        For entertainment purposes only. Xuanqian is not medical, legal, financial, or
-        psychological advice. Readings are original literary lots in the manner of Taoist temple
-        抽籤, not a prediction of fate and not an official temple service.
-      </p>
+      <Saying zh="道炁长存" en={t('footer.endure')} />
+      <p className="disclaimer">{t('footer.disclaimer')}</p>
       <p className="legal-links">
-        <Link to="/library">Library</Link>
-        <Link to="/faq">FAQ</Link>
-        <Link to="/terms">Terms</Link>
-        <Link to="/refund">Refund policy</Link>
-        <Link to="/privacy">Privacy policy</Link>
+        <Link to="/library">{t('nav.library')}</Link>
+        <Link to="/faq">{t('nav.faq')}</Link>
+        <Link to="/terms">{t('footer.terms')}</Link>
+        <Link to="/refund">{t('footer.refund')}</Link>
+        <Link to="/privacy">{t('footer.privacy')}</Link>
         <a href="mailto:oracle@example.com">oracle@example.com</a>
       </p>
       <p className="fine-print">

@@ -20,8 +20,8 @@ export interface TempleWorld {
 
 export function buildTemple(variant: 'home' | 'draw'): TempleWorld {
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color(0x6a7d90)
-  scene.fog = new THREE.FogExp2(0x8a9aaa, 0.012)
+  scene.background = new THREE.Color(0x7d8f9e)
+  scene.fog = new THREE.FogExp2(0x9aabba, 0.009)
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80)
   camera.position.set(variant === 'draw' ? 0.35 : 0.55, variant === 'draw' ? 1.55 : 2.05, variant === 'draw' ? 6.2 : 10.4)
@@ -35,6 +35,8 @@ export function buildTemple(variant: 'home' | 'draw'): TempleWorld {
   scene.add(key, rim)
 
   scene.add(makeMountains())
+  scene.add(makeBamboo())
+  scene.add(makeMist())
   scene.add(makeGround())
   const bagua = makeBagua()
   scene.add(bagua)
@@ -142,9 +144,12 @@ export function updateTemple(
     const homeTurn = variant === 'home' ? 0.18 : 0
     world.priest.root.rotation.y = homeTurn + world.pose.turn
     if (variant === 'home') {
-      world.priest.root.position.x = mobile ? -0.35 : -0.85
+      world.priest.root.position.x = mobile ? -0.15 : -0.85
+      world.priest.root.position.y = 0.02
+      world.priest.root.scale.setScalar(mobile ? 1.12 : 1.28)
     } else {
-      world.priest.root.position.x = mobile ? -0.58 : -1.28
+      world.priest.root.position.x = mobile ? -0.2 : -1.28
+      world.priest.root.scale.setScalar(mobile ? 1.18 : 1.38)
     }
     if (world.pose.sit < 0.2) {
       world.priest.root.position.y += reduceMotion ? 0 : Math.sin(time * 1.4) * 0.012
@@ -155,38 +160,54 @@ export function updateTemple(
     }
   }
 
-  const restZ = variant === 'draw' ? (mobile ? 6.9 : 6.7) : mobile ? 11.0 : 10.2
-  const closeZ = variant === 'draw' ? (mobile ? 6.35 : 6.1) : restZ
-  const incenseZ = variant === 'draw' ? (mobile ? 6.5 : 6.3) : restZ
+  const restZ = variant === 'draw' ? (mobile ? 8.1 : 6.7) : mobile ? 10.4 : 10.2
+  const closeZ = variant === 'draw' ? (mobile ? 7.6 : 6.1) : restZ
+  const incenseZ = variant === 'draw' ? (mobile ? 7.2 : 6.3) : restZ
   const targetZ = phase === 'incense' || phase === 'meditating' ? incenseZ : drawing ? closeZ : restZ
-  const targetY = phase === 'incense' ? 1.55 : drawing ? 1.65 : variant === 'draw' ? 1.85 : 2.0
+  const targetY = phase === 'incense' ? (mobile ? 1.55 : 1.55) : drawing ? (mobile ? 1.6 : 1.65) : variant === 'draw' ? (mobile ? 1.75 : 1.85) : (mobile ? 1.7 : 2.05)
   const sway = reduceMotion || variant === 'home' ? 0 : Math.sin(time * 0.18) * 0.08
   world.camera.position.z += (targetZ - world.camera.position.z) * (reduceMotion ? 1 : 0.035)
   world.camera.position.y += (targetY - world.camera.position.y) * (reduceMotion ? 1 : 0.035)
-  world.camera.position.x = (variant === 'draw' ? 0.22 : 0.45) + sway
-  const lookX = variant === 'draw' ? (mobile ? -0.22 : -0.55) : -0.25
-  const lookY = phase === 'incense' ? 1.15 : drawing ? 1.28 : variant === 'draw' ? (mobile ? 1.55 : 1.35) : 1.2
+  world.camera.position.x = (variant === 'draw' ? (mobile ? 0.05 : 0.22) : (mobile ? 0.15 : 0.45)) + sway
+  const lookX = variant === 'draw' ? (mobile ? -0.05 : -0.55) : (mobile ? -0.15 : -0.25)
+  const lookY = phase === 'incense' ? (mobile ? 0.85 : 1.15) : drawing ? (mobile ? 0.85 : 1.2) : variant === 'draw' ? (mobile ? 0.78 : 1.22) : (mobile ? 1.35 : 1.25)
   const lookZ = variant === 'draw' ? 0.55 : 0.35
   world.camera.lookAt(lookX, lookY, lookZ)
 }
 
 function makeGround() {
-  const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(16, 40),
-    new THREE.MeshStandardMaterial({ color: 0x2a3340, roughness: 0.88 }),
+  const group = new THREE.Group()
+  const stone = new THREE.MeshStandardMaterial({ color: 0x6d7884, roughness: 0.92 })
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 64), stone)
+  floor.rotation.x = -Math.PI / 2
+  floor.position.y = 0
+  group.add(floor)
+  const path = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.2, 8.5),
+    new THREE.MeshStandardMaterial({ color: 0x7a8794, roughness: 0.88 }),
   )
-  ground.rotation.x = -Math.PI / 2
-  ground.position.y = 0
-  return ground
+  path.rotation.x = -Math.PI / 2
+  path.position.set(0, 0.01, 1.2)
+  group.add(path)
+  // flagstones
+  for (let i = 0; i < 10; i += 1) {
+    const slab = new THREE.Mesh(
+      new THREE.BoxGeometry(0.85 + (i % 3) * 0.08, 0.04, 0.55),
+      new THREE.MeshStandardMaterial({ color: 0x667280, roughness: 0.9 }),
+    )
+    slab.position.set(((i % 5) - 2) * 1.05, 0.02, -0.4 + Math.floor(i / 5) * 1.1)
+    group.add(slab)
+  }
+  return group
 }
 
 function makeMountains() {
   const group = new THREE.Group()
   const texture = mountainTexture()
   const layers = [
-    { z: -18, y: 2.4, scale: 22, opacity: 0.55 },
-    { z: -14, y: 1.6, scale: 18, opacity: 0.72 },
-    { z: -11, y: 1.1, scale: 15, opacity: 0.88 },
+    { z: -18, y: 4.2, scale: 28, opacity: 0.5 },
+    { z: -14, y: 3.1, scale: 22, opacity: 0.68 },
+    { z: -11, y: 2.2, scale: 18, opacity: 0.82 },
   ]
   for (const layer of layers) {
     const mesh = new THREE.Mesh(
@@ -195,6 +216,53 @@ function makeMountains() {
     )
     mesh.position.set(0, layer.y, layer.z)
     group.add(mesh)
+  }
+  return group
+}
+
+
+function makeBamboo() {
+  const group = new THREE.Group()
+  const culm = new THREE.MeshStandardMaterial({ color: 0x2f5a3a, roughness: 0.7 })
+  const leaf = new THREE.MeshStandardMaterial({ color: 0x3f6e48, roughness: 0.65, side: THREE.DoubleSide })
+  for (const [x, z, h] of [
+    [-5.2, -1.2, 3.2],
+    [-4.6, 0.4, 2.6],
+    [4.8, -0.8, 3.0],
+    [5.4, 0.6, 2.4],
+    [-3.8, -2.4, 2.2],
+    [4.2, -2.2, 2.5],
+  ] as const) {
+    const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, h, 8), culm)
+    stalk.position.set(x, h / 2, z)
+    group.add(stalk)
+    for (let i = 0; i < 5; i += 1) {
+      const blade = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.12), leaf)
+      blade.position.set(x + (i % 2 ? 0.2 : -0.2), 0.6 + i * (h / 6), z)
+      blade.rotation.z = (i % 2 ? 1 : -1) * 0.7
+      blade.rotation.y = i * 0.4
+      group.add(blade)
+    }
+  }
+  return group
+}
+
+function makeMist() {
+  const group = new THREE.Group()
+  const mistMat = new THREE.MeshBasicMaterial({
+    color: 0xc5d0da,
+    transparent: true,
+    opacity: 0.18,
+    depthWrite: false,
+  })
+  for (const [x, y, z, sx, sy] of [
+    [0, 1.8, -6.5, 16, 3.2],
+    [-3, 1.2, -4.2, 8, 2.0],
+    [3.5, 1.4, -5.0, 9, 2.4],
+  ] as const) {
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), mistMat.clone())
+    plane.position.set(x, y, z)
+    group.add(plane)
   }
   return group
 }
@@ -210,31 +278,35 @@ function makeHall() {
   platform.position.y = 0.14
   hall.add(platform)
 
+  // Low rear screen — open courtyard toward mountains, no closed interior wall
   const wall = new THREE.Mesh(
-    new THREE.BoxGeometry(6.4, 2.5, 0.3),
-    new THREE.MeshStandardMaterial({ color: 0x241c1a, roughness: 0.86 }),
+    new THREE.BoxGeometry(6.4, 1.15, 0.28),
+    new THREE.MeshStandardMaterial({ color: 0x3a4552, roughness: 0.9 }),
   )
-  wall.position.set(0, 1.5, -0.7)
+  wall.position.set(0, 0.72, -2.4)
   hall.add(wall)
 
-  const door = new THREE.Mesh(
-    new THREE.BoxGeometry(1.5, 1.9, 0.08),
-    new THREE.MeshStandardMaterial({ color: 0x6e1c18, roughness: 0.55 }),
-  )
-  door.position.set(0, 1.2, -0.52)
-  hall.add(door)
+  // Side screens only; center stays open
+  for (const x of [-2.35, 2.35]) {
+    const wing = new THREE.Mesh(
+      new THREE.BoxGeometry(1.55, 2.1, 0.22),
+      new THREE.MeshStandardMaterial({ color: 0x33404c, roughness: 0.9 }),
+    )
+    wing.position.set(x, 1.2, -2.35)
+    hall.add(wing)
+  }
 
   const plaque = new THREE.Mesh(
     new THREE.BoxGeometry(1.1, 1.1, 0.08),
     new THREE.MeshStandardMaterial({ color: 0x1a120e, roughness: 0.5, map: daoPlaqueTexture() }),
   )
-  plaque.position.set(0, 2.55, -0.48)
+  plaque.position.set(0, 2.72, 0.62)
   hall.add(plaque)
   const taiji = new THREE.Mesh(
     new THREE.CircleGeometry(0.22, 32),
     new THREE.MeshBasicMaterial({ map: baguaTexture(), transparent: true, opacity: 0.85 }),
   )
-  taiji.position.set(0.95, 2.55, -0.42)
+  taiji.position.set(1.05, 2.72, 0.66)
   hall.add(taiji)
 
   const pillarMat = new THREE.MeshStandardMaterial({ color: 0x3a2a22, roughness: 0.62 })
