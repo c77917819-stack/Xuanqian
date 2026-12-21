@@ -103,7 +103,7 @@ export function buildPriest(gender: PriestGender = 'male'): PriestRig {
   const torso = new THREE.Group()
   root.add(torso)
 
-  const robeMap = clothTexture('#0a2a68', '#061a42', '#b9984a')
+  const robeMap = clothTexture('#1f4a9c', '#173a80', '#c9a85a')
   const robe = new THREE.MeshPhysicalMaterial({
     map: robeMap,
     color: 0xffffff,
@@ -112,6 +112,8 @@ export function buildPriest(gender: PriestGender = 'male'): PriestRig {
     sheen: 0.7,
     sheenColor: new THREE.Color(0x9eb0d0),
     sheenRoughness: 0.42,
+    // Cloth shell is open at the hem; draw both faces so the inside never reads as a hole.
+    side: THREE.DoubleSide,
   })
   const robeInner = new THREE.MeshStandardMaterial({ color: 0x163a72, roughness: 0.66 })
   const gold = new THREE.MeshStandardMaterial({ color: 0xd7b56a, roughness: 0.28, metalness: 0.68 })
@@ -145,7 +147,7 @@ export function buildPriest(gender: PriestGender = 'male'): PriestRig {
     sheenColor: new THREE.Color(0x3a322c),
     sheenRoughness: 0.55,
   })
-  const shoe = new THREE.MeshStandardMaterial({ color: 0x14110f, roughness: 0.55 })
+  const shoe = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.55 })
 
   const skirt = new THREE.Mesh(robeGeometry(), robe)
   skirt.position.y = 0.02
@@ -155,7 +157,7 @@ export function buildPriest(gender: PriestGender = 'male'): PriestRig {
   const hem = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.012, 10, 56), gold)
   hem.rotation.x = Math.PI / 2
   hem.scale.z = 0.78
-  hem.position.y = 0.05
+  hem.position.y = 0.44
   torso.add(hem)
 
   const chest = new THREE.Mesh(new THREE.SphereGeometry(0.26, 36, 24), robe)
@@ -204,9 +206,16 @@ export function buildPriest(gender: PriestGender = 'male'): PriestRig {
   const scroll = makeScroll()
   leftArm.add(scroll)
 
+  // Legs and cloth shoes stand in front of the hem so the lower body reads as solid, not cut off.
+  const trouser = new THREE.MeshStandardMaterial({ color: 0x2c3a58, roughness: 0.8 })
+  for (const lx of [-0.12, 0.12]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.064, 0.42, 14), trouser)
+    leg.position.set(lx, 0.17, 0.12)
+    torso.add(leg)
+  }
   const shoeL = new THREE.Mesh(new THREE.SphereGeometry(0.078, 16, 12), shoe)
-  shoeL.scale.set(0.7, 0.36, 1.4)
-  shoeL.position.set(-0.12, 0.032, 0.1)
+  shoeL.scale.set(0.8, 0.42, 1.5)
+  shoeL.position.set(-0.12, 0.034, 0.2)
   const shoeR = shoeL.clone()
   shoeR.position.x = 0.12
   torso.add(shoeL, shoeR)
@@ -457,10 +466,10 @@ function robeGeometry() {
     new THREE.Vector2(0.18, 1.2),
     new THREE.Vector2(0.28, 1.1),
     new THREE.Vector2(0.31, 0.94),
-    new THREE.Vector2(0.34, 0.64),
-    new THREE.Vector2(0.42, 0.3),
-    new THREE.Vector2(0.52, 0.05),
-    new THREE.Vector2(0.44, 0.0),
+    new THREE.Vector2(0.36, 0.64),
+    new THREE.Vector2(0.42, 0.5),
+    new THREE.Vector2(0.45, 0.45),
+    new THREE.Vector2(0.4, 0.42),
   ]
   const geometry = new THREE.LatheGeometry(points, 64)
   const position = geometry.attributes.position
