@@ -33,7 +33,7 @@ export function Ask() {
       return
     }
     if (!question.trim()) {
-      setError('Write one question before you approach the cylinder.')
+      setError(t('ask.errorEmpty'))
       return
     }
     setError('')
@@ -49,56 +49,53 @@ export function Ask() {
       <Ambient />
       <section className="ask-layout">
         <aside className="panel ask-aside">
-          <p className="eyebrow">香煙</p>
-          <h2>The burner is lit</h2>
-          <p className="lede">Smoke rises while the question is written. Keep one matter only.</p>
+          <p className="eyebrow">{t('ask.asideEyebrow')}</p>
+          <h2>{t('ask.asideTitle')}</h2>
+          <p className="lede">{t('ask.asideBody')}</p>
           <div className="ask-incense">
             <IncenseBurner active={offering || question.length > 0} />
           </div>
         </aside>
         <div className="panel ask-first-screen">
-        <p className="eyebrow">Step 1 of 3 · 問事</p>
-        <h1>Offer incense, then ask</h1>
-        <Saying zh="慈悲" en="With kindness. Ask one matter only." />
-        <p className="lede">
-          Write one question. Choose the hall it belongs to. The smoke carries the asking; the
-          cylinder answers with a stick.
-        </p>
+        <p className="eyebrow">{t('ask.eyebrow')}</p>
+        <h1>{t('ask.h1')}</h1>
+        <Saying zh="慈悲" en={t('ask.saying')} />
+        <p className="lede">{t('ask.body')}</p>
         <div className="ask-incense ask-incense-mobile">
           <IncenseBurner active={offering || question.length > 0} />
         </div>
         {blocked ? (
           <div className="notice">
-            Today’s free draw is complete. Unlock a reading pack or VIP to ask again.
+            {t('ask.blocked')}
             <button type="button" className="btn btn-primary" onClick={() => navigate('/pricing')}>
-              View pricing
+              {t('ask.viewPricing')}
             </button>
           </div>
         ) : (
           <form className="ask-form" onSubmit={onSubmit}>
             <label>
-              Your question
+              {t('ask.questionLabel')}
               <textarea
                 value={question}
                 onChange={(event) => setQuestion(event.target.value)}
-                placeholder="What should I understand about this path?"
+                placeholder={t('ask.placeholder')}
                 rows={4}
                 required
                 maxLength={240}
               />
             </label>
             <fieldset>
-              <legend>Category</legend>
+              <legend>{t('ask.category')}</legend>
               <div className="category-grid">
                 {CATEGORIES.map((item) => (
                   <button
                     key={item.id}
                     type="button"
-                    className={`category-chip ${category === item.id ? 'is-active' : ''}`}
+                    className={'category-chip ' + (category === item.id ? 'is-active' : '')}
                     onClick={() => setCategory(item.id)}
                   >
-                    <strong>{item.label}</strong>
-                    <span>{item.hint}</span>
+                    <strong>{t('ask.cat.' + item.id)}</strong>
+                    <span>{t('ask.cat.' + item.id + 'Hint')}</span>
                   </button>
                 ))}
               </div>
@@ -106,10 +103,10 @@ export function Ask() {
             {error ? <p className="form-error" role="alert">{error}</p> : null}
             <div className="action-row">
               <button type="submit" className="btn btn-primary" disabled={offering}>
-                {offering ? 'Smoke is rising…' : 'Take this question to the cylinder'}
+                {offering ? t('ask.offering') : t('ask.submit')}
               </button>
               <Link className="btn btn-ghost" to="/">
-                Back to the hall
+                {t('ask.back')}
               </Link>
             </div>
           </form>

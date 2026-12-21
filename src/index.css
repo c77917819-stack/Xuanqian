@@ -2612,10 +2612,95 @@ blockquote {
   cursor: pointer;
 }
 .lang-switch button.is-active {
-  background: rgba(201, 162, 75, 0.22);
+  background: rgba(201, 162, 75, 0.45);
   color: var(--paper);
+  font-weight: 600;
+}
+.lang-switch button:not(.is-active) {
+  opacity: 0.7;
 }
 @media (max-width: 767px) {
   .lang-switch { height: 2rem; }
   .lang-switch button { padding: 0 0.5rem; font-size: 0.7rem; }
+}
+
+
+/* === framing 2026-12-21d: head below card, kill home band === */
+@media (max-width: 767px) {
+  .hall-3d.home-page {
+    padding-top: 0;
+  }
+  .hall-3d.home-page .home-hero {
+    grid-template-rows: minmax(52vh, 58vh) auto;
+    min-height: calc(100svh - 3.2rem);
+    gap: 0;
+    margin-top: 0;
+    padding-top: 0;
+  }
+  .hall-3d.home-page .home-scene-spacer {
+    min-height: 52vh;
+    margin: 0;
+    padding: 0;
+  }
+  .hall-3d.home-page .home-hero-copy {
+    padding: 0.45rem 0.65rem 0.4rem;
+    max-height: none;
+  }
+  .hall-3d.home-page .home-hero-copy h1 {
+    font-size: 1.12rem;
+    margin: 0.05rem 0 0.15rem;
+    line-height: 1.25;
+  }
+  .hall-3d.home-page .home-subtitle {
+    font-size: 0.74rem;
+    -webkit-line-clamp: 2;
+    margin: 0 0 0.2rem;
+  }
+  .hall-3d.home-page .home-cta-row {
+    margin: 0.3rem 0 0.15rem;
+  }
+  .hall-3d.home-page .home-cta-row .btn {
+    min-height: 2.25rem;
+    font-size: 0.86rem;
+  }
+  .hall-3d.home-page .home-trust-line {
+    font-size: 0.68rem;
+    margin: 0;
+  }
+  .hall-3d.home-page .home-hero-copy .saying {
+    margin: 0 0 0.1rem;
+  }
+
+  .hall-3d.draw-page .draw-banner {
+    max-height: 14vh;
+    padding: 0.3rem 0.55rem 0.28rem;
+    overflow: hidden;
+  }
+  .hall-3d.draw-page .draw-banner h1 {
+    font-size: 0.98rem;
+    margin: 0.05rem 0;
+    line-height: 1.2;
+  }
+  .hall-3d.draw-page .draw-title-zh {
+    font-size: 0.82rem;
+  }
+  .hall-3d.draw-page .draw-banner .eyebrow {
+    font-size: 0.65rem;
+    margin: 0;
+  }
+  .hall-3d.draw-page .draw-banner .ask-echo {
+    margin: 0.08rem 0 0;
+    font-size: 0.72rem;
+    -webkit-line-clamp: 1;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hall-3d.draw-page .draw-banner .face-upload {
+    display: none;
+  }
+  .hall-3d.home-page,
+  .hall-3d.draw-page {
+    overflow-x: hidden;
+  }
 }

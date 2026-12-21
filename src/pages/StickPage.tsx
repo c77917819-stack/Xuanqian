@@ -1,10 +1,12 @@
 import { Link, useParams } from 'react-router-dom'
+import { useLocale } from '../context/Locale'
 import { Ambient } from '../components/Ambient'
 import { Seo } from '../components/Seo'
 import { getStick, STICKS } from '../data/sticks'
 import { siteUrl } from '../seo/site'
 
 export function StickPage() {
+  const { t, locale } = useLocale()
   const { number } = useParams()
   const stickNumber = Number(number)
   const stick = STICKS.find((item) => item.number === stickNumber)
@@ -13,7 +15,7 @@ export function StickPage() {
     return (
       <main className="page">
         <section className="panel">
-          <h1>Lot not found</h1>
+          <h1>{t('stick.missing')}</h1>
           <Link to="/library">Return to the library</Link>
         </section>
       </main>
@@ -49,7 +51,7 @@ export function StickPage() {
           <div className="fortune-row">
             <span className="level-seal">{stick.level}</span>
             <div>
-              <h1>{stick.levelEn}</h1>
+              <h1>{locale === 'zh' ? stick.level : stick.levelEn}</h1>
               <p>
                 {stick.title} · {stick.titleEn}
               </p>
@@ -68,7 +70,7 @@ export function StickPage() {
             ))}
           </div>
           <section className="story">
-            <h2>Allusion</h2>
+            <h2>{t('stick.allusion')}</h2>
             <p>{stick.story}</p>
             <p>
               <strong>Image.</strong> {stick.essence}.

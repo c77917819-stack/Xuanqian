@@ -22,81 +22,77 @@ export function Pricing() {
           description: PAGE_META.pricing.description,
           brand: { '@type': 'Brand', name: 'Xuanqian' },
           offers: [
-            { '@type': 'Offer', name: 'Single reading, first time', price: '1.99', priceCurrency: 'USD', url: `${siteUrl()}/pricing` },
-            { '@type': 'Offer', name: 'Single reading', price: '2.99', priceCurrency: 'USD', url: `${siteUrl()}/pricing` },
-            { '@type': 'Offer', name: 'Five readings', price: '9.99', priceCurrency: 'USD', url: `${siteUrl()}/pricing` },
-            { '@type': 'Offer', name: 'Fifteen readings', price: '24.99', priceCurrency: 'USD', url: `${siteUrl()}/pricing` },
-            { '@type': 'Offer', name: 'VIP monthly', price: '9.99', priceCurrency: 'USD', url: `${siteUrl()}/pricing` },
-            { '@type': 'Offer', name: 'VIP yearly', price: '59.99', priceCurrency: 'USD', url: `${siteUrl()}/pricing` },
+            { '@type': 'Offer', name: 'Single reading, first time', price: '1.99', priceCurrency: 'USD', url: siteUrl() + '/pricing' },
+            { '@type': 'Offer', name: 'Single reading', price: '2.99', priceCurrency: 'USD', url: siteUrl() + '/pricing' },
+            { '@type': 'Offer', name: 'Five readings', price: '9.99', priceCurrency: 'USD', url: siteUrl() + '/pricing' },
+            { '@type': 'Offer', name: 'Fifteen readings', price: '24.99', priceCurrency: 'USD', url: siteUrl() + '/pricing' },
+            { '@type': 'Offer', name: 'VIP monthly', price: '9.99', priceCurrency: 'USD', url: siteUrl() + '/pricing' },
+            { '@type': 'Offer', name: 'VIP yearly', price: '59.99', priceCurrency: 'USD', url: siteUrl() + '/pricing' },
           ],
         }}
       />
       <Ambient />
       <section className="panel">
-        <p className="eyebrow">Offerings</p>
+        <p className="eyebrow">{t('pricing.eyebrow')}</p>
         <h1>{t('pricing.title')}</h1>
-        <p className="lede">
-          The poem is free once a day. The personalized reading is a paid scroll. Checkout is{' '}
-          {config.demoMode ? 'in demo mode until PayPal is configured' : 'handled by PayPal'}.
-        </p>
+        <p className="lede">{config.demoMode ? t('pricing.ledeDemo') : t('pricing.ledeLive')}</p>
         <div className="price-grid">
           <article className="price-card">
-            <h2>Free</h2>
+            <h2>{t('pricing.free')}</h2>
             <p className="price">$0</p>
-            <p>1 draw per day, poem and fortune level only.</p>
+            <p>{t('pricing.freeBlurb')}</p>
             <Link className="btn btn-ghost" to="/ask">
-              Draw today’s free lot
+              {t('pricing.freeCta')}
             </Link>
           </article>
           <article className="price-card featured">
-            <h2>Single reading</h2>
+            <h2>{t('pricing.single')}</h2>
             <p className="price">{single}</p>
             <p>
               {entitlements.firstPurchaseUsed
-                ? 'Regular price $2.99.'
-                : 'First time $1.99, then $2.99.'}
+                ? t('pricing.singleRegular')
+                : t('pricing.singleFirst')}
             </p>
             <Link className="btn btn-primary" to="/checkout?sku=single">
-              Unlock a reading
+              {t('pricing.unlock')}
             </Link>
           </article>
           {PACKS.map((pack) => (
             <article className="price-card" key={pack.sku}>
-              <h2>{pack.name}</h2>
+              <h2>{t('pricing.' + pack.sku + '.name')}</h2>
               <p className="price">{pack.price}</p>
-              <p>{pack.blurb}</p>
+              <p>{t('pricing.' + pack.sku + '.blurb')}</p>
               <ul>
-                {pack.features.map((feature) => (
-                  <li key={feature}>{feature}</li>
-                ))}
+                <li>{t('pricing.' + pack.sku + '.f1')}</li>
+                <li>{t('pricing.' + pack.sku + '.f2')}</li>
+                <li>{t('pricing.' + pack.sku + '.f3')}</li>
               </ul>
-              <Link className="btn btn-ghost" to={`/checkout?sku=${pack.sku}`}>
-                Choose pack
+              <Link className="btn btn-ghost" to={'/checkout?sku=' + pack.sku}>
+                {t('pricing.choosePack')}
               </Link>
             </article>
           ))}
           {VIP_PLANS.map((plan) => (
             <article className="price-card vip-card" key={plan.sku}>
-              <h2>{plan.name}</h2>
+              <h2>{t('pricing.' + plan.sku + '.name')}</h2>
               <p className="price">
-                {plan.price} <span>{plan.cadence}</span>
+                {plan.price} <span>{t('pricing.' + plan.sku + '.cadence')}</span>
               </p>
-              <p>{plan.blurb}</p>
+              <p>{t('pricing.' + plan.sku + '.blurb')}</p>
               <ul>
-                {plan.features.map((feature) => (
-                  <li key={feature}>{feature}</li>
-                ))}
+                <li>{t('pricing.vip.f1')}</li>
+                <li>{t('pricing.vip.f2')}</li>
+                <li>{t('pricing.vip.f3')}</li>
+                <li>{t('pricing.vip.f4')}</li>
+                <li>{t('pricing.vip.f5')}</li>
               </ul>
-              <Link className="btn btn-primary" to={`/checkout?sku=${plan.sku}`}>
-                {vip ? 'Extend VIP' : 'Begin VIP'}
+              <Link className="btn btn-primary" to={'/checkout?sku=' + plan.sku}>
+                {vip ? t('pricing.extendVip') : t('pricing.beginVip')}
               </Link>
             </article>
           ))}
         </div>
-        <p className="fine-print">
-          VIP auto-renews until cancelled. For entertainment purposes only. Not medical, legal, or
-          financial advice.
-        </p>
+        <p className="fine-print">{t('pricing.finePrint')}</p>
       </section>
     </main>
   )

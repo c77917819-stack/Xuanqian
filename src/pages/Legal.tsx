@@ -1,3 +1,4 @@
+import { useLocale } from '../context/Locale'
 import { Ambient } from '../components/Ambient'
 import { Seo } from '../components/Seo'
 import { PAGE_META } from '../seo/site'
@@ -43,7 +44,7 @@ export function Legal({ kind }: { kind: keyof typeof COPY }) {
       <Seo {...PAGE_META[kind]} />
       <Ambient />
       <section className="panel">
-        <p className="eyebrow">Hall notices</p>
+        <p className="eyebrow">{t('legal.eyebrow')}</p>
         <h1>{page.title}</h1>
         {page.body.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>

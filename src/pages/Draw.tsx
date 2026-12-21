@@ -215,10 +215,10 @@ export function Draw() {
     return (
       <main className="page">
         <section className="panel">
-          <h1>No question is waiting</h1>
-          <p>Write a question first, then return to the cylinder.</p>
+          <h1>{t('draw.noQuestion')}</h1>
+          <p>{t('draw.noQuestionBody')}</p>
           <Link className="btn btn-primary" to="/ask">
-            Ask a question
+            {t('draw.askFirst')}
           </Link>
         </section>
       </main>
@@ -226,6 +226,28 @@ export function Draw() {
   }
 
   const copy = phaseCopy(phase)
+  const ledeKey: Partial<Record<TongPhase, string>> = {
+    ready: 'draw.readyLede',
+    incense: 'draw.incenseLede',
+    meditating: 'draw.meditateLede',
+    shaking: 'draw.shakeLede',
+    anticipating: 'draw.shakeLede',
+    drawing: 'draw.drawingLede',
+    fallen: 'draw.fallenLede',
+    reading: 'draw.readingLede',
+  }
+  const titleKey: Partial<Record<TongPhase, string>> = {
+    ready: 'draw.readyTitle',
+    incense: 'draw.incenseTitle',
+    meditating: 'draw.meditateTitle',
+    shaking: 'draw.shakeTitlePhase',
+    anticipating: 'draw.shakeTitlePhase',
+    drawing: 'draw.drawingTitle',
+    fallen: 'draw.fallenTitle',
+    reading: 'draw.readingTitle',
+  }
+  const localizedTitle = titleKey[phase] ? t(titleKey[phase] as string) : copy.title
+  const localizedLede = ledeKey[phase] ? t(ledeKey[phase] as string) : copy.lede
   const animating = phase !== 'ready'
   const showShakeEnable = phase === 'ready' && motionPermissionState() === 'prompt'
 
@@ -251,21 +273,16 @@ export function Draw() {
       <section className="draw-stage">
                 <div className={hall3d ? 'draw-banner' : undefined}>
           <p className="eyebrow">{t('draw.step')}</p>
-          <h1>
-            {copy.title}
-            {copy.titleZh ? <span className="draw-title-zh">{copy.titleZh}</span> : null}
-          </h1>
+          <h1>{localizedTitle}</h1>
           {copy.showSaying ? <Saying zh={copy.noteZh} en={copy.noteEn} /> : null}
-          <p className="lede">{copy.lede}</p>
+          <p className="lede">{localizedLede}</p>
           {phase === 'meditating' ? (
-            <p className="hall-scene-note">
-              静坐片刻，气息绵长 / A short sit: breath even, sleeves quiet, waiting on the lot.
-            </p>
+            <p className="hall-scene-note">{t('draw.meditateNote')}</p>
           ) : null}
           <p className="hero-note ask-echo">
             <span className="ask-label">{t('draw.questionLabel')}</span>
             <span className="ask-text">
-              {ask.category} · {ask.question.length > 90 ? ask.question.slice(0, 87) + '…' : ask.question}
+              {t('ask.cat.' + ask.category)} · {ask.question.length > 90 ? ask.question.slice(0, 87) + '…' : ask.question}
             </span>
           </p>
         </div>

@@ -54,41 +54,46 @@ const REST_POSE: PriestPose = {
 }
 
 export const PRIEST_POSES: Record<TongPhase, PriestPose> = {
-  idle: { ...REST_POSE, bow: 0.08, rightArm: -0.18, leftArm: 0.22, rightLift: 0.04, turn: 0.04 },
-  ready: { ...REST_POSE, bow: 0.03, rightArm: -0.28, leftArm: 0.24, rightLift: 0.1, turn: 0.08 },
+  idle: { ...REST_POSE, bow: 0.06, rightArm: -0.22, leftArm: 0.28, rightLift: 0.06, turn: 0.05 },
+  ready: { ...REST_POSE, bow: 0.04, rightArm: -0.35, leftArm: 0.18, rightLift: 0.14, turn: 0.1 },
+  // 拿香 / 点火 / 插香
   incense: {
-    bow: 0.18,
-    rightArm: -1.25,
-    leftArm: -0.45,
-    rightLift: 0.72,
+    bow: 0.22,
+    rightArm: -1.42,
+    leftArm: -0.55,
+    rightLift: 0.88,
     present: 0,
-    turn: 0.12,
+    turn: 0.16,
     sit: 0,
     incense: 1,
     scroll: 0,
   },
+  // 打坐
   meditating: {
-    bow: 0.12,
-    rightArm: -0.95,
-    leftArm: -0.95,
-    rightLift: 0.42,
+    bow: 0.16,
+    rightArm: -1.05,
+    leftArm: -1.05,
+    rightLift: 0.55,
     present: 0,
     turn: 0,
-    sit: 0.92,
+    sit: 1,
     incense: 0,
     scroll: 0,
   },
-  shaking: { bow: 0.16, rightArm: -1.05, leftArm: -0.88, rightLift: 0.48, present: 0, turn: 0.05, sit: 0, incense: 0, scroll: 0 },
-  anticipating: { bow: 0.1, rightArm: -0.74, leftArm: -0.36, rightLift: 0.3, present: 0.18, turn: 0.08, sit: 0, incense: 0, scroll: 0 },
-  drawing: { bow: 0.03, rightArm: -1.42, leftArm: -0.14, rightLift: 0.16, present: 0.7, turn: 0.02, sit: 0, incense: 0, scroll: 0 },
-  fallen: { bow: -0.02, rightArm: -2.05, leftArm: 0.18, rightLift: 0.04, present: 1, turn: -0.06, sit: 0, incense: 0, scroll: 0.15 },
-  reading: { bow: 0.04, rightArm: -1.1, leftArm: -0.85, rightLift: 0.4, present: 0.35, turn: 0.05, sit: 0, incense: 0, scroll: 1 },
+  // 摇签
+  shaking: { bow: 0.2, rightArm: -1.22, leftArm: -1.05, rightLift: 0.62, present: 0.05, turn: 0.12, sit: 0, incense: 0, scroll: 0 },
+  anticipating: { bow: 0.12, rightArm: -0.82, leftArm: -0.42, rightLift: 0.36, present: 0.28, turn: 0.1, sit: 0, incense: 0, scroll: 0 },
+  // 递签
+  drawing: { bow: 0.02, rightArm: -1.55, leftArm: -0.08, rightLift: 0.22, present: 0.85, turn: 0.04, sit: 0, incense: 0, scroll: 0 },
+  fallen: { bow: -0.04, rightArm: -2.15, leftArm: 0.22, rightLift: 0.02, present: 1, turn: -0.08, sit: 0, incense: 0, scroll: 0.2 },
+  // 展卷解签
+  reading: { bow: 0.08, rightArm: -1.18, leftArm: -0.98, rightLift: 0.48, present: 0.2, turn: 0.06, sit: 0.08, incense: 0, scroll: 1 },
 }
 
-const HEAD_RADIUS = 0.158
-const HEAD_Y_SCALE = 1.18
-const EYE_X = 0.048
-const EYE_Y = 0.018
+const HEAD_RADIUS = 0.148
+const HEAD_Y_SCALE = 1.14
+const EYE_X = 0.046
+const EYE_Y = 0.016
 const DEFAULT_SKIN = '#e0b394'
 
 export function buildPriest(): PriestRig {
@@ -152,13 +157,13 @@ export function buildPriest(): PriestRig {
   torso.add(hem)
 
   const chest = new THREE.Mesh(new THREE.SphereGeometry(0.26, 36, 24), robe)
-  chest.scale.set(1.15, 0.88, 0.78)
+  chest.scale.set(1.08, 0.92, 0.82)
   chest.position.set(0, 1.3, 0.01)
   torso.add(chest)
 
   const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 16), robe)
-  shoulderL.scale.set(1.05, 0.78, 0.9)
-  shoulderL.position.set(-0.27, 1.42, 0.01)
+  shoulderL.scale.set(0.92, 0.72, 0.88)
+  shoulderL.position.set(-0.30, 1.40, 0.0)
   const shoulderR = shoulderL.clone()
   shoulderR.position.x = 0.27
   torso.add(shoulderL, shoulderR)
@@ -209,7 +214,7 @@ export function buildPriest(): PriestRig {
   torso.add(neck)
 
   const head = new THREE.Group()
-  head.position.y = 1.76
+  head.position.y = 1.78
   torso.add(head)
 
   const headCanvas = document.createElement('canvas')
@@ -406,10 +411,10 @@ function addFaceFeatures(features: THREE.Group) {
   for (const side of [-1, 1]) {
     const eye = new THREE.Group()
     eye.position.set(side * EYE_X, EYE_Y * HEAD_Y_SCALE, eyeZ)
-    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.032, 18, 14), white)
-    sclera.scale.set(1.32, 0.78, 0.38)
+    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.03, 18, 14), white)
+    sclera.scale.set(1.38, 0.82, 0.42)
     eye.add(sclera)
-    const irisMesh = new THREE.Mesh(new THREE.SphereGeometry(0.014, 14, 12), iris)
+    const irisMesh = new THREE.Mesh(new THREE.SphereGeometry(0.013, 14, 12), iris)
     irisMesh.position.z = 0.011
     eye.add(irisMesh)
     const pupilMesh = new THREE.Mesh(new THREE.SphereGeometry(0.007, 10, 8), pupil)
@@ -478,30 +483,31 @@ function addCrossCollar(
   inner: THREE.Material,
   gold: THREE.Material,
 ) {
-  const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.4, 0.024), robe)
-  lapelL.position.set(-0.05, 1.24, 0.23)
-  lapelL.rotation.z = 0.46
-  const lapelR = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.4, 0.024), robe)
-  lapelR.position.set(0.065, 1.22, 0.245)
-  lapelR.rotation.z = -0.52
-  torso.add(lapelL, lapelR)
+  // Readable 交领: left-over-right deep V, inner facing, thin gold edge.
+  const under = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.28, 0.02), inner)
+  under.position.set(0.02, 1.28, 0.22)
+  under.rotation.z = -0.12
+  torso.add(under)
 
-  const trimL = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.4, 0.01), gold)
-  trimL.position.set(-0.008, 1.24, 0.246)
-  trimL.rotation.z = 0.46
-  const trimR = trimL.clone()
-  trimR.position.set(0.018, 1.22, 0.26)
-  trimR.rotation.z = -0.52
-  torso.add(trimL, trimR)
+  const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.48, 0.028), robe)
+  lapelL.position.set(-0.07, 1.26, 0.255)
+  lapelL.rotation.z = 0.52
+  torso.add(lapelL)
 
-  const innerCollar = new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.014, 10, 28), inner)
-  innerCollar.rotation.x = Math.PI / 2.15
-  innerCollar.position.set(0, 1.48, 0.04)
-  torso.add(innerCollar)
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.112, 0.012, 10, 28), gold)
-  collar.rotation.x = Math.PI / 2.08
-  collar.position.set(0, 1.5, 0.038)
-  torso.add(collar)
+  const lapelR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, 0.026), robe)
+  lapelR.position.set(0.09, 1.22, 0.24)
+  lapelR.rotation.z = -0.38
+  torso.add(lapelR)
+
+  const edgeL = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.46, 0.01), gold)
+  edgeL.position.set(-0.01, 1.26, 0.27)
+  edgeL.rotation.z = 0.52
+  torso.add(edgeL)
+
+  const edgeR = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.4, 0.01), gold)
+  edgeR.position.set(0.04, 1.22, 0.255)
+  edgeR.rotation.z = -0.38
+  torso.add(edgeR)
 }
 
 function makeArm(
@@ -535,7 +541,7 @@ function makeArm(
 }
 
 function sleeveGeometry() {
-  const geometry = new THREE.CylinderGeometry(0.1, 0.2, 0.54, 28, 6, false)
+  const geometry = new THREE.CylinderGeometry(0.12, 0.24, 0.58, 32, 8, false)
   const position = geometry.attributes.position
   for (let i = 0; i < position.count; i += 1) {
     const x = position.getX(i)
@@ -544,7 +550,7 @@ function sleeveGeometry() {
     const radius = Math.hypot(x, z)
     if (radius < 0.02) continue
     const angle = Math.atan2(x, z)
-    const fold = Math.sin(angle * 6 + y * 4) * 0.01
+    const fold = Math.sin(angle * 5 + y * 3.2) * 0.018
     position.setXYZ(i, x + (x / radius) * fold, y, z + (z / radius) * fold)
   }
   geometry.computeVertexNormals()
@@ -621,17 +627,18 @@ function makeScroll() {
 
 function makeWhisk(gold: THREE.Material) {
   const whisk = new THREE.Group()
-  whisk.position.set(0.01, -0.9, 0.05)
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.014, 0.38, 10), gold)
-  handle.position.y = -0.12
+  // Hang at the left hip, not across the chest.
+  whisk.position.set(-0.06, -0.78, 0.02)
+  whisk.rotation.z = 0.35
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.013, 0.34, 10), gold)
+  handle.position.y = -0.08
   whisk.add(handle)
-  const strands = new THREE.MeshStandardMaterial({ color: 0xf4efe4, roughness: 0.88 })
-  for (let i = 0; i < 36; i += 1) {
-    const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.006, 0.5, 5), strands)
-    const spread = (i - 17.5) * 0.0075
-    strand.position.set(spread, -0.5, Math.abs(spread) * 0.32)
-    strand.rotation.z = spread * 1.7
-    strand.rotation.x = (i % 3) * 0.035
+  const strands = new THREE.MeshStandardMaterial({ color: 0xd8d0c4, roughness: 0.82 })
+  for (let i = 0; i < 18; i += 1) {
+    const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.0045, 0.42, 5), strands)
+    const spread = (i - 8.5) * 0.006
+    strand.position.set(spread, -0.42, Math.abs(spread) * 0.2)
+    strand.rotation.z = spread * 1.2
     whisk.add(strand)
   }
   return whisk
@@ -742,34 +749,39 @@ function addHair(head: THREE.Group, hair: THREE.Material) {
 }
 
 function addDaojin(head: THREE.Group, lacquer: THREE.Material, hair: THREE.Material, gold: THREE.Material) {
-  // Crown wrap only — nothing across the eye line.
-  const wrap = new THREE.Mesh(
-    new THREE.SphereGeometry(HEAD_RADIUS * 1.0, 36, 22, 0, Math.PI * 2, 0, Math.PI * 0.38),
+  // Neat black 道巾: soft crown wrap, forehead band above brows, side flaps behind ears, rear knot.
+  const crown = new THREE.Mesh(
+    new THREE.SphereGeometry(HEAD_RADIUS * 1.02, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.42),
     lacquer,
   )
-  wrap.scale.set(1.06, 0.7, 1.02)
-  wrap.position.set(0, HEAD_RADIUS * 0.62, -0.03)
-  head.add(wrap)
+  crown.scale.set(1.1, 0.68, 1.06)
+  crown.position.set(0, HEAD_RADIUS * 0.62, -0.02)
+  head.add(crown)
 
-  const bunCover = new THREE.Mesh(new THREE.SphereGeometry(HEAD_RADIUS * 0.36, 18, 12), lacquer)
-  bunCover.scale.set(1.05, 0.72, 1.0)
-  bunCover.position.set(0, HEAD_RADIUS * 1.02, -0.04)
-  head.add(bunCover)
+  const brow = new THREE.Mesh(new THREE.TorusGeometry(HEAD_RADIUS * 0.88, 0.016, 10, 40, Math.PI * 1.4), lacquer)
+  brow.rotation.x = Math.PI / 2
+  brow.position.set(0, HEAD_RADIUS * 0.52, 0.01)
+  head.add(brow)
+
+  const bun = new THREE.Mesh(new THREE.SphereGeometry(HEAD_RADIUS * 0.34, 18, 14), lacquer)
+  bun.scale.set(1.05, 0.75, 1.0)
+  bun.position.set(0, HEAD_RADIUS * 0.98, -0.03)
+  head.add(bun)
 
   for (const side of [-1, 1]) {
-    const flap = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.1, 0.02), lacquer)
-    flap.position.set(side * HEAD_RADIUS * 0.98, HEAD_RADIUS * 0.2, -0.06)
-    flap.rotation.z = side * 0.1
+    const flap = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.12, 0.02), lacquer)
+    flap.position.set(side * HEAD_RADIUS * 1.0, HEAD_RADIUS * 0.12, -0.08)
+    flap.rotation.z = side * 0.08
     head.add(flap)
   }
 
-  const rearKnot = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 10), lacquer)
-  rearKnot.position.set(0, HEAD_RADIUS * 0.45, -HEAD_RADIUS * 1.0)
-  head.add(rearKnot)
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), lacquer)
+  knot.position.set(0, HEAD_RADIUS * 0.4, -HEAD_RADIUS * 1.05)
+  head.add(knot)
 
-  const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.09, 8), gold)
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.08, 8), gold)
   pin.rotation.z = Math.PI / 2
-  pin.position.set(0, HEAD_RADIUS * 1.05, -0.01)
+  pin.position.set(0, HEAD_RADIUS * 1.0, 0)
   head.add(pin)
 }
 function clothTexture(base: string, shade: string, trim: string) {

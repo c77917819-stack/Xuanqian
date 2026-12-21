@@ -1,9 +1,18 @@
+import { Link } from 'react-router-dom'
 import { Ambient } from '../components/Ambient'
 import { Seo } from '../components/Seo'
-import { FAQ_ITEMS, PAGE_META, siteUrl } from '../seo/site'
+import { useLocale } from '../context/Locale'
+import { PAGE_META, siteUrl } from '../seo/site'
+
+const FAQ_KEYS = [1, 2, 3, 4, 5] as const
 
 export function Faq() {
+  const { t } = useLocale()
   const meta = PAGE_META.faq
+  const items = FAQ_KEYS.map((n) => ({
+    q: t('faq.q' + n),
+    a: t('faq.a' + n),
+  }))
   return (
     <main className="page faq-page">
       <Seo
@@ -11,8 +20,8 @@ export function Faq() {
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'FAQPage',
-          url: `${siteUrl()}/faq`,
-          mainEntity: FAQ_ITEMS.map((item) => ({
+          url: siteUrl() + '/faq',
+          mainEntity: items.map((item) => ({
             '@type': 'Question',
             name: item.q,
             acceptedAnswer: { '@type': 'Answer', text: item.a },
@@ -21,14 +30,15 @@ export function Faq() {
       />
       <Ambient />
       <section className="panel">
-        <p className="eyebrow">問答</p>
-        <h1>Questions before the incense</h1>
+        <p className="eyebrow">{t('faq.eyebrow')}</p>
+        <h1>{t('faq.h1')}</h1>
         <p className="lede">
-          The path is simple: ask, shake, read the poem, then decide whether to unlock a personal
-          reading. <a href="/library">Browse the library</a> or <a href="/pricing">see pricing</a>.
+          {t('faq.body')}{' '}
+          <Link to="/library">{t('faq.browseLibrary')}</Link> or{' '}
+          <Link to="/pricing">{t('faq.seePricing')}</Link>.
         </p>
         <div className="faq-list">
-          {FAQ_ITEMS.map((item) => (
+          {items.map((item) => (
             <article key={item.q}>
               <h2>{item.q}</h2>
               <p>{item.a}</p>

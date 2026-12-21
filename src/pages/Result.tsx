@@ -4,6 +4,7 @@ import { Ambient } from '../components/Ambient'
 import { Saying, lotBlessing } from '../components/Saying'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
+import { useLocale } from '../context/Locale'
 import { buildFollowUp, buildReading, categoryLabel } from '../data/readings'
 import { formatUsd, singlePrice } from '../data/pricing'
 import { getStick, relatedSticks } from '../data/sticks'
@@ -11,6 +12,7 @@ import { playSealStamp } from '../lib/audio'
 import { downloadShareCard } from '../lib/shareCard'
 
 export function Result() {
+  const { t, locale } = useLocale()
   const { id } = useParams()
   const navigate = useNavigate()
   const { getDraw, unlockDraw, vip, entitlements, reduceMotion, addFollowUp } = useAppState()
@@ -38,7 +40,7 @@ export function Result() {
     return (
       <main className="page">
         <section className="panel">
-          <h1>No scroll found</h1>
+          <h1>{t('result.missing')}</h1>
           <Link to="/">Return to the hall</Link>
         </section>
       </main>
@@ -67,7 +69,7 @@ export function Result() {
           <div className="fortune-row">
             <span className="level-seal">{stick.level}</span>
             <div>
-              <h1>{stick.levelEn}</h1>
+              <h1>{locale === 'zh' ? stick.level : stick.levelEn}</h1>
               <p>
                 {stick.title} · {stick.titleEn}
               </p>
@@ -98,7 +100,7 @@ export function Result() {
             ))}
           </div>
           <section className="story">
-            <h2>Allusion</h2>
+            <h2>{t('result.allusion')}</h2>
             <p>{stick.story}</p>
           </section>
           <div className={`cinnabar-stamp ${stamped ? 'stamp-down' : ''}`} aria-hidden="true">
@@ -113,7 +115,7 @@ export function Result() {
         <p className="eyebrow">
           {categoryLabel(draw.category)} · {draw.question}
         </p>
-        <h2>Personalized reading</h2>
+        <h2>{t('result.reading')}</h2>
         <Saying zh="贫道为你解此一籤" en="This humble priest will read this lot for you." />
         {lotBlessing(stick.level) ? (
           <Saying zh={lotBlessing(stick.level)!.zh} en={lotBlessing(stick.level)!.en} />
@@ -145,7 +147,7 @@ export function Result() {
                 }}
               >
                 <label>
-                  Ask a follow-up
+                  {t('result.askAgain')}
                   <textarea
                     value={followUp}
                     onChange={(event) => setFollowUp(event.target.value)}
@@ -173,8 +175,8 @@ export function Result() {
               <p>{reading.guidance}</p>
             </div>
             <div className="paywall-scroll">
-              <p className="eyebrow">The inner reading is sealed</p>
-              <h3>Unlock your reading {price}</h3>
+              <p className="eyebrow">{t('result.sealed')}</p>
+              <h3>{t('result.unlockTitle')} {price}</h3>
               {!entitlements.firstPurchaseUsed ? <p>First-time price $1.99, then $2.99.</p> : null}
                             <div className="unlock-sticky">
 <button
@@ -185,7 +187,7 @@ export function Result() {
                   navigate(`/checkout?sku=single&draw=${draw.id}`)
                 }}
               >
-                {entitlements.credits > 0 ? 'Use 1 reading credit' : `Unlock your reading ${price}`}
+                {entitlements.credits > 0 ? t('result.useCredit') : (t('result.unlockTitle') + ' ' + price)}
               </button>
               <Link to="/pricing">See packs and VIP</Link>
               </div>
@@ -195,16 +197,16 @@ export function Result() {
       </section>
       </div>
       <section className="panel result-hooks">
-        <h2>Keep the scroll, or draw again</h2>
+        <h2>{t('result.keep')}</h2>
         <div className="action-row">
           <button type="button" className="btn btn-primary" onClick={() => void downloadShareCard(stick, draw.question)}>
-            Save share card
+            {t('result.saveCard')}
           </button>
           <Link className="btn btn-ghost" to="/ask">
-            Draw again
+            {t('result.askAgain')}
           </Link>
           <Link className="btn btn-ghost" to={`/library/${stick.number}`}>
-            Open this lot in the library
+            {t('result.viewLot')}
           </Link>
         </div>
         <h3>Related sticks</h3>
@@ -219,9 +221,9 @@ export function Result() {
         </ul>
       </section>
       <p className="center-note">
-        <Link to="/ask">Ask another question</Link>
+        <Link to="/ask">{t('result.askAgain')}</Link>
         {' · '}
-        <Link to="/library">Browse the library</Link>
+        <Link to="/library">{t('faq.browseLibrary')}</Link>
         {' · '}
         <Link to="/faq">FAQ</Link>
         {' · '}

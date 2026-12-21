@@ -6,7 +6,7 @@ import { STICKS } from '../data/sticks'
 import { PAGE_META, siteUrl } from '../seo/site'
 
 export function Library() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const meta = PAGE_META.library
   return (
     <main className="page library-page">
@@ -17,28 +17,28 @@ export function Library() {
           '@type': 'CollectionPage',
           name: meta.title,
           description: meta.description,
-          url: `${siteUrl()}/library`,
+          url: siteUrl() + '/library',
         }}
       />
       <Ambient />
       <section className="panel">
-        <p className="eyebrow">籤庫</p>
-        <h1>Fortune stick library</h1>
+        <p className="eyebrow">{t('library.eyebrow')}</p>
+        <h1>{t('library.h1')}</h1>
         <p className="lede">
-          Twenty-four original lots. Each stick keeps its number, fortune level, Chinese poem,
-          English rendering, and allusion. These texts are literary entertainment, not a verdict on
-          fate. <a href="/ask">Ask and draw</a> or <a href="/faq">read the FAQ</a>.
+          {t('library.body')}{' '}
+          <Link to="/ask">{t('library.ask')}</Link> · <Link to="/faq">{t('library.faq')}</Link>
         </p>
         <ol className="library-list">
           {STICKS.map((stick) => (
             <li key={stick.number}>
-              <Link to={`/library/${stick.number}`}>
+              <Link to={'/library/' + stick.number}>
                 <span className="level-seal">{stick.level}</span>
                 <span>
                   <strong>
-                    Lot {stick.number} · {stick.title} · {stick.titleEn}
+                    {t('library.lot')} {stick.number} ·{' '}
+                    {locale === 'zh' ? stick.title : stick.titleEn}
                   </strong>
-                  <em>{stick.levelEn}</em>
+                  <em>{locale === 'zh' ? stick.level : stick.levelEn}</em>
                   <span lang="zh-Hant">{stick.poem[0]}</span>
                 </span>
               </Link>

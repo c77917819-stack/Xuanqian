@@ -160,17 +160,17 @@ export function updateTemple(
     }
   }
 
-  const restZ = variant === 'draw' ? (mobile ? 8.1 : 6.7) : mobile ? 10.4 : 10.2
+  const restZ = variant === 'draw' ? (mobile ? 8.8 : 6.7) : mobile ? 9.6 : 10.2
   const closeZ = variant === 'draw' ? (mobile ? 7.6 : 6.1) : restZ
   const incenseZ = variant === 'draw' ? (mobile ? 7.2 : 6.3) : restZ
   const targetZ = phase === 'incense' || phase === 'meditating' ? incenseZ : drawing ? closeZ : restZ
-  const targetY = phase === 'incense' ? (mobile ? 1.55 : 1.55) : drawing ? (mobile ? 1.6 : 1.65) : variant === 'draw' ? (mobile ? 1.75 : 1.85) : (mobile ? 1.7 : 2.05)
+  const targetY = phase === 'incense' ? (mobile ? 1.72 : 1.55) : drawing ? (mobile ? 1.78 : 1.65) : variant === 'draw' ? (mobile ? 1.92 : 1.85) : (mobile ? 1.55 : 2.05)
   const sway = reduceMotion || variant === 'home' ? 0 : Math.sin(time * 0.18) * 0.08
   world.camera.position.z += (targetZ - world.camera.position.z) * (reduceMotion ? 1 : 0.035)
   world.camera.position.y += (targetY - world.camera.position.y) * (reduceMotion ? 1 : 0.035)
   world.camera.position.x = (variant === 'draw' ? (mobile ? 0.05 : 0.22) : (mobile ? 0.15 : 0.45)) + sway
   const lookX = variant === 'draw' ? (mobile ? -0.05 : -0.55) : (mobile ? -0.15 : -0.25)
-  const lookY = phase === 'incense' ? (mobile ? 0.85 : 1.15) : drawing ? (mobile ? 0.85 : 1.2) : variant === 'draw' ? (mobile ? 0.78 : 1.22) : (mobile ? 1.35 : 1.25)
+  const lookY = phase === 'incense' ? (mobile ? 0.72 : 1.15) : drawing ? (mobile ? 0.7 : 1.2) : variant === 'draw' ? (mobile ? 0.62 : 1.22) : (mobile ? 1.55 : 1.25)
   const lookZ = variant === 'draw' ? 0.55 : 0.35
   world.camera.lookAt(lookX, lookY, lookZ)
 }
@@ -205,14 +205,20 @@ function makeMountains() {
   const group = new THREE.Group()
   const texture = mountainTexture()
   const layers = [
-    { z: -18, y: 4.2, scale: 28, opacity: 0.5 },
-    { z: -14, y: 3.1, scale: 22, opacity: 0.68 },
-    { z: -11, y: 2.2, scale: 18, opacity: 0.82 },
+    { z: -22, y: 5.0, scale: 36, opacity: 0.38 },
+    { z: -18, y: 4.0, scale: 28, opacity: 0.52 },
+    { z: -14.5, y: 3.0, scale: 23, opacity: 0.66 },
+    { z: -11.5, y: 2.15, scale: 18, opacity: 0.8 },
   ]
   for (const layer of layers) {
     const mesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(layer.scale, layer.scale * 0.38),
-      new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: layer.opacity, depthWrite: false }),
+      new THREE.PlaneGeometry(layer.scale, layer.scale * 0.36),
+      new THREE.MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        opacity: layer.opacity,
+        depthWrite: false,
+      }),
     )
     mesh.position.set(0, layer.y, layer.z)
     group.add(mesh)
@@ -223,24 +229,42 @@ function makeMountains() {
 
 function makeBamboo() {
   const group = new THREE.Group()
-  const culm = new THREE.MeshStandardMaterial({ color: 0x2f5a3a, roughness: 0.7 })
-  const leaf = new THREE.MeshStandardMaterial({ color: 0x3f6e48, roughness: 0.65, side: THREE.DoubleSide })
-  for (const [x, z, h] of [
-    [-5.2, -1.2, 3.2],
-    [-4.6, 0.4, 2.6],
-    [4.8, -0.8, 3.0],
-    [5.4, 0.6, 2.4],
-    [-3.8, -2.4, 2.2],
-    [4.2, -2.2, 2.5],
-  ] as const) {
-    const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, h, 8), culm)
+  const culm = new THREE.MeshStandardMaterial({ color: 0x2a5536, roughness: 0.62 })
+  const joint = new THREE.MeshStandardMaterial({ color: 0x1e3f28, roughness: 0.55 })
+  const leaf = new THREE.MeshStandardMaterial({
+    color: 0x4a7a52,
+    roughness: 0.55,
+    side: THREE.DoubleSide,
+  })
+  const clumps: Array<[number, number, number, number]> = [
+    [-5.2, -1.2, 3.4, 0],
+    [-4.55, 0.35, 2.8, 0.2],
+    [-4.9, -0.4, 3.0, -0.15],
+    [4.8, -0.8, 3.2, 0.1],
+    [5.35, 0.55, 2.6, -0.2],
+    [5.0, -0.15, 2.9, 0.05],
+    [-3.7, -2.3, 2.4, 0.12],
+    [4.15, -2.15, 2.7, -0.08],
+    [-5.6, 1.0, 2.2, 0.25],
+    [5.7, 1.1, 2.1, -0.18],
+  ]
+  for (const [x, z, h, lean] of clumps) {
+    const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.048, h, 10), culm)
     stalk.position.set(x, h / 2, z)
+    stalk.rotation.z = lean
     group.add(stalk)
-    for (let i = 0; i < 5; i += 1) {
-      const blade = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.12), leaf)
-      blade.position.set(x + (i % 2 ? 0.2 : -0.2), 0.6 + i * (h / 6), z)
-      blade.rotation.z = (i % 2 ? 1 : -1) * 0.7
-      blade.rotation.y = i * 0.4
+    const segments = Math.max(4, Math.floor(h / 0.55))
+    for (let s = 1; s < segments; s += 1) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.008, 6, 12), joint)
+      ring.rotation.x = Math.PI / 2
+      ring.position.set(x + lean * (s / segments) * h * 0.4, (s / segments) * h, z)
+      group.add(ring)
+    }
+    for (let i = 0; i < 8; i += 1) {
+      const blade = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.1), leaf)
+      const yy = h * (0.35 + (i % 5) * 0.12)
+      blade.position.set(x + Math.sin(i * 1.7) * 0.28, yy, z + Math.cos(i * 1.3) * 0.22)
+      blade.rotation.set(-0.5 + (i % 3) * 0.15, i * 0.9, 0.35 * ((i % 2) * 2 - 1))
       group.add(blade)
     }
   }

@@ -56,7 +56,7 @@ export function FaceUpload({ compact = false }: FaceUploadProps) {
               setError('')
             }}
           >
-            Remove
+            {t('face.remove')}
           </button>
         ) : null}
         {error ? (
@@ -70,15 +70,14 @@ export function FaceUpload({ compact = false }: FaceUploadProps) {
 
   return (
     <section className="face-upload" aria-labelledby={`${inputId}-title`}>
-      <h2 id={`${inputId}-title`}>Become the Taoist</h2>
+      <h2 id={`${inputId}-title`}>{t('face.become')}</h2>
       <p>
-        Upload a front-facing photo and the priest’s face will follow it. The robe, hat, and draw stay the same.
-        The photo is processed in this browser and is not sent to a server.
+        {t('face.body')}
       </p>
       <div className="face-upload-row">
         {face ? <img className="face-preview" src={face.dataUrl} alt="Uploaded face preview" /> : null}
         <label className="btn btn-ghost" htmlFor={inputId}>
-          {busy ? 'Reading photo…' : face ? 'Use a different photo' : 'Upload your face'}
+          {busy ? t('face.reading') : face ? t('face.different') : t('face.uploadFull')}
         </label>
         <input
           id={inputId}
@@ -101,7 +100,7 @@ export function FaceUpload({ compact = false }: FaceUploadProps) {
               setError('')
             }}
           >
-            Remove photo
+            {t('face.removePhoto')}
           </button>
         ) : null}
       </div>

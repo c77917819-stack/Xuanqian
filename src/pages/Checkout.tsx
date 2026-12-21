@@ -4,6 +4,7 @@ import { Ambient } from '../components/Ambient'
 import { Saying } from '../components/Saying'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
+import { useLocale } from '../context/Locale'
 import { PAGE_META } from '../seo/site'
 import { SKU_LABEL, formatUsd, singlePrice } from '../data/pricing'
 import {
@@ -25,6 +26,7 @@ declare global {
 }
 
 export function Checkout() {
+  const { t } = useLocale()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { config, entitlements, completeCheckout, lastDrawId } = useAppState()
@@ -113,19 +115,19 @@ export function Checkout() {
   return (
     <main className="page checkout-page">
       <p className="checkout-back">
-        <Link to="/pricing">&larr; Back to pricing</Link>
+        <Link to="/pricing">{t('checkout.backPricing')}</Link>
         {drawId ? (
           <>
             {' · '}
-            <Link to={`/result/${drawId}`}>Back to reading</Link>
+            <Link to={`/result/${drawId}`}>{t('checkout.backReading')}</Link>
           </>
         ) : null}
       </p>
       <Seo {...PAGE_META.checkout} />
       <Ambient />
       <section className="panel">
-        <p className="eyebrow">Checkout</p>
-        <h1>{SKU_LABEL[sku]}</h1>
+        <p className="eyebrow">{t('checkout.eyebrow')}</p>
+        <h1>{sku === 'single' ? t('pricing.single') : t('pricing.' + sku + '.name')}</h1>
         <p className="price">{amount}</p>
         {config.demoMode ? (
           <div className="demo-banner">
@@ -133,7 +135,7 @@ export function Checkout() {
             unlocks the purchase. No real charge is made.
           </div>
         ) : (
-          <p>Pay with PayPal. The owner’s live or sandbox client ID is loaded from server config.</p>
+          <p>{t('checkout.payBody')}</p>
         )}
         {config.demoMode ? (
           <button
