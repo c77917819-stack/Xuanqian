@@ -27,8 +27,8 @@ export function buildTemple(variant: 'home' | 'draw'): TempleWorld {
   camera.position.set(variant === 'draw' ? 0.35 : 0.1, variant === 'draw' ? 1.7 : 2.15, variant === 'draw' ? 7.4 : 9.2)
   camera.lookAt(variant === 'draw' ? -0.55 : 0, variant === 'draw' ? 1.05 : 1.35, variant === 'draw' ? 0.55 : -0.8)
 
-  scene.add(new THREE.HemisphereLight(0xc9d4ea, 0x1a120c, 0.85))
-  const key = new THREE.DirectionalLight(0xffe2b8, 1.55)
+  scene.add(new THREE.HemisphereLight(0xc9d4ea, 0x1a120c, 0.72))
+  const key = new THREE.DirectionalLight(0xffe2b8, 1.25)
   key.position.set(3.2, 6.5, 5)
   const rim = new THREE.DirectionalLight(0x8eadd4, 0.35)
   rim.position.set(-4, 3, -2)
@@ -51,12 +51,14 @@ export function buildTemple(variant: 'home' | 'draw'): TempleWorld {
   if (variant === 'draw') {
     priest = buildPriest()
     priest.root.position.set(-1.28, 0.02, 1.05)
-    priest.root.scale.setScalar(1.12)
+    priest.root.scale.setScalar(1.2)
     scene.add(priest.root)
-    const priestLight = new THREE.SpotLight(0xffe1b0, 8, 8, 0.55, 0.45, 1.2)
-    priestLight.position.set(-0.4, 3.4, 3.2)
+    const priestLight = new THREE.SpotLight(0xffe6c4, 3.4, 8, 0.78, 0.5, 1.15)
+    priestLight.position.set(-0.15, 3.4, 3.6)
     priestLight.target = priest.root
-    scene.add(priestLight, priestLight.target)
+    const priestFill = new THREE.PointLight(0xffd2a0, 1.8, 5)
+    priestFill.position.set(-1.85, 1.7, 2.3)
+    scene.add(priestLight, priestLight.target, priestFill)
   }
 
   return {
@@ -143,8 +145,8 @@ export function updateTemple(
     void baseY
   }
 
-  const restZ = variant === 'draw' ? (mobile ? 7.4 : 7.3) : mobile ? 10.2 : 9.1
-  const closeZ = variant === 'draw' ? (mobile ? 6.4 : 6.2) : restZ
+  const restZ = variant === 'draw' ? (mobile ? 6.7 : 6.5) : mobile ? 10.2 : 9.1
+  const closeZ = variant === 'draw' ? (mobile ? 5.9 : 5.6) : restZ
   const targetZ = drawing ? closeZ : restZ
   const targetY = drawing ? 1.7 : variant === 'draw' ? 1.85 : 2.15
   const sway = reduceMotion ? 0 : Math.sin(time * 0.18) * 0.12
@@ -152,8 +154,8 @@ export function updateTemple(
   world.camera.position.y += (targetY - world.camera.position.y) * (reduceMotion ? 1 : 0.035)
   world.camera.position.x = (variant === 'draw' ? 0.28 : 0) + sway
   world.camera.lookAt(
-    variant === 'draw' ? (mobile ? -0.2 : -0.4) : 0,
-    drawing ? 1.35 : variant === 'draw' ? (mobile ? 1.72 : 1.28) : 1.35,
+    variant === 'draw' ? (mobile ? -0.28 : -0.62) : 0,
+    drawing ? 1.42 : variant === 'draw' ? (mobile ? 1.78 : 1.42) : 1.35,
     variant === 'draw' ? 0.45 : -0.8,
   )
 }

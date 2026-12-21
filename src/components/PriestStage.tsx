@@ -47,12 +47,16 @@ export function PriestStage({ phase, stickNumber, reduceMotion }: PriestStagePro
     camera.position.set(0.28, 1.7, 3.55)
     camera.lookAt(0.02, 1.32, 0)
 
-    scene.add(new THREE.HemisphereLight(0xfff1d6, 0x1a2030, 1.4))
-    const key = new THREE.DirectionalLight(0xffe6c2, 1.9)
-    key.position.set(1.8, 2.6, 2.8)
-    const fill = new THREE.DirectionalLight(0x9eb6d4, 0.5)
-    fill.position.set(-2, 1.2, 1.4)
-    scene.add(key, fill)
+    scene.add(new THREE.HemisphereLight(0xffe7c8, 0x1a1410, 1.05))
+    const key = new THREE.DirectionalLight(0xffe0b8, 1.45)
+    key.position.set(1.6, 2.8, 2.6)
+    const fill = new THREE.DirectionalLight(0xc5d0e4, 0.5)
+    fill.position.set(-2.1, 1.3, 1.5)
+    const rim = new THREE.DirectionalLight(0xffc98a, 0.48)
+    rim.position.set(-0.4, 2.2, -2.2)
+    const candle = new THREE.PointLight(0xffb15a, 1.15, 5)
+    candle.position.set(0.7, 0.7, 1.1)
+    scene.add(key, fill, rim, candle)
 
     const priest = buildPriest()
     scene.add(priest.root)
@@ -71,7 +75,7 @@ export function PriestStage({ phase, stickNumber, reduceMotion }: PriestStagePro
       }
       try {
         const canvas = await faceCanvasFromDataUrl(face.dataUrl)
-        if (!disposed) applyPriestLikeness(priest, canvas, face.skin)
+        if (!disposed) applyPriestLikeness(priest, canvas, face.skin, face.eyes)
       } catch {
         if (!disposed) applyPriestLikeness(priest, null)
       }
