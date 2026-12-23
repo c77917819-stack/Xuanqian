@@ -5,7 +5,7 @@ import { TempleHall25D } from '../components/TempleHall25D'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
 import { useLocale } from '../context/Locale'
-import { dailyStickNumber, getStick, STICKS } from '../data/sticks'
+import { dailyStickNumber, getStick } from '../data/sticks'
 import { formatCountdown, msUntilNextFreeDraw } from '../lib/storage'
 import { FAQ_ITEMS, FAQ_ITEMS_ZH, PAGE_META, SITE_NAME, siteUrl } from '../seo/site'
 
@@ -13,7 +13,6 @@ const TempleScene = lazy(() =>
   import('../components/TempleScene').then((module) => ({ default: module.TempleScene })),
 )
 
-const PREVIEW_LOTS = [1, 5, 9, 12, 16, 20]
 
 /** Hide obvious test junk like a lone "ww" without wiping real saved draws. */
 function isDisplayableSavedQuestion(question: string) {
@@ -220,91 +219,6 @@ export function Home() {
               {locale === 'zh' ? getStick(dailyStickNumber()).title : getStick(dailyStickNumber()).titleEn}
             </button>
           ) : null}
-      </section>
-
-      <section className="home-section home-steps" aria-labelledby="steps-title">
-        <h2 id="steps-title">{t('home.stepsTitle')}</h2>
-        <ol className="home-step-cards">
-          {(
-            [
-              ['home.step1', 'home.step1Body'],
-              ['home.step2', 'home.step2Body'],
-              ['home.step3', 'home.step3Body'],
-            ] as const
-          ).map(([title, body], index) => (
-            <li key={title}>
-              <span className="home-step-num" aria-hidden="true">
-                {index + 1}
-              </span>
-              <span className="home-step-text">
-                <strong>{t(title).replace(/^\d+\s*·\s*/, '')}</strong>
-                <span>{t(body)}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="home-section home-library-preview" aria-labelledby="preview-title">
-        <h2 id="preview-title">{t('home.previewTitle')}</h2>
-        <ul className="home-lot-grid">
-          {PREVIEW_LOTS.map((number) => {
-            const stick = getStick(number) ?? STICKS[number - 1]
-            if (!stick) return null
-            return (
-              <li key={stick.number}>
-                <Link to={`/library/${stick.number}`}>
-                  <span className="home-lot-no">
-                    {locale === 'zh' ? '第' + stick.number + '籤' : 'Lot ' + stick.number}
-                  </span>
-                  <span className="home-lot-level">{locale === 'zh' ? stick.level : stick.levelEn}</span>
-                  <span className="home-lot-poem" lang={locale === 'zh' ? 'zh-Hant' : 'en'}>
-                    {locale === 'zh' ? stick.poem[0] : stick.poemEn[0]}
-                  </span>
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-        <p className="center-note">
-          <Link to="/library">{t('home.openLibrary')}</Link>
-        </p>
-      </section>
-
-      <section className="home-section home-vip-strip" aria-label={t('nav.pricing')}>
-        <p className="home-pricing-line">
-          <span>{t('home.pricingLine').replace(/\s*·\s*$/, '')}</span>
-          <Link to="/pricing">{t('home.seePricing')}</Link>
-        </p>
-      </section>
-
-      <section className="home-section home-trust" aria-labelledby="trust-title">
-        <h2 id="trust-title">{t('home.trustTitle')}</h2>
-        <ul className="home-trust-list">
-          <li>{t('home.trust1')}</li>
-          <li>{t('home.trust2')}</li>
-          <li>{t('home.trust3')}</li>
-          <li>
-            <Link to="/privacy">{t('home.privacy')}</Link>
-          </li>
-        </ul>
-      </section>
-
-      <section className="home-section home-faq" aria-labelledby="home-faq-title">
-        <h2 id="home-faq-title">{t('home.faqTitle')}</h2>
-        <div className="faq-list home-faq-list">
-          {faqItems.slice(0, 5).map((item) => (
-            <details key={item.q} className="home-faq-item">
-              <summary>
-                <h3>{item.q}</h3>
-              </summary>
-              <p>{item.a}</p>
-            </details>
-          ))}
-        </div>
-        <p className="center-note">
-          <Link to="/faq">{t('home.moreFaq')}</Link>
-        </p>
       </section>
 
       </div>
