@@ -4763,12 +4763,13 @@ body:has(.home-float-actions) .site-footer { padding-bottom: 0; }
 .clay-face-option.is-active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201, 162, 75, 0.35); }
 
 /* Homepage foreground incense burner redrawn as a normal 香炉 */
+/* keep the old 54px slot so the candle and lot cylinder stay where they were */
 .hall25d-incense .incense-hall {
-  width: 64px;
+  width: 54px;
 }
 .hall25d-incense .hall-burner-art {
   position: absolute;
-  left: 0;
+  left: -5px;
   bottom: 0;
   display: block;
   width: 64px;
