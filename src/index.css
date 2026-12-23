@@ -4914,3 +4914,46 @@ body:has(.home-float-actions) .site-footer { padding-bottom: 0; }
     padding: 0.7rem 0.75rem 0.55rem;
   }
 }
+
+/* === 3D hall polish pass 6: copy over left sky, clear of eaves === */
+@media (min-width: 900px) {
+  .hall-3d.home-page .home-hero {
+    grid-template-columns: minmax(200px, 22rem) 1fr;
+    align-items: start;
+    padding-top: 0.35rem;
+  }
+  .hall-3d.home-page .home-hero-copy {
+    align-self: start;
+    max-width: 22rem;
+    margin-top: 0;
+    padding: 0.25rem 0.35rem 0.15rem;
+  }
+  .hall-3d.home-page .home-hero-copy h1 {
+    font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+    margin: 0.15rem 0 0.3rem;
+  }
+  .hall-3d.home-page .home-scene-spacer {
+    min-height: 68vh;
+  }
+}
+
+/* === 3D pass 7: desktop copy sits low-left over courtyard, not eaves === */
+@media (min-width: 900px) {
+  .hall-3d.home-page .home-hero {
+    align-items: end;
+    grid-template-columns: minmax(220px, 24rem) 1fr;
+    padding-bottom: 1.6rem;
+  }
+  .hall-3d.home-page .home-hero-copy {
+    align-self: end;
+    max-width: 24rem;
+    margin-top: 0;
+    padding: 0.4rem 0.35rem 0.2rem;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  .hall-3d.home-page .home-scene-spacer {
+    min-height: 58vh;
+  }
+}
