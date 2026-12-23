@@ -149,7 +149,7 @@ export function TempleHall25D({
             <span className="candle-glow" />
           </div>
           <div className={`hall25d-incense ${incenseActive ? 'is-active' : ''}`}>
-            <IncenseBurner active={incenseActive} />
+            <IncenseBurner active={incenseActive} drawing={variant === 'home' ? 'hall' : 'default'} />
           </div>
           <div className="hall25d-tong">
             <QianTong

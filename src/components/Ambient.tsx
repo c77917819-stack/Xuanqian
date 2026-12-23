@@ -179,7 +179,21 @@ export function Bagua() {
 
 const TRIGRAMS = ['111', '110', '101', '100', '011', '010', '001', '000']
 
-export function IncenseBurner({ active = false }: { active?: boolean }) {
+export function IncenseBurner({ active = false, drawing = 'default' }: { active?: boolean; drawing?: 'default' | 'hall' }) {
+  if (drawing === 'hall') {
+    return (
+      <div className={`incense incense-hall ${active ? 'incense-active' : ''}`} aria-hidden="true">
+        <div className="smoke-stack">
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+        <HallBurnerArt />
+      </div>
+    )
+  }
   return (
     <div className={`incense ${active ? 'incense-active' : ''}`} aria-hidden="true">
       <div className="smoke-stack">
@@ -199,5 +213,49 @@ export function IncenseBurner({ active = false }: { active?: boolean }) {
         <div className="burner-foot" />
       </div>
     </div>
+  )
+}
+
+/** Homepage foreground 香炉: round bowl, wide rim, two ears, three short legs, upright incense. */
+function HallBurnerArt() {
+  return (
+    <svg className="hall-burner-art" viewBox="0 0 80 150" width="64" height="120">
+      <defs>
+        <linearGradient id="xqHallBurnerGold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#e0bd66" />
+          <stop offset="0.45" stopColor="#c9a24b" />
+          <stop offset="1" stopColor="#7a5c28" />
+        </linearGradient>
+        <linearGradient id="xqHallBurnerSide" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#6d5424" />
+          <stop offset="0.35" stopColor="#c9a24b" />
+          <stop offset="0.7" stopColor="#e6d3a1" />
+          <stop offset="1" stopColor="#8d6a2f" />
+        </linearGradient>
+      </defs>
+      {/* incense sticks standing in the bowl */}
+      <g strokeLinecap="round">
+        <line x1="37" y1="104" x2="31" y2="66" stroke="#d8b46a" strokeWidth="2.2" />
+        <line x1="40" y1="104" x2="40" y2="60" stroke="#e6c985" strokeWidth="2.2" />
+        <line x1="43" y1="104" x2="49" y2="66" stroke="#d8b46a" strokeWidth="2.2" />
+        <line x1="31.6" y1="71" x2="31" y2="66" stroke="#b3261e" strokeWidth="2.6" />
+        <line x1="40" y1="65" x2="40" y2="60" stroke="#b3261e" strokeWidth="2.6" />
+        <line x1="48.4" y1="71" x2="49" y2="66" stroke="#b3261e" strokeWidth="2.6" />
+      </g>
+      {/* side ears */}
+      <path d="M17 106c-7-1-9-8-5-12 2-2 5-1 5 1" fill="none" stroke="#a8843a" strokeWidth="3" strokeLinecap="round" />
+      <path d="M63 106c7-1 9-8 5-12-2-2-5-1-5 1" fill="none" stroke="#a8843a" strokeWidth="3" strokeLinecap="round" />
+      {/* three short legs */}
+      <path d="M24 130c-1 5-2 9-3 13 0 2 1 3 3 3h3c1-4 2-8 2-12z" fill="#7a5c28" stroke="#5e471d" strokeWidth="0.8" />
+      <path d="M56 130c1 5 2 9 3 13 0 2-1 3-3 3h-3c-1-4-2-8-2-12z" fill="#7a5c28" stroke="#5e471d" strokeWidth="0.8" />
+      <path d="M36.5 133h7l0.5 11c0 1.5-1 2.5-2.5 2.5h-3c-1.5 0-2.5-1-2.5-2.5z" fill="#8d6a2f" stroke="#5e471d" strokeWidth="0.8" />
+      {/* round bowl body */}
+      <path d="M16 107c0 16 9 27 24 27s24-11 24-27z" fill="url(#xqHallBurnerSide)" stroke="#6d5424" strokeWidth="0.9" />
+      <path d="M22 119c4 7 10 10 18 10" fill="none" stroke="#f1dfa8" strokeWidth="1.4" strokeLinecap="round" opacity="0.55" />
+      {/* wide rim */}
+      <rect x="13" y="101" width="54" height="7" rx="3.5" fill="url(#xqHallBurnerGold)" stroke="#6d5424" strokeWidth="0.9" />
+      <ellipse cx="40" cy="102" rx="25" ry="3" fill="#e6d3a1" stroke="#8d6a2f" strokeWidth="0.8" />
+      <ellipse cx="40" cy="102.4" rx="20" ry="1.8" fill="#5a431c" />
+    </svg>
   )
 }
