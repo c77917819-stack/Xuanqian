@@ -119,39 +119,64 @@ export function buildTemple(variant: 'home' | 'draw', options?: { mobile?: boole
   }
 }
 
-// One incense smoke strand: a thin camera-facing ribbon whose centerline starts exactly at the
-// ember, rises, and curls/drifts sideways more as it climbs. Alpha is strongest just above the
-// ember and fades toward the top; the animated mode sends slow pulses of density upward.
+// Incense smoke that reads as one natural plume:
+//  1. three very thin threads, one rooted on each glowing ember, rising almost straight for a short
+//     distance (slightly brighter than the smoke above);
+//  2. the threads start to waver and bend inward and dissolve where they merge;
+//  3. one soft plume above the merge point that widens, loosens into translucent curls, drifts
+//     gently to one side and fades out. The plume is built from soft noise-textured puffs that are
+//     born at the merge point and rise, spread and fade continuously.
 const SMOKE_SEG = 28
+const smooth01 = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
 function strandPoint(d: Record<string, number>, u: number, time: number, still: boolean, out: THREE.Vector3) {
-  const sway = 0.35 + 0.65 * u
-  const drift = (still ? 0 : Math.sin(time * 0.55 + d.seed) * 0.012) * u * u
-  const x = d.baseX + d.dir * (0.012 * u + 0.075 * u * u) + Math.sin(u * 8.5 + d.seed * 1.7 + (still ? 0 : time * 0.8)) * 0.034 * sway * u + drift
-  const z = d.baseZ + Math.cos(u * 5.3 + d.seed * 1.3) * 0.012 * u
-  out.set(x, d.baseY + u * d.rise, z)
+  const t = still ? 1.7 : time
+  const bend = smooth01(0.25, 1.0, u)
+  const wob = (Math.sin(u * 7.0 - t * 0.9 + d.seed) * 0.6 + Math.sin(u * 12.5 - t * 0.55 + d.seed * 2.3) * 0.4) * d.k * 0.011 * bend
+  const x = d.baseX + (d.centerX - d.baseX) * 0.8 * bend + wob
+  const z = d.baseZ + (d.centerZ - d.baseZ) * 0.6 * bend
+  out.set(x, d.baseY + u * d.len, z)
   return out
 }
 const _sp = new THREE.Vector3()
 const _sa = new THREE.Vector3()
 const _sb = new THREE.Vector3()
 const _cam = new THREE.Vector3()
-// Re-root a strand on its ember every frame, using the ember's current world position, so any
-// later change to the burner's scale or the altar's placement (phone layout) cannot detach the smoke.
+// Re-root the smoke on the embers every frame, using their current world positions, so any later
+// change to the burner's scale or the altar's placement (phone layout) cannot detach the smoke.
 const _root = new THREE.Vector3()
-function rootStrandOnEmber(mesh: THREE.Mesh, ember: THREE.Object3D | undefined) {
-  if (!ember || !mesh.parent) return
-  mesh.parent.updateWorldMatrix(true, false)
-  ember.getWorldPosition(_root)
-  mesh.parent.worldToLocal(_root)
-  mesh.userData.baseX = _root.x
-  mesh.userData.baseY = _root.y
-  mesh.userData.baseZ = _root.z
+function rootSmokeOnEmbers(world: { smoke: THREE.Mesh[]; embers: THREE.Mesh[] }) {
+  let cx = 0
+  let cy = 0
+  let cz = 0
+  let n = 0
+  for (const mesh of world.smoke) {
+    const i = mesh.userData.idx as number
+    if (mesh.userData.plume || !mesh.parent || !world.embers[i]) continue
+    mesh.parent.updateWorldMatrix(true, false)
+    world.embers[i].getWorldPosition(_root)
+    mesh.parent.worldToLocal(_root)
+    mesh.userData.baseX = _root.x
+    mesh.userData.baseY = _root.y
+    mesh.userData.baseZ = _root.z
+    cx += _root.x
+    cy += _root.y
+    cz += _root.z
+    n += 1
+  }
+  if (!n) return
+  for (const mesh of world.smoke) {
+    mesh.userData.centerX = cx / n
+    mesh.userData.centerZ = cz / n
+    if (mesh.userData.plume) mesh.userData.centerY = cy / n
+  }
 }
-function updateStrand(mesh: THREE.Mesh, time: number, still: boolean, camera: THREE.Camera) {
+function updateStrand(mesh: THREE.Mesh, time: number, still: boolean) {
   const d = mesh.userData as Record<string, number>
   const pos = mesh.geometry.getAttribute('position') as THREE.BufferAttribute
   const alpha = mesh.geometry.getAttribute('aAlpha') as THREE.BufferAttribute
-  mesh.parent!.worldToLocal(_cam.copy(camera.position))
   for (let i = 0; i <= SMOKE_SEG; i += 1) {
     const u = i / SMOKE_SEG
     strandPoint(d, u, time, still, _sp)
@@ -160,26 +185,63 @@ function updateStrand(mesh: THREE.Mesh, time: number, still: boolean, camera: TH
     const tx = _sa.x - _sb.x
     const ty = _sa.y - _sb.y
     const tl = Math.hypot(tx, ty) || 1
-    let px = ty / tl
-    let py = -tx / tl
-    const w = d.width * (0.6 + 1.0 * Math.pow(u, 0.8))
-    px *= w
-    py *= w
+    const w = d.width * (0.8 + 1.0 * u)
+    const px = (ty / tl) * w
+    const py = (-tx / tl) * w
     pos.setXYZ(i * 2, _sp.x - px, _sp.y - py, _sp.z)
     pos.setXYZ(i * 2 + 1, _sp.x + px, _sp.y + py, _sp.z)
-    let a = Math.min(1, 0.9 + u / 0.03) * Math.pow(1 - u, 1.15)
-    if (!still) {
-      const pulse = 0.72 + 0.28 * Math.sin((u * 2.2 - time * 0.35 + d.seed) * Math.PI * 2)
-      a *= pulse
-    } else {
-      a *= 0.9
-    }
+    const a = Math.min(1, u / 0.04) * (1 - smooth01(0.15, 0.9, u)) * (still ? 0.92 : 1)
     alpha.setX(i * 2, a)
     alpha.setX(i * 2 + 1, a)
   }
   pos.needsUpdate = true
   alpha.needsUpdate = true
-  mesh.visible = true
+}
+function plumeCenter(d: Record<string, number>, v: number, time: number, still: boolean, out: THREE.Vector3) {
+  const t = still ? 2.3 : time
+  const drift = d.drift * d.H * Math.pow(v, 1.5)
+  const curl =
+    (Math.sin(v * 6.2 - t * 0.42) * 0.6 + Math.sin(v * 10.7 - t * 0.27 + 1.9) * 0.4) * d.H * 0.13 * smooth01(0.05, 0.8, v)
+  out.set(d.centerX + drift + curl, d.centerY + d.y0 + v * d.H, d.centerZ)
+  return out
+}
+const PLUME_COLS = [-1, -0.5, 0, 0.5, 1]
+function updatePlume(mesh: THREE.Mesh, time: number, still: boolean, camera: THREE.Camera) {
+  const d = mesh.userData as Record<string, number>
+  const mat = mesh.material as THREE.ShaderMaterial
+  mat.uniforms.uTime.value = still ? 0 : time
+  const g = mesh.geometry
+  const pos = g.getAttribute('position') as THREE.BufferAttribute
+  mesh.parent!.worldToLocal(_cam.copy(camera.position))
+  const cols = PLUME_COLS.length
+  for (let i = 0; i <= SMOKE_SEG; i += 1) {
+    const v = i / SMOKE_SEG
+    plumeCenter(d, v, time, still, _sp)
+    plumeCenter(d, Math.min(1, v + 0.02), time, still, _sa)
+    plumeCenter(d, Math.max(0, v - 0.02), time, still, _sb)
+    // in-plane perpendicular to the tangent
+    let tx = _sa.x - _sb.x
+    let ty = _sa.y - _sb.y
+    const tl = Math.hypot(tx, ty) || 1
+    tx /= tl
+    ty /= tl
+    let px = ty
+    let py = -tx
+    // face the camera: flip if needed
+    let rx = _cam.z - _sp.z
+    let rz = -(_cam.x - _sp.x)
+    void rz
+    if (px * rx < 0) {
+      px = -px
+      py = -py
+    }
+    const w = d.H * (0.04 + 0.26 * Math.pow(v, 1.05))
+    for (let c = 0; c < cols; c += 1) {
+      const o = PLUME_COLS[c] * w
+      pos.setXYZ(i * cols + c, _sp.x + px * o, _sp.y + py * o, _sp.z)
+    }
+  }
+  pos.needsUpdate = true
 }
 
 function animateEmbers(world: TempleWorld, time: number, still: boolean) {
@@ -219,7 +281,8 @@ export function updateTemple(
       cloud.position.x = cloud.userData.baseX + Math.sin(time * 0.1 + index) * 0.35
       cloud.position.y = cloud.userData.baseY + Math.sin(time * 0.16 + index * 1.3) * 0.06
     })
-    world.smoke.forEach((strand, i) => { rootStrandOnEmber(strand, world.embers[i]); updateStrand(strand, time, false, world.camera) })
+    rootSmokeOnEmbers(world)
+    world.smoke.forEach((strand) => { if (strand.userData.plume) updatePlume(strand, time, false, world.camera); else updateStrand(strand, time, false) })
     animateEmbers(world, time, false)
     world.flames.forEach((flame, index) => {
       flame.scale.y = 1 + Math.sin(time * 9 + index) * 0.16
@@ -232,7 +295,8 @@ export function updateTemple(
     })
   } else {
     // Reduced motion: faint static wisps frozen mid-rise, steady embers.
-    world.smoke.forEach((strand, i) => { rootStrandOnEmber(strand, world.embers[i]); updateStrand(strand, 0, true, world.camera) })
+    rootSmokeOnEmbers(world)
+    world.smoke.forEach((strand) => { if (strand.userData.plume) updatePlume(strand, 0, true, world.camera); else updateStrand(strand, 0, true) })
     animateEmbers(world, 0, true)
   }
 
@@ -1101,11 +1165,12 @@ function makeAltar(mobile = false) {
   burner.scale.setScalar(mobile ? 0.55 : 0.95)
   burner.position.set(0.32, 0.48, 0.9)
   group.add(burner)
-  // Three thin smoke strands, one rooted on each glowing incense ember.
+  // Incense smoke: three thin threads rooted on the glowing embers, merging into one soft plume.
   const bs = burner.scale.x
   const tipY = burner.position.y + 0.632 * bs
+  const k = bs / 0.95 // size factor so phone smoke scales with the smaller burner
   const smokeMat = new THREE.ShaderMaterial({
-    uniforms: { uColor: { value: new THREE.Color(0xf1eee8) }, uPeak: { value: mobile ? 0.7 : 0.78 } },
+    uniforms: { uColor: { value: new THREE.Color(0xeceae4) }, uPeak: { value: mobile ? 0.16 : 0.16 } },
     vertexShader:
       'attribute float aSide;\nattribute float aAlpha;\nvarying float vSide;\nvarying float vAlpha;\n' +
       'void main(){ vSide = aSide; vAlpha = aAlpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -1140,17 +1205,96 @@ function makeAltar(mobile = false) {
     g.setIndex(idx)
     const strand = new THREE.Mesh(g, smokeMat)
     strand.frustumCulled = false
+    strand.userData.idx = sIdx
     strand.userData.baseX = burner.position.x + sx * bs
     strand.userData.baseY = tipY
     strand.userData.baseZ = burner.position.z + sz * bs
+    strand.userData.centerX = burner.position.x
+    strand.userData.centerZ = burner.position.z
     strand.userData.seed = sIdx * 2.1
-    strand.userData.dir = sIdx === 0 ? -1 : sIdx === 2 ? 1 : 0.3
-    strand.userData.rise = mobile ? 0.4 : 0.58
-    strand.userData.width = mobile ? 0.03 : 0.036
+    strand.userData.k = k
+    // threads end a little above the merge point, fading as the plume takes over
+    strand.userData.len = 0.11 * k
+    strand.userData.width = 0.006 * k
     strand.renderOrder = 6
     group.add(strand)
     smoke.push(strand)
   })
+  // Soft plume above the merge point: a camera-facing strip shaded with flowing noise so it
+  // loosens into translucent curls as it rises.
+  {
+    const g = new THREE.BufferGeometry()
+    const cols = PLUME_COLS.length
+    const n = (SMOKE_SEG + 1) * cols
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3))
+    const sv = new Float32Array(n * 2)
+    const idx: number[] = []
+    for (let i = 0; i <= SMOKE_SEG; i += 1) {
+      for (let c = 0; c < cols; c += 1) {
+        sv[(i * cols + c) * 2] = PLUME_COLS[c]
+        sv[(i * cols + c) * 2 + 1] = i / SMOKE_SEG
+      }
+      if (i < SMOKE_SEG) {
+        for (let c = 0; c < cols - 1; c += 1) {
+          const a0 = i * cols + c
+          idx.push(a0, a0 + 1, a0 + cols, a0 + 1, a0 + cols + 1, a0 + cols)
+        }
+      }
+    }
+    g.setAttribute('aSV', new THREE.BufferAttribute(sv, 2))
+    g.setIndex(idx)
+    const plumeMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new THREE.Color(0xe4e2dc) },
+        uPeak: { value: mobile ? 0.8 : 0.85 },
+        uTime: { value: 0 },
+      },
+      vertexShader:
+        'attribute vec2 aSV;\nvarying vec2 vSV;\n' +
+        'void main(){ vSV = aSV; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader:
+        'uniform vec3 uColor;\nuniform float uPeak;\nuniform float uTime;\nvarying vec2 vSV;\n' +
+        'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' +
+        'float noise(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);\n' +
+        '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }\n' +
+        'float fbm(vec2 p){ float v = 0.0; float a = 0.5; for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; } return v; }\n' +
+        'void main(){\n' +
+        '  float sd = vSV.x;\n' +
+        '  float v = vSV.y;\n' +
+        '  float t = uTime;\n' +
+        // noise flows upward with the smoke (sampled lower as time passes)
+        '  vec2 q = vec2(sd * 1.3, v * 4.2 - t * 0.16);\n' +
+        '  float warp = fbm(q * 0.8 + vec2(3.1, 1.7)) - 0.5;\n' +
+        '  float n = fbm(q + vec2(warp * 1.6, 0.0));\n' +
+        '  float n2 = fbm(q * 1.9 + vec2(7.3, -t * 0.05));\n' +
+        // centre line wanders inside the strip more as the smoke rises
+        '  float c = (n2 - 0.5) * 1.1 * smoothstep(0.05, 0.7, v);\n' +
+        '  float x = sd - c;\n' +
+        '  float dens = exp(-x * x * mix(9.0, 2.2, smoothstep(0.0, 0.9, v)));\n' +
+        '  float loose = smoothstep(0.15, 0.85, v);\n' +
+        '  dens *= mix(1.0, smoothstep(0.28, 0.72, n + 0.05), 0.15 + 0.7 * loose);\n' +
+        '  dens *= 1.0 - smoothstep(0.75, 1.0, abs(sd));\n' +
+        '  float env = smoothstep(0.0, 0.025, v) * (1.0 - smoothstep(0.4, 1.0, v));\n' +
+        '  float a = dens * env * uPeak;\n' +
+        '  gl_FragColor = vec4(uColor, a);\n' +
+        '  #include <colorspace_fragment>\n' +
+        '}',
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    })
+    const plume = new THREE.Mesh(g, plumeMat)
+    plume.frustumCulled = false
+    plume.userData.plume = true
+    plume.userData.centerX = burner.position.x
+    plume.userData.centerY = tipY
+    plume.userData.centerZ = burner.position.z
+    plume.userData.y0 = 0.0
+    plume.userData.H = 0.66 * k
+    plume.userData.drift = -0.2
+    group.add(plume)
+    smoke.push(plume)
+  }
 
   const lotTable = beveledMesh(0.7, 0.1, 0.55, wood, 0.025)
   lotTable.position.set(0.95, 0.38, 0.95)
