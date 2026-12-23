@@ -135,6 +135,34 @@ app.post('/api/auth/login', (req, res) => {
   }
 })
 
+// Local default quick login: signs in only the seeded local account, and only for
+// requests coming from this machine. The password never leaves the server.
+const QUICK_LOGIN_EMAIL = '2444981343@qq.com'
+
+function isLoopbackRequest(req) {
+  const addr = String(req.socket?.remoteAddress || '')
+  return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1'
+}
+
+app.post('/api/auth/quick-login', (req, res) => {
+  try {
+    if (!isLoopbackRequest(req)) {
+      res.status(404).json({ error: 'Not found' })
+      return
+    }
+    const row = getUserByEmail(QUICK_LOGIN_EMAIL)
+    if (!row) {
+      res.status(404).json({ error: 'The default quick-login account is not available.' })
+      return
+    }
+    const session = createSession(row.id)
+    res.setHeader('Set-Cookie', sessionCookieValue(session.token))
+    res.json({ user: { id: row.id, email: row.email, createdAt: row.created_at } })
+  } catch (error) {
+    res.status(500).json({ error: errorMessage(error) })
+  }
+})
+
 app.post('/api/auth/logout', (req, res) => {
   const auth = authenticateRequest(req)
   if (auth?.token) destroySession(auth.token)

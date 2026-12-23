@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
 import { useLocale } from '../context/Locale'
-import { loginAccount } from '../lib/api'
+import { loginAccount, quickLoginAccount } from '../lib/api'
 
 export function Login() {
   const { t } = useLocale()
@@ -26,6 +26,20 @@ export function Login() {
     setBusy(true)
     try {
       await loginAccount(email, password)
+      await refreshAuth()
+      navigate(next, { replace: true })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('auth.errorGeneric'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function onQuickLogin() {
+    setError('')
+    setBusy(true)
+    try {
+      await quickLoginAccount()
       await refreshAuth()
       navigate(next, { replace: true })
     } catch (err) {
@@ -61,7 +75,6 @@ export function Login() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              minLength={8}
             />
           </label>
           {error ? (
@@ -73,6 +86,12 @@ export function Login() {
             {busy ? t('auth.working') : t('auth.loginSubmit')}
           </button>
         </form>
+        <div className="auth-quick">
+          <button type="button" className="btn btn-ghost auth-quick-btn" onClick={onQuickLogin} disabled={busy}>
+            {t('auth.quickLogin')}
+          </button>
+          <p className="auth-quick-hint">{t('auth.quickLoginHint')}</p>
+        </div>
         <p className="auth-switch">
           {t('auth.needAccount')}{' '}
           <Link to={`/register?next=${encodeURIComponent(next)}`}>{t('auth.registerLink')}</Link>

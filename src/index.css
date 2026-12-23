@@ -4036,6 +4036,21 @@ body:has(.home-float-actions) .site-footer { padding-bottom: 5.5rem; }
   outline: 2px solid rgba(212, 175, 98, 0.45);
   outline-offset: 1px;
 }
+.auth-quick {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+.auth-quick-btn {
+  width: 100%;
+  font: inherit;
+}
+.auth-quick-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: rgba(245, 232, 204, 0.62);
+}
 .auth-switch {
   margin-top: 1rem;
   color: rgba(245, 232, 204, 0.72);

@@ -102,6 +102,13 @@ export async function loginAccount(email: string, password: string) {
   })
 }
 
+export async function quickLoginAccount() {
+  return request<{ user: AuthUser }>('/api/auth/quick-login', {
+    method: 'POST',
+    body: '{}',
+  })
+}
+
 export async function logoutAccount() {
   return request<{ ok: true }>('/api/auth/logout', { method: 'POST', body: '{}' })
 }
