@@ -1,0 +1,24 @@
+01:48:00 | INFO: Data are loaded, start creating Blender stuff
+01:48:00 | INFO: Blender create Mesh node Mesh.012
+01:48:00 | INFO: glTF import finished in 0.06s
+Blender 4.3.2
+Fra:1 Mem:74.59M (Peak 75.30M) | Time:00:01.94 | Rendering 1 / 64 samples
+Fra:1 Mem:74.60M (Peak 75.30M) | Time:00:07.62 | Rendering 25 / 64 samples
+Fra:1 Mem:74.60M (Peak 75.30M) | Time:00:13.48 | Rendering 50 / 64 samples
+Fra:1 Mem:74.60M (Peak 75.30M) | Time:00:16.75 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/bases/virgil-face.png'
+Time: 00:16.97 (Saving: 00:00.20)
+
+face counts by slot {0: 5266, 1: 3432, 2: 384}
+slot 0 Broadside_MToon_1
+  tex Model_43_Mat1_Albedo.png (1024, 1024) packed True
+  saved /workspace/xq-priest-refine/anime/bases/tex_virgil_0_Model_43_Mat1_Albedo.png.png
+slot 1 Broadside_MToon_2
+  tex Model_43_Mat2_Albedo.png (1024, 1024) packed True
+  saved /workspace/xq-priest-refine/anime/bases/tex_virgil_1_Model_43_Mat2_Albedo.png.png
+slot 2 Transparency
+  tex Model_43_Mat1_Albedo.png (1024, 1024) packed True
+  saved /workspace/xq-priest-refine/anime/bases/tex_virgil_2_Model_43_Mat1_Albedo.png.png
+face ok
+
+Blender quit
