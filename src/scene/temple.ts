@@ -61,10 +61,10 @@ export function buildTemple(variant: 'home' | 'draw', options?: { mobile?: boole
     altar.group.position.x = mobile ? 0.3 : 0.95
     altar.group.position.z = mobile ? -0.25 : -0.2
     if (mobile) {
-      altar.burner.scale.setScalar(0.95)
-      altar.cylinder.scale.setScalar(0.76)
-      altar.lotTable.scale.setScalar(0.76)
-      altar.lotLeg.scale.set(0.76, 1, 0.76)
+      altar.burner.scale.setScalar(1.12)
+      altar.cylinder.scale.setScalar(0.92)
+      altar.lotTable.scale.setScalar(0.92)
+      altar.lotLeg.scale.set(0.92, 1, 0.92)
       // Keep candles tiny on phones.
       for (const child of altar.group.children) {
         if (child === altar.cylinder || child === altar.lotTable || child === altar.lotLeg || child === altar.burner) continue
@@ -630,12 +630,13 @@ function makeHall(mobile = false) {
   const hall = new THREE.Group()
   hall.position.z = -3.35
 
-  const wood = new THREE.MeshStandardMaterial({ color: 0x2a1c14, roughness: 0.68 })
   const woodMid = new THREE.MeshStandardMaterial({ color: 0x3a281c, roughness: 0.64 })
   const woodLite = new THREE.MeshStandardMaterial({ color: 0x4a3424, roughness: 0.6 })
   const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.34, metalness: 0.42 })
   const stone = new THREE.MeshStandardMaterial({ color: 0x5a6878, roughness: 0.7, metalness: 0.06 })
   const stoneDark = new THREE.MeshStandardMaterial({ color: 0x3a4450, roughness: 0.78, metalness: 0.05 })
+  const baseStone = new THREE.MeshStandardMaterial({ color: 0x8c97a4, roughness: 0.72 })
+  const baseStoneDark = new THREE.MeshStandardMaterial({ color: 0x5e6976, roughness: 0.8 })
 
   // Raised stone platform with apron and front steps edge.
   const platform = beveledMesh(6.8, 0.36, 2.8, stone, 0.04)
@@ -706,11 +707,16 @@ function makeHall(mobile = false) {
   }
   const windowXs = mobile ? [0] : [-1.7, 0, 1.7]
   for (const x of windowXs) addLatticeWindow(x, 1.1, -1.99, 0.72, 0.58, 5, 4, mobile ? 0.25 : 0.32)
+  const brickWall = new THREE.MeshStandardMaterial({ color: 0x4a3a30, roughness: 0.88 })
   for (const x of [-2.4, 2.4]) {
-    const wing = beveledMesh(1.25, 1.85, 0.2, woodMid, 0.03)
+    const wing = beveledMesh(1.25, 1.85, 0.2, brickWall, 0.03)
     wing.position.set(x, 1.2, -2.15)
     hall.add(wing)
-    if (!mobile) addLatticeWindow(x, 1.15, -1.98, 0.42, 0.58, 4, 4, 0.25)
+    // square lattice window set high in the side bay, in a pale stone surround (窗套)
+    const surround = beveledMesh(0.5, 0.5, 0.05, baseStone, 0.01)
+    surround.position.set(x, 1.5 - 0.5, -2.02)
+    hall.add(surround)
+    addLatticeWindow(x, 1.5, -1.985, 0.34, 0.34, 4, 4, mobile ? 0.18 : 0.22)
   }
 
   const plaque = beveledMesh(
@@ -723,108 +729,168 @@ function makeHall(mobile = false) {
   plaque.position.set(0, 2.35, 0.5)
   hall.add(plaque)
 
+  const columnLacquer = new THREE.MeshStandardMaterial({ color: 0x6e2a1e, roughness: 0.48 })
   // Colonnade with square stone plinth + drum base on the platform.
   for (const x of [-2.25, -1.1, 1.1, 2.25]) {
-    const plinth = beveledMesh(0.38, 0.14, 0.38, stone, 0.02)
-    plinth.position.set(x, 0.3, 0.55)
+    const plinth = beveledMesh(0.42, 0.12, 0.42, baseStoneDark, 0.02)
+    plinth.position.set(x, 0.57, 0.55)
     hall.add(plinth)
-    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.14, 14), stone)
-    drum.position.set(x, 0.42, 0.55)
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.15, 18), baseStone)
+    drum.position.set(x, 0.765, 0.55)
     hall.add(drum)
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.016, 6, 16), gold)
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.128, 0.012, 6, 18), gold)
     ring.rotation.x = Math.PI / 2
-    ring.position.set(x, 0.5, 0.55)
+    ring.position.set(x, 0.845, 0.55)
     hall.add(ring)
-    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.15, mobile ? 10 : 16), wood)
-    pillar.position.set(x, 1.55, 0.55)
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.118, 1.8, mobile ? 12 : 20), columnLacquer)
+    pillar.position.set(x, 1.73, 0.55)
     hall.add(pillar)
     const capital = beveledMesh(0.3, 0.09, 0.3, gold, 0.015)
     capital.position.set(x, 2.62, 0.55)
     hall.add(capital)
   }
 
-  // 斗拱: each 柱头铺作 = 栌斗 on the column, a cross 华拱/泥道拱, small 散斗 at the arm ends,
-  // a second tier of longer arms, and a projecting 昂 — layered brackets, not plain blocks.
-  const bracketMat = new THREE.MeshStandardMaterial({ color: 0xa0643a, roughness: 0.55, emissive: 0x3a1e0e, emissiveIntensity: 0.3 })
-  const dgGreen = new THREE.MeshStandardMaterial({ color: 0x4a9474, roughness: 0.55, emissive: 0x14382a, emissiveIntensity: 0.3 })
-  const dgRed = new THREE.MeshStandardMaterial({ color: 0xa8442c, roughness: 0.52, emissive: 0x3e160c, emissiveIntensity: 0.3 })
-  const addDou = (x: number, yBase: number, z: number, w: number, mat: THREE.Material) => {
-    // 斗: small block with a slightly wider cap (耳)
-    const h = w * 0.62
-    const body = beveledMesh(w * 0.82, h * 0.62, w * 0.82, mat, 0.006)
-    body.position.set(x, yBase - h * 0.62, z)
-    hall.add(body)
-    const cap = beveledMesh(w, h * 0.4, w, mat, 0.006)
-    cap.position.set(x, yBase + h * 0.62 - h * 0.4, z)
-    hall.add(cap)
+  // 斗拱: layered bracket sets standing PROUD of the architrave (the old sets sat inside the beam,
+  // so only thin strips showed). Each 柱头铺作: 栌斗, 泥道拱 + 华拱, then a second, longer tier carried
+  // outward, small 散斗 at the arm ends, and a 昂 / 耍头 projecting forward toward the eave.
+  const bracketMat = new THREE.MeshStandardMaterial({ color: 0xb0703e, roughness: 0.55, emissive: 0x3a1e0e, emissiveIntensity: 0.28 })
+  const dgGreen = new THREE.MeshStandardMaterial({ color: 0x3f8a6a, roughness: 0.55, emissive: 0x14382a, emissiveIntensity: 0.28 })
+  const dgRed = new THREE.MeshStandardMaterial({ color: 0xa8442c, roughness: 0.52, emissive: 0x3e160c, emissiveIntensity: 0.28 })
+  const box = (w: number, h: number, d: number, mat: THREE.Material, x: number, yBottom: number, z: number) => {
+    // beveledMesh spans [h/2, 1.5h] above its origin
+    const m = beveledMesh(w, h, d, mat, Math.min(0.01, h * 0.25))
+    m.position.set(x, yBottom - h / 2, z)
+    hall.add(m)
+    return m
   }
-  const addGong = (x: number, yBase: number, z: number, len: number, alongX: boolean, mat: THREE.Material) => {
-    const h = 0.05
-    const arm = alongX ? beveledMesh(len, h, 0.07, mat, 0.008) : beveledMesh(0.07, h, len, mat, 0.008)
-    arm.position.set(x, yBase - h, z)
-    hall.add(arm)
-    if (alongX) {
-      // 卷杀: arm ends step up slightly, the classic bracket-arm profile
-      for (const side of [-1, 1]) {
-        const e = beveledMesh(len * 0.16, h * 0.5, 0.072, mat, 0.005)
-        e.position.set(x + side * len * 0.42, yBase - h * 0.5, z)
-        hall.add(e)
+  const addDou = (x: number, yBase: number, z: number, w: number, mat: THREE.Material) => {
+    // 斗: narrower foot (欹) under a wider 耳
+    const h = w * 0.7
+    box(w * 0.7, h * 0.42, w * 0.7, mat, x, yBase, z)
+    box(w, h * 0.58, w, mat, x, yBase + h * 0.42, z)
+    return h
+  }
+  const addGong = (x: number, yBase: number, z: number, len: number, alongX: boolean, mat: THREE.Material, h = 0.07) => {
+    if (alongX) box(len, h, 0.085, mat, x, yBase, z)
+    else box(0.085, h, len, mat, x, yBase, z)
+    // 卷杀: the arm ends rise in two small steps, the classic curved bracket-arm profile
+    for (const side of [-1, 1]) {
+      for (const [f, up, wl] of [[0.4, 0, 0.2], [0.45, 0.45, 0.1]] as const) {
+        if (alongX) box(len * wl, h * 0.5, 0.088, mat, x + side * len * f, yBase + h * (0.5 + up), z)
+        else box(0.088, h * 0.5, len * wl, mat, x, yBase + h * (0.5 + up), z + side * len * f)
       }
     }
+    return h
   }
+  const bracketSet = (x: number, big: boolean) => {
+    const zf = 0.73 // in front of the 额枋 face (z 0.65)
+    const k = big ? 1 : 0.8
+    let y = 2.49
+    y += addDou(x, y, zf, 0.2 * k, bracketMat)
+    // tier 1
+    addGong(x, y, zf, 0.62 * k, true, dgGreen)
+    addGong(x, y, zf + 0.02, 0.5 * k, false, bracketMat)
+    const t1 = y + 0.07
+    for (const side of [-1, 1]) addDou(x + side * 0.24 * k, t1, zf, 0.085 * k, dgRed)
+    addDou(x, t1, zf + 0.22 * k, 0.09 * k, dgRed)
+    y = t1 + 0.085 * k * 0.7
+    // tier 2: longer arms, stepping out
+    addGong(x, y, zf + 0.02, 0.8 * k, true, bracketMat, 0.075)
+    addGong(x, y, zf + 0.05, 0.66 * k, false, dgGreen, 0.075)
+    const t2 = y + 0.075
+    for (const side of [-1, 1]) {
+      addDou(x + side * 0.4 * k, t2, zf + 0.02, 0.08 * k, dgRed)
+      if (big) addDou(x + side * 0.2 * k, t2, zf + 0.02, 0.07, dgRed)
+    }
+    addDou(x, t2, zf + 0.36 * k, 0.09 * k, dgRed)
+    // 昂: lever sloping down and forward out of the set
+    const ang = box(0.065 * k, 0.05, 0.62 * k, dgRed, x, t2 - 0.02, zf + 0.2 * k)
+    ang.rotation.x = 0.38
+    const tip = box(0.05 * k, 0.1, 0.06, bracketMat, x, t2 - 0.15, zf + 0.49 * k)
+    void tip
+  }
+  for (const x of [-2.25, -1.1, 1.1, 2.25]) bracketSet(x, true)
+  // 补间铺作 between the columns
+  for (const x of [-1.675, 0, 1.675]) bracketSet(x, false)
+
+  // 额枋: dark lacquer ground with 旋子彩画 panels (blue/green with gold outlines), gold banding top and bottom.
+  const caihua = (() => {
+    const c = document.createElement('canvas')
+    c.width = 1024
+    c.height = 64
+    const g = c.getContext('2d')!
+    g.fillStyle = '#3a1a12'
+    g.fillRect(0, 0, 1024, 64)
+    const panels = 11
+    const pw = 1024 / panels
+    for (let i = 0; i < panels; i += 1) {
+      const x0 = i * pw
+      // 箍头: gold vertical bands at panel ends
+      g.fillStyle = '#b8903e'
+      g.fillRect(x0 + 3, 6, 4, 52)
+      g.fillRect(x0 + pw - 7, 6, 4, 52)
+      // 枋心
+      g.fillStyle = i % 2 === 0 ? '#1f4f6e' : '#1f5a48'
+      g.fillRect(x0 + pw * 0.3, 12, pw * 0.4, 40)
+      g.strokeStyle = '#d8b25a'
+      g.lineWidth = 2
+      g.strokeRect(x0 + pw * 0.3, 12, pw * 0.4, 40)
+      // 找头: 旋子 spirals either side
+      g.strokeStyle = '#5fa08a'
+      for (const cx of [x0 + pw * 0.18, x0 + pw * 0.82]) {
+        g.beginPath()
+        g.arc(cx, 32, 12, 0, Math.PI * 2)
+        g.stroke()
+        g.strokeStyle = '#d8b25a'
+        g.beginPath()
+        g.arc(cx, 32, 6, 0, Math.PI * 1.6)
+        g.stroke()
+        g.strokeStyle = '#5fa08a'
+      }
+    }
+    g.fillStyle = '#c9a24b'
+    g.fillRect(0, 0, 1024, 4)
+    g.fillRect(0, 60, 1024, 4)
+    const t = new THREE.CanvasTexture(c)
+    t.colorSpace = THREE.SRGBColorSpace
+    t.anisotropy = 4
+    return t
+  })()
+  const lacquerBeam = new THREE.MeshStandardMaterial({ color: 0x4a2218, roughness: 0.5 })
+  const beam = beveledMesh(6.3, 0.2, 0.2, lacquerBeam, 0.02)
+  beam.position.set(0, 2.66, 0.55)
+  hall.add(beam)
+  const caihuaPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.1, 0.18),
+    new THREE.MeshStandardMaterial({ map: caihua, emissive: 0xffffff, emissiveMap: caihua, emissiveIntensity: 0.22, roughness: 0.6 }),
+  )
+  caihuaPlane.position.set(0, 2.66, 0.653)
+  hall.add(caihuaPlane)
+  // 由额: a slimmer lower tie beam under the main architrave
+  const youe = beveledMesh(6.2, 0.07, 0.16, lacquerBeam, 0.012)
+  youe.position.set(0, 2.47, 0.55)
+  hall.add(youe)
+  const pingban = beveledMesh(6.45, 0.07, 0.26, woodLite, 0.012)
+  pingban.position.set(0, 2.8, 0.56)
+  hall.add(pingban)
+  // 垫板 between 额枋 and 由额 is left as dark shadow; 雀替 at the column heads
+  const queti = new THREE.MeshStandardMaterial({ color: 0x3f6a58, roughness: 0.55, emissive: 0x10281e, emissiveIntensity: 0.25 })
   for (const x of [-2.25, -1.1, 1.1, 2.25]) {
-    const z0 = 0.6
-    // 栌斗
-    addDou(x, 2.5, z0, 0.15, bracketMat)
-    // first tier: 泥道拱 (along the facade) crossed by 华拱 (front-back)
-    addGong(x, 2.585, z0, 0.56, true, dgRed)
-    addGong(x, 2.585, z0, 0.42, false, bracketMat)
-    for (const side of [-1, 1]) addDou(x + side * 0.21, 2.635, z0, 0.07, dgGreen)
-    addDou(x, 2.635, z0 + 0.19, 0.085, dgGreen)
-    // second tier: longer arms
-    addGong(x, 2.69, z0, 0.86, true, bracketMat)
-    addGong(x, 2.69, z0 + 0.04, 0.56, false, dgRed)
-    for (const side of [-1, 1]) addDou(x + side * 0.35, 2.74, z0, 0.065, dgGreen)
-    addDou(x, 2.74, z0 + 0.29, 0.08, dgGreen)
-    // 昂: a slim lever projecting forward and down from the set
-    const ang = beveledMesh(0.06, 0.045, 0.5, dgRed, 0.008)
-    ang.position.set(x, 2.7, z0 + 0.2)
-    ang.rotation.x = 0.32
-    hall.add(ang)
-    const angTip = beveledMesh(0.05, 0.07, 0.06, bracketMat, 0.006)
-    angTip.position.set(x, 2.6, z0 + 0.44)
-    hall.add(angTip)
-  }
-  // 补间铺作: smaller bracket sets between the columns
-  if (!mobile) {
-    for (const x of [-1.675, 0, 1.675]) {
-      const z0 = 0.6
-      addDou(x, 2.52, z0, 0.11, bracketMat)
-      addGong(x, 2.585, z0, 0.4, true, dgRed)
-      for (const side of [-1, 1]) addDou(x + side * 0.16, 2.635, z0, 0.07, dgGreen)
-      addGong(x, 2.685, z0, 0.56, true, bracketMat)
+    for (const side of x === -2.25 ? [1] : x === 2.25 ? [-1] : [-1, 1]) {
+      const q = beveledMesh(0.26, 0.11, 0.06, queti, 0.01)
+      q.position.set(x + side * 0.24, 2.47 - 0.11, 0.63)
+      hall.add(q)
     }
   }
-  // 额枋 / 平板枋: lacquered architrave with thin gold edges instead of one flat orange slab.
-  const lacquerBeam = new THREE.MeshStandardMaterial({ color: 0x5a2418, roughness: 0.5 })
-  const beam = beveledMesh(6.3, 0.16, 0.2, lacquerBeam, 0.02)
-  beam.position.set(0, 2.67, 0.55)
-  hall.add(beam)
-  for (const [dy, h] of [[0.085, 0.022], [-0.085, 0.018]] as const) {
-    const line = beveledMesh(6.32, h, 0.21, gold, 0.004)
-    line.position.set(0, 2.67 + dy, 0.55)
-    hall.add(line)
+
+  // 檐椽 / 飞椽 under the eave: a row of rafter ends giving depth above the brackets
+  const rafterMat = new THREE.MeshStandardMaterial({ color: 0x5a3a26, roughness: 0.6 })
+  for (let i = 0; i < 30; i += 1) {
+    const rx = -3.3 + (i * 6.6) / 29
+    const r = beveledMesh(0.05, 0.05, 0.5, rafterMat, 0.006)
+    r.position.set(rx, 2.86, 0.85)
+    hall.add(r)
   }
-  for (let i = -5; i <= 5; i += 1) {
-    if (i === 0) continue
-    const panel = beveledMesh(0.42, 0.08, 0.01, new THREE.MeshStandardMaterial({ color: 0x3d6a58, roughness: 0.55 }), 0.003)
-    panel.position.set(i * 0.55, 2.67, 0.656)
-    hall.add(panel)
-  }
-  const pingban = beveledMesh(6.45, 0.07, 0.26, woodLite, 0.012)
-  pingban.position.set(0, 2.785, 0.56)
-  hall.add(pingban)
-  // (plain alternating blocks on the 平板枋 removed: the layered 斗拱 sets carry the eave now)
 
   hall.add(makeRoof(0, 2.82, 0.0, 7.3, 3.15, mobile))
   for (const lx of mobile ? [-1.5, 1.5] : [-1.85, 1.85]) {
@@ -1113,22 +1179,43 @@ function makePaifang(_mobile = false) {
 
 function makeLantern(mobile = false) {
   const group = new THREE.Group()
-  const frame = new THREE.MeshStandardMaterial({ color: 0x3a2418, roughness: 0.55 })
+  const frame = new THREE.MeshStandardMaterial({ color: 0x2e1a10, roughness: 0.55 })
   const paper = new THREE.MeshStandardMaterial({
     color: 0xffb060,
-    emissive: 0xff7a28,
-    emissiveIntensity: 0.55,
+    emissive: 0xff8a30,
+    emissiveIntensity: 0.85,
     roughness: 0.6,
     transparent: true,
-    opacity: 0.9,
+    opacity: 0.92,
   })
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.26, 10), paper)
+  const red = new THREE.MeshStandardMaterial({ color: 0x8e2218, roughness: 0.6 })
+  // slightly bulging hexagonal body
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.24, 6), paper)
+  body.rotation.y = Math.PI / 6
   group.add(body)
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.09, 0.05, 10), frame)
-  top.position.y = 0.16
-  const bottom = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.045, 10), frame)
-  bottom.position.y = -0.15
+  // six dark vertical ribs on the hexagon corners
+  for (let k = 0; k < 6; k += 1) {
+    const a = (k / 6) * Math.PI * 2
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.25, 0.014), frame)
+    rib.position.set(Math.cos(a) * 0.105, 0, Math.sin(a) * 0.105)
+    group.add(rib)
+  }
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.125, 0.05, 6), frame)
+  top.rotation.y = Math.PI / 6
+  top.position.y = 0.145
+  const bottom = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.075, 0.05, 6), frame)
+  bottom.rotation.y = Math.PI / 6
+  bottom.position.y = -0.145
   group.add(top, bottom)
+  const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 5), frame)
+  hook.position.y = 0.25
+  group.add(hook)
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), red)
+  knot.position.y = -0.19
+  group.add(knot)
+  const tassel = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.026, 0.12, 6), red)
+  tassel.position.y = -0.26
+  group.add(tassel)
   if (!mobile) {
     const light = new THREE.PointLight(0xff9a40, 0.4, 3.5)
     light.position.set(0, 0, 0.08)
@@ -1344,7 +1431,7 @@ function makeAltar(mobile = false) {
         '  float loose = smoothstep(0.15, 0.85, v);\n' +
         '  dens *= mix(1.0, smoothstep(0.28, 0.72, n + 0.05), 0.15 + 0.5 * loose);\n' +
         '  dens *= 1.0 - smoothstep(0.75, 1.0, abs(sd));\n' +
-        '  float env = smoothstep(0.0, 0.025, v) * (1.0 - smoothstep(0.32, 1.0, v));\n' +
+        '  float env = smoothstep(0.0, 0.025, v) * (1.0 - smoothstep(0.5, 1.0, v));\n' +
         '  float a = dens * env * uPeak;\n' +
         '  gl_FragColor = vec4(uColor, a);\n' +
         '  #include <colorspace_fragment>\n' +
