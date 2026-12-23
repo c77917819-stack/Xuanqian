@@ -4957,3 +4957,81 @@ body:has(.home-float-actions) .site-footer { padding-bottom: 0; }
     min-height: 58vh;
   }
 }
+
+/* === 3D hall initialisation progress === */
+.hall-load-progress {
+  position: fixed;
+  left: 50%;
+  z-index: 4;
+  width: min(320px, calc(100vw - 2rem));
+  transform: translateX(-50%);
+  padding: 0.7rem 0.95rem 0.65rem;
+  color: var(--paper);
+  background: rgba(10, 12, 16, 0.82);
+  border: 1px solid rgba(201, 162, 75, 0.45);
+  border-radius: 0.9rem;
+  box-shadow: 0 10px 30px var(--shadow);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+/* Home: over the upper part of the hero scene, clear of the copy and buttons below. */
+.hall-load-home {
+  top: 34vh;
+}
+/* Draw: between the question banner at the top and the controls at the bottom. */
+.hall-load-draw {
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+@media (min-width: 900px) {
+  .hall-load-home {
+    top: 42vh;
+  }
+  /* Desktop draw controls sit on the right, so keep the bar over the hall on the left. */
+  .hall-load-draw {
+    left: 32%;
+  }
+}
+@media (max-width: 899px) {
+  .hall-load-home {
+    top: 24vh;
+  }
+  .hall-load-draw {
+    top: 46%;
+  }
+}
+.hall-load-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+.hall-load-title {
+  color: var(--gold);
+  font-weight: 600;
+}
+.hall-load-percent {
+  font-variant-numeric: tabular-nums;
+  color: var(--paper);
+}
+.hall-load-track {
+  height: 0.45rem;
+  margin-top: 0.45rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(243, 235, 221, 0.14);
+  border: 1px solid rgba(201, 162, 75, 0.3);
+}
+.hall-load-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #b3261e, #e0c36a 70%, var(--gold));
+  transition: width 0.18s ease-out;
+}
+.hall-load-stage {
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}

@@ -6,6 +6,7 @@ import { buildTemple, disposeTemple, updateTemple } from '../scene/temple'
 import { applyPriestLikeness, buildPriest } from '../scene/priest'
 import { subscribePriestGender } from '../lib/priestGender'
 import { faceCanvasFromDataUrl, loadPriestFace, subscribePriestFace } from '../lib/faceLikeness'
+import { reportHallLoad } from '../lib/hallLoadProgress'
 
 interface TempleSceneProps {
   variant: 'home' | 'draw'
@@ -69,9 +70,11 @@ export function TempleScene({
       failRef.current()
       return
     }
+    reportHallLoad('webgl')
 
     const mobile = window.innerWidth < 768
     const world = buildTemple(variant, { mobile })
+    reportHallLoad('scene')
     const clock = new THREE.Clock()
     let disposed = false
     let readySent = false
@@ -161,7 +164,17 @@ export function TempleScene({
       renderer.render(world.scene, world.camera)
       if (!readySent) {
         readySent = true
-        readyRef.current?.()
+        // Wait until the frame just drawn has actually been presented before reporting ready.
+        const notifyReady = () => {
+          if (disposed) return
+          reportHallLoad('frame')
+          readyRef.current?.()
+        }
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => requestAnimationFrame(notifyReady))
+        } else {
+          notifyReady()
+        }
       }
     }
 

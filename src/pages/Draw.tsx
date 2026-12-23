@@ -9,13 +9,14 @@ import { QianTong, type TongPhase } from '../components/QianTong'
 import { PAGE_META } from '../seo/site'
 import { useAppState } from '../context/AppState'
 import { useLocale } from '../context/Locale'
+import { HallLoadProgress } from '../components/HallLoadProgress'
+import { loadTempleScene } from '../lib/loadTempleScene'
+import { endHallLoad } from '../lib/hallLoadProgress'
 import { usePriestGender } from '../lib/priestGender'
 import { playAnticipate, playBambooClacks, playStickDrop, unlockAudio, vibrateShake } from '../lib/audio'
 import { motionPermissionState, requestMotionPermission, subscribeShake } from '../lib/motion'
 
-const TempleScene = lazy(() =>
-  import('../components/TempleScene').then((module) => ({ default: module.TempleScene })),
-)
+const TempleScene = lazy(() => loadTempleScene().then((module) => ({ default: module.TempleScene })))
 
 function phaseCopy(phase: TongPhase): { title: string; titleZh?: string; lede: string; noteZh: string; noteEn: string; showSaying?: boolean } {
   switch (phase) {
@@ -92,12 +93,23 @@ export function Draw() {
   )
   const [ask, setAsk] = useState(pending)
   const started = useRef(false)
+  const [sceneReady, setSceneReady] = useState(false)
   const holdTimer = useRef<number | null>(null)
   const resultId = useRef<string | null>(null)
 
   useEffect(() => {
     if (pending) setAsk(pending)
   }, [pending])
+
+  useEffect(() => {
+    if (!hall3d) {
+      setSceneReady(false)
+      endHallLoad()
+    }
+  }, [hall3d])
+
+  // Leaving the draw page while the 3D hall is still loading: drop the progress bar.
+  useEffect(() => () => endHallLoad(), [])
 
   useEffect(() => {
     if (!pending && !started.current) navigate('/ask', { replace: true })
@@ -274,6 +286,7 @@ export function Draw() {
       <Seo {...PAGE_META.draw} />
       {!hall3d ? <HallModeBadge className="hall-mode-draw" /> : null}
       {hall3d ? (
+        <>
         <Suspense fallback={null}>
           <TempleScene
             variant="draw"
@@ -281,11 +294,14 @@ export function Draw() {
             stickNumber={stickNumber}
             reduceMotion={reduceMotion}
             onFail={() => setHallFailed(true)}
+            onReady={() => setSceneReady(true)}
             onCylinder={() => {
               void runSequence()
             }}
           />
         </Suspense>
+        {!sceneReady ? <HallLoadProgress placement="draw" /> : null}
+        </>
       ) : null}
       <section className="draw-stage">
                 <div className={hall3d ? 'draw-banner' : undefined}>

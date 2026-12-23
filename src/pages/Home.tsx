@@ -5,13 +5,14 @@ import { TempleHall25D } from '../components/TempleHall25D'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
 import { useLocale } from '../context/Locale'
+import { HallLoadProgress } from '../components/HallLoadProgress'
+import { loadTempleScene } from '../lib/loadTempleScene'
+import { endHallLoad } from '../lib/hallLoadProgress'
 import { dailyStickNumber, getStick } from '../data/sticks'
 import { formatCountdown, msUntilNextFreeDraw } from '../lib/storage'
 import { FAQ_ITEMS, FAQ_ITEMS_ZH, PAGE_META, SITE_NAME, siteUrl } from '../seo/site'
 
-const TempleScene = lazy(() =>
-  import('../components/TempleScene').then((module) => ({ default: module.TempleScene })),
-)
+const TempleScene = lazy(() => loadTempleScene().then((module) => ({ default: module.TempleScene })))
 
 
 /** Hide obvious test junk like a lone "ww" without wiping real saved draws. */
@@ -76,8 +77,17 @@ export function Home() {
   }, [sceneReady])
 
   useEffect(() => {
-    if (!hall3d) setSceneReady(true)
+    if (!hall3d) {
+      setSceneReady(true)
+      endHallLoad()
+    } else {
+      // Entering the 3D hall (also after the initial 2.5D first paint): show loading until its first frame.
+      setSceneReady(false)
+    }
   }, [hall3d])
+
+  // Leaving the homepage while the 3D hall is still loading: drop the progress bar.
+  useEffect(() => () => endHallLoad(), [])
 
   useEffect(() => {
     document.body.classList.toggle('home-past-hero', pastHero)
@@ -148,6 +158,7 @@ export function Home() {
               paused={pastHero}
             />
           </Suspense>
+          {!sceneReady ? <HallLoadProgress placement="home" /> : null}
         </>
       ) : (
         <TempleHall25D variant="home" phase="idle" />
