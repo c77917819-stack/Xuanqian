@@ -5272,3 +5272,52 @@ body:has(.home-float-actions) .site-footer { padding-bottom: 0; }
   .hall25d-draw .hall25d-priest-art { height: 170px; }
   .hall25d-draw .hall25d-priest { bottom: calc(100% - var(--h25-floor) - 12%); }
 }
+
+/* === 2.5D zoom fix: desktop hall is a fixed 1280x820 stage, scaled as a whole ===
+   Browser zoom changes the CSS viewport; laying the scene out in a fixed stage and
+   scaling it keeps roof, wall, priest and vessels in the 1280x820 proportions.
+   Landscape viewports narrower than 768px (desktop zoomed in) use the desktop stage too;
+   portrait phones keep the phone layout. */
+@media (min-width: 768px), (max-width: 767px) and (orientation: landscape) {
+  .hall25d-home {
+    --h25-floor: 72%;
+    inset: 0 auto auto 50%;
+    width: 1280px;
+    height: 820px;
+    transform-origin: top center;
+    transform: translateX(-50%) scale(max(calc(100vw / 1280px), calc(100vh / 820px)));
+  }
+  .hall25d-home .hall25d-mountains { height: calc(var(--h25-floor) + 4% + 6%); }
+  .hall25d-home .hall25d-eaves { top: 14%; width: min(80%, 1040px); }
+  .hall25d-home .hall25d-interior {
+    left: 0;
+    right: auto;
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: calc(100% - var(--h25-floor) + 4% + 34%);
+    transform: none;
+  }
+  .hall25d-home .hall25d-priest,
+  .home-page .hall25d.hall25d-home .hall25d-priest {
+    width: auto;
+    bottom: calc(100% - var(--h25-floor) - 8%);
+    transform: translateX(-50%);
+  }
+  .hall25d-home .hall25d-priest-art { height: 410px; }
+  .hall25d-home .hall25d-vessels,
+  .home-page .hall25d.hall25d-home .hall25d-vessels {
+    left: 50%;
+    bottom: calc(100% - var(--h25-floor) - 19%);
+    transform: translateX(-2%);
+    transform-origin: center bottom;
+    gap: 0.6rem;
+  }
+  .hall25d-home .hall25d-tong { width: calc(168px * 0.56); height: calc(300px * 0.56); }
+  .hall25d-home .hall25d-tong .qiantong-scene { height: 300px; transform: scale(0.56); }
+  .hall25d-home .hall25d-incense { transform: scale(0.8); }
+  .hall25d-home .hall25d-candle { width: 34px; height: 104px; }
+  .hall25d-home .hall25d-candle .candle-stick { width: 11px; height: 58px; }
+  .hall25d-home .hall25d-candle .candle-holder { width: 34px; height: 48px; background-size: auto, 5px 30px, auto; }
+  .hall25d-home .hall25d-candle .flame { top: -15px; }
+}
