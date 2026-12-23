@@ -58,19 +58,20 @@ export function buildTemple(variant: 'home' | 'draw', options?: { mobile?: boole
   scene.add(altar.group)
   if (variant === 'home') {
     // Altar props sit to the priest's right as small table objects — never cover the torso.
-    altar.group.position.x = mobile ? 0.42 : 0.95
+    altar.group.position.x = mobile ? 0.3 : 0.95
     altar.group.position.z = mobile ? -0.25 : -0.2
     if (mobile) {
-      altar.burner.scale.setScalar(0.72)
-      altar.cylinder.scale.setScalar(0.48)
-      altar.lotTable.scale.setScalar(0.48)
+      altar.burner.scale.setScalar(0.95)
+      altar.cylinder.scale.setScalar(0.76)
+      altar.lotTable.scale.setScalar(0.76)
+      altar.lotLeg.scale.set(0.76, 1, 0.76)
       // Keep candles tiny on phones.
       for (const child of altar.group.children) {
         if (child === altar.cylinder || child === altar.lotTable || child === altar.lotLeg || child === altar.burner) continue
       }
     }
     // Lot cylinder stays inside the phone frame, clear of the priest silhouette.
-    altar.cylinder.position.x = mobile ? 0.42 : 1.0
+    altar.cylinder.position.x = mobile ? 0.76 : 1.0
     altar.lotTable.position.x = altar.cylinder.position.x
     altar.lotLeg.position.x = altar.cylinder.position.x
     altar.hit.position.x = altar.cylinder.position.x
@@ -207,7 +208,7 @@ function plumeCenter(d: Record<string, number>, v: number, time: number, still: 
   // growing with height; the base stays pinned above the embers
   const curl =
     (Math.sin(v * 3.4 - t * 1.35) * 0.85 + Math.sin(v * 5.6 - t * 2.1 + 1.4) * 0.25) *
-    d.H * 0.17 * smooth01(0.05, 0.4, v)
+    d.H * 0.085 * smooth01(0.05, 0.45, v)
   out.set(d.centerX + drift + curl, d.centerY + d.y0 + v * d.H, d.centerZ)
   return out
 }
@@ -244,7 +245,7 @@ function updatePlume(mesh: THREE.Mesh, time: number, still: boolean, camera: THR
     // width swells and narrows in bulges that travel upward with the smoke
     const tt = still ? 0 : time
     const swell = still ? 1 : 1 + 0.2 * Math.sin(v * 7.2 - tt * 2.2 + 0.8) * smooth01(0.1, 0.6, v)
-    const w = d.H * (0.04 + 0.26 * Math.pow(v, 1.05)) * swell
+    const w = d.H * (d.wBase + d.wGrow * Math.pow(v, 1.05)) * swell
     for (let c = 0; c < cols; c += 1) {
       const o = PLUME_COLS[c] * w
       pos.setXYZ(i * cols + c, _sp.x + px * o, _sp.y + py * o, _sp.z)
@@ -742,23 +743,67 @@ function makeHall(mobile = false) {
     hall.add(capital)
   }
 
-  // Dougong-like brackets under the eaves.
-  const bracketMat = new THREE.MeshStandardMaterial({ color: 0x7a4a2a, roughness: 0.55 })
-  for (const x of [-2.25, -1.1, 1.1, 2.25]) {
-    for (const side of [-1, 1]) {
-      const arm = beveledMesh(0.55, 0.06, 0.12, bracketMat, 0.01)
-      arm.position.set(x + side * 0.28, 2.52, 0.58)
-      hall.add(arm)
-      const block = beveledMesh(0.12, 0.14, 0.14, bracketMat, 0.01)
-      block.position.set(x + side * 0.5, 2.58, 0.58)
-      hall.add(block)
-      const tooth = beveledMesh(0.08, 0.1, 0.1, woodLite, 0.008)
-      tooth.position.set(x + side * 0.5, 2.48, 0.7)
-      hall.add(tooth)
+  // 斗拱: each 柱头铺作 = 栌斗 on the column, a cross 华拱/泥道拱, small 散斗 at the arm ends,
+  // a second tier of longer arms, and a projecting 昂 — layered brackets, not plain blocks.
+  const bracketMat = new THREE.MeshStandardMaterial({ color: 0xa0643a, roughness: 0.55, emissive: 0x3a1e0e, emissiveIntensity: 0.3 })
+  const dgGreen = new THREE.MeshStandardMaterial({ color: 0x4a9474, roughness: 0.55, emissive: 0x14382a, emissiveIntensity: 0.3 })
+  const dgRed = new THREE.MeshStandardMaterial({ color: 0xa8442c, roughness: 0.52, emissive: 0x3e160c, emissiveIntensity: 0.3 })
+  const addDou = (x: number, yBase: number, z: number, w: number, mat: THREE.Material) => {
+    // 斗: small block with a slightly wider cap (耳)
+    const h = w * 0.62
+    const body = beveledMesh(w * 0.82, h * 0.62, w * 0.82, mat, 0.006)
+    body.position.set(x, yBase - h * 0.62, z)
+    hall.add(body)
+    const cap = beveledMesh(w, h * 0.4, w, mat, 0.006)
+    cap.position.set(x, yBase + h * 0.62 - h * 0.4, z)
+    hall.add(cap)
+  }
+  const addGong = (x: number, yBase: number, z: number, len: number, alongX: boolean, mat: THREE.Material) => {
+    const h = 0.05
+    const arm = alongX ? beveledMesh(len, h, 0.07, mat, 0.008) : beveledMesh(0.07, h, len, mat, 0.008)
+    arm.position.set(x, yBase - h, z)
+    hall.add(arm)
+    if (alongX) {
+      // 卷杀: arm ends step up slightly, the classic bracket-arm profile
+      for (const side of [-1, 1]) {
+        const e = beveledMesh(len * 0.16, h * 0.5, 0.072, mat, 0.005)
+        e.position.set(x + side * len * 0.42, yBase - h * 0.5, z)
+        hall.add(e)
+      }
     }
-    const strut = beveledMesh(0.09, 0.24, 0.12, bracketMat, 0.01)
-    strut.position.set(x, 2.48, 0.68)
-    hall.add(strut)
+  }
+  for (const x of [-2.25, -1.1, 1.1, 2.25]) {
+    const z0 = 0.6
+    // 栌斗
+    addDou(x, 2.5, z0, 0.15, bracketMat)
+    // first tier: 泥道拱 (along the facade) crossed by 华拱 (front-back)
+    addGong(x, 2.585, z0, 0.56, true, dgRed)
+    addGong(x, 2.585, z0, 0.42, false, bracketMat)
+    for (const side of [-1, 1]) addDou(x + side * 0.21, 2.635, z0, 0.07, dgGreen)
+    addDou(x, 2.635, z0 + 0.19, 0.085, dgGreen)
+    // second tier: longer arms
+    addGong(x, 2.69, z0, 0.86, true, bracketMat)
+    addGong(x, 2.69, z0 + 0.04, 0.56, false, dgRed)
+    for (const side of [-1, 1]) addDou(x + side * 0.35, 2.74, z0, 0.065, dgGreen)
+    addDou(x, 2.74, z0 + 0.29, 0.08, dgGreen)
+    // 昂: a slim lever projecting forward and down from the set
+    const ang = beveledMesh(0.06, 0.045, 0.5, dgRed, 0.008)
+    ang.position.set(x, 2.7, z0 + 0.2)
+    ang.rotation.x = 0.32
+    hall.add(ang)
+    const angTip = beveledMesh(0.05, 0.07, 0.06, bracketMat, 0.006)
+    angTip.position.set(x, 2.6, z0 + 0.44)
+    hall.add(angTip)
+  }
+  // 补间铺作: smaller bracket sets between the columns
+  if (!mobile) {
+    for (const x of [-1.675, 0, 1.675]) {
+      const z0 = 0.6
+      addDou(x, 2.52, z0, 0.11, bracketMat)
+      addGong(x, 2.585, z0, 0.4, true, dgRed)
+      for (const side of [-1, 1]) addDou(x + side * 0.16, 2.635, z0, 0.07, dgGreen)
+      addGong(x, 2.685, z0, 0.56, true, bracketMat)
+    }
   }
   // 额枋 / 平板枋: lacquered architrave with thin gold edges instead of one flat orange slab.
   const lacquerBeam = new THREE.MeshStandardMaterial({ color: 0x5a2418, roughness: 0.5 })
@@ -779,12 +824,7 @@ function makeHall(mobile = false) {
   const pingban = beveledMesh(6.45, 0.07, 0.26, woodLite, 0.012)
   pingban.position.set(0, 2.785, 0.56)
   hall.add(pingban)
-  const douMat = new THREE.MeshStandardMaterial({ color: 0x3f7a62, roughness: 0.55 })
-  for (let i = -8; i <= 8; i += 1) {
-    const dou = beveledMesh(0.1, 0.07, 0.1, i % 2 === 0 ? douMat : bracketMat, 0.01)
-    dou.position.set(i * 0.36, 2.85, 0.62)
-    hall.add(dou)
-  }
+  // (plain alternating blocks on the 平板枋 removed: the layered 斗拱 sets carry the eave now)
 
   hall.add(makeRoof(0, 2.82, 0.0, 7.3, 3.15, mobile))
   for (const lx of mobile ? [-1.5, 1.5] : [-1.85, 1.85]) {
@@ -814,7 +854,7 @@ function roofSurfaceY(x: number, z: number, width: number, depth: number, rise: 
   const cornerStart = 0.5
   const cu = Math.max(0, (u - cornerStart) / (1 - cornerStart))
   const eaveBand = Math.pow(Math.max(0, 1 - t / 0.62), 1.5)
-  y += (lite ? 0.2 : 0.46) * Math.pow(cu, 1.9) * eaveBand
+  y += (lite ? 0.23 : 0.54) * Math.pow(cu, 1.9) * eaveBand
   return y
 }
 
@@ -895,20 +935,20 @@ function roofTileTexture(lite = false) {
   for (let col = 0; col < cols; col += 1) {
     const x = col * cw
     const g = ctx.createLinearGradient(x, 0, x + cw, 0)
-    g.addColorStop(0.0, '#1d2734')
-    g.addColorStop(0.18, '#2c3a4c')
-    g.addColorStop(0.5, '#3a4a5e')
-    g.addColorStop(0.82, '#2c3a4c')
-    g.addColorStop(1.0, '#1d2734')
+    g.addColorStop(0.0, '#4a5c70')
+    g.addColorStop(0.18, '#6a7f96')
+    g.addColorStop(0.5, '#8a9fb6')
+    g.addColorStop(0.82, '#6a7f96')
+    g.addColorStop(1.0, '#4a5c70')
     ctx.fillStyle = g
     ctx.fillRect(x, 0, cw, 512)
     // 筒瓦 ridge: rounded tube with a lit crown
     const rx = x + cw * 0.72
     const rg = ctx.createLinearGradient(rx - cw * 0.2, 0, rx + cw * 0.2, 0)
-    rg.addColorStop(0, '#2a3848')
-    rg.addColorStop(0.35, '#6b8098')
-    rg.addColorStop(0.55, '#7d93ab')
-    rg.addColorStop(1, '#31404f')
+    rg.addColorStop(0, '#62768c')
+    rg.addColorStop(0.35, '#b4c6d8')
+    rg.addColorStop(0.55, '#cfdeec')
+    rg.addColorStop(1, '#6a7c90')
     ctx.fillStyle = rg
     ctx.fillRect(rx - cw * 0.2, 0, cw * 0.4, 512)
   }
@@ -916,7 +956,7 @@ function roofTileTexture(lite = false) {
   const rows = 14
   for (let row = 0; row < rows; row += 1) {
     const y = (row * 512) / rows
-    ctx.fillStyle = 'rgba(10, 14, 20, 0.55)'
+    ctx.fillStyle = 'rgba(18, 26, 36, 0.38)'
     ctx.fillRect(0, y, 512, 3)
     ctx.fillStyle = 'rgba(150, 175, 200, 0.22)'
     ctx.fillRect(0, y + 3, 512, 2)
@@ -934,20 +974,24 @@ function makeRoof(x: number, y: number, z: number, width: number, depth: number,
   roof.position.set(x, y, z)
   const tileMap = roofTileTexture(lite)
   const tile = new THREE.MeshStandardMaterial({
-    color: 0xd6e0ea,
+    color: 0xffffff,
     map: tileMap || undefined,
+    // night scene lights leave the tiles near-black; a faint self-lit blue-grey keeps the 瓦面 readable
+    emissive: 0x8aa0b8,
+    emissiveMap: tileMap || undefined,
+    emissiveIntensity: 0.34,
     roughness: 0.62,
     metalness: 0.04,
     side: THREE.DoubleSide,
   })
   // 筒瓦 ridges: lighter blue-grey so each row reads against the channels
-  const ribMat = new THREE.MeshStandardMaterial({ color: 0x5d7189, roughness: 0.48 })
-  const capMat = new THREE.MeshStandardMaterial({ color: 0x6f849c, roughness: 0.45 })
-  const capFaceMat = new THREE.MeshStandardMaterial({ color: 0x8ea3b8, roughness: 0.42 })
+  const ribMat = new THREE.MeshStandardMaterial({ color: 0xa6b8cb, roughness: 0.5, emissive: 0x6f8499, emissiveIntensity: 0.3 })
+  const capMat = new THREE.MeshStandardMaterial({ color: 0xaebfd0, roughness: 0.46, emissive: 0x6f8499, emissiveIntensity: 0.3 })
+  const capFaceMat = new THREE.MeshStandardMaterial({ color: 0xb4c4d4, roughness: 0.42 })
   const woodTrim = new THREE.MeshStandardMaterial({ color: 0x3a2618, roughness: 0.62 })
   const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.36, metalness: 0.4 })
   const rise = lite ? 0.68 : 1.12
-  const shell = new THREE.Mesh(roofProfileGeometry(width, depth, rise, 0.05, lite), tile)
+  const shell = new THREE.Mesh(roofProfileGeometry(width, depth, rise, 0.032, lite), tile)
   roof.add(shell)
 
   const ribCount = lite ? 7 : Math.min(22, Math.max(12, Math.round(width / 0.32)))
@@ -1012,14 +1056,16 @@ function makeRoof(x: number, y: number, z: number, width: number, depth: number,
     const xb = xa + width / fasciaSegs
     const ya = roofSurfaceY(xa, half, width, depth, rise, lite) - 0.13
     const yb = roofSurfaceY(xb, half, width, depth, rise, lite) - 0.13
-    const seg = beveledMesh(Math.hypot(xb - xa, yb - ya) * 1.04, 0.045, 0.05, woodTrim, 0.006)
+    const endness = Math.max(Math.abs(xa), Math.abs(xb)) / (width * 0.5)
+    const fh = 0.03 - 0.012 * Math.pow(endness, 3)
+    const seg = beveledMesh(Math.hypot(xb - xa, yb - ya) * 1.04, fh, 0.04 - 0.012 * Math.pow(endness, 3), woodTrim, 0.005)
     seg.position.set((xa + xb) / 2, (ya + yb) / 2 - 0.005, half + 0.012)
     seg.rotation.z = Math.atan2(yb - ya, xb - xa)
     roof.add(seg)
   }
   // 角脊 hip ridges from the ridge ends out toward the upturned corners.
   if (!lite) {
-    const hipMat = new THREE.MeshStandardMaterial({ color: 0x1e2938, roughness: 0.5 })
+    const hipMat = new THREE.MeshStandardMaterial({ color: 0x5c6e84, roughness: 0.5 })
     for (const sx of [-1, 1]) {
       for (const sz of [1, -1]) {
         const steps = 8
@@ -1033,7 +1079,8 @@ function makeRoof(x: number, y: number, z: number, width: number, depth: number,
           p0.y = roofSurfaceY(p0.x, p0.z, width, depth, rise, lite) + 0.05
           p1.y = roofSurfaceY(p1.x, p1.z, width, depth, rise, lite) + 0.05
           const len = p0.distanceTo(p1)
-          const hip = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, len * 1.05, 6), hipMat)
+          // the end caps stick out past the corner and read as a blunt stub; stop the 角脊 at the corner
+          const hip = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, len * 1.0, 6), hipMat)
           hip.position.copy(p0).add(p1).multiplyScalar(0.5)
           hip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize())
           roof.add(hip)
@@ -1186,7 +1233,7 @@ function makeAltar(mobile = false) {
 
   const burner = makeBurner()
   burner.scale.setScalar(mobile ? 0.62 : 1.08)
-  burner.position.set(0.32, 0.48, 0.9)
+  burner.position.set(mobile ? 0.2 : 0.32, 0.48, 0.9)
   group.add(burner)
   // Incense smoke: three thin threads rooted on the glowing embers, merging into one soft plume.
   const bs = burner.scale.x
@@ -1293,11 +1340,11 @@ function makeAltar(mobile = false) {
         // centre line wanders inside the strip more as the smoke rises
         '  float c = (n2 - 0.5) * 0.55 * smoothstep(0.05, 0.7, v);\n' +
         '  float x = sd - c;\n' +
-        '  float dens = exp(-x * x * mix(9.0, 2.2, smoothstep(0.0, 0.9, v)));\n' +
+        '  float dens = exp(-x * x * mix(9.0, 3.4, smoothstep(0.0, 0.9, v)));\n' +
         '  float loose = smoothstep(0.15, 0.85, v);\n' +
-        '  dens *= mix(1.0, smoothstep(0.28, 0.72, n + 0.05), 0.15 + 0.7 * loose);\n' +
+        '  dens *= mix(1.0, smoothstep(0.28, 0.72, n + 0.05), 0.15 + 0.5 * loose);\n' +
         '  dens *= 1.0 - smoothstep(0.75, 1.0, abs(sd));\n' +
-        '  float env = smoothstep(0.0, 0.025, v) * (1.0 - smoothstep(0.4, 1.0, v));\n' +
+        '  float env = smoothstep(0.0, 0.025, v) * (1.0 - smoothstep(0.32, 1.0, v));\n' +
         '  float a = dens * env * uPeak;\n' +
         '  gl_FragColor = vec4(uColor, a);\n' +
         '  #include <colorspace_fragment>\n' +
@@ -1315,6 +1362,8 @@ function makeAltar(mobile = false) {
     plume.userData.y0 = 0.0
     plume.userData.H = 0.66 * k
     plume.userData.drift = -0.2
+    plume.userData.wBase = mobile ? 0.06 : 0.04
+    plume.userData.wGrow = mobile ? 0.25 : 0.19
     group.add(plume)
     smoke.push(plume)
   }
@@ -1389,7 +1438,7 @@ function makeAltar(mobile = false) {
   // darker edge, and a short red-dyed head band near the top — slips, not round incense sticks.
   const bamboo = new THREE.MeshStandardMaterial({ color: 0xdcc089, roughness: 0.62 })
   const bambooEdge = new THREE.MeshStandardMaterial({ color: 0xb08e52, roughness: 0.66 })
-  const tipMat = new THREE.MeshStandardMaterial({ color: 0x9e2a20, roughness: 0.55 })
+  const tipMat = new THREE.MeshStandardMaterial({ color: 0x8a5a36, roughness: 0.6 })
   const stickCount = mobile ? 7 : 12
   for (let i = 0; i < stickCount; i += 1) {
     const stick = new THREE.Group()
@@ -1398,7 +1447,7 @@ function makeAltar(mobile = false) {
     // box faces: +x/-x are the narrow edges, coloured darker
     const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.0075, len, w), [bambooEdge, bambooEdge, bamboo, bamboo, bamboo, bamboo])
     stick.add(shaft)
-    const tipH = 0.045
+    const tipH = 0.02
     const tip = new THREE.Mesh(new THREE.BoxGeometry(0.0082, tipH, w + 0.0008), tipMat)
     tip.position.y = len / 2 - tipH / 2 - 0.012
     stick.add(tip)
