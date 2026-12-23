@@ -4675,8 +4675,8 @@ body:has(.home-float-actions) .site-footer { padding-bottom: 0; }
 /* T-9 fixes */
 .home-page .home-library-preview .center-note { text-align: center; }
 @media (max-width: 767px) {
-  body:has(.home-page) .hall25d-home .hall25d-priest { bottom: 58%; width: min(7.6rem, 32vw); }
-  body:has(.home-page) .hall25d-home .hall25d-vessels { bottom: 47%; transform: translateX(-50%) scale(0.82); transform-origin: center bottom; }
+  .hall25d-home .hall25d-priest { bottom: 58%; width: min(7.6rem, 32vw); }
+  .hall25d-home .hall25d-vessels { bottom: 47%; transform: translateX(-50%) scale(0.82); transform-origin: center bottom; }
   .home-page .home-hero-copy {
     background: linear-gradient(180deg, rgba(8, 10, 14, 0) 0%, rgba(8, 10, 14, 0.62) 22%, rgba(8, 10, 14, 0.82) 100%);
   }
