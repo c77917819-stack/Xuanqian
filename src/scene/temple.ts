@@ -119,32 +119,79 @@ export function buildTemple(variant: 'home' | 'draw', options?: { mobile?: boole
   }
 }
 
-function placeWisp(puff: THREE.Mesh, u: number, time: number, still: boolean) {
-  const d = puff.userData
-  const rise = d.rise as number
-  puff.position.set(
-    d.baseX + Math.sin(u * 5.2 + d.seed) * 0.05 * u * rise + (still ? 0 : Math.sin(time * 0.7 + d.seed) * 0.012 * u),
-    d.baseY + u * rise,
-    d.baseZ + Math.cos(u * 4.1 + d.seed * 1.7) * 0.03 * u * rise,
-  )
-  const w = d.size * (0.35 + 1.5 * u)
-  puff.scale.set(w, w * 1.35, 1)
-  const fadeIn = Math.min(1, u / 0.12)
-  const fadeOut = Math.pow(1 - u, 1.3)
-  ;(puff.material as THREE.MeshBasicMaterial).opacity = d.peak * fadeIn * fadeOut * (still ? 0.6 : 1)
-  puff.visible = true
+// One incense smoke strand: a thin camera-facing ribbon whose centerline starts exactly at the
+// ember, rises, and curls/drifts sideways more as it climbs. Alpha is strongest just above the
+// ember and fades toward the top; the animated mode sends slow pulses of density upward.
+const SMOKE_SEG = 28
+function strandPoint(d: Record<string, number>, u: number, time: number, still: boolean, out: THREE.Vector3) {
+  const sway = 0.35 + 0.65 * u
+  const drift = (still ? 0 : Math.sin(time * 0.55 + d.seed) * 0.012) * u * u
+  const x = d.baseX + d.dir * (0.012 * u + 0.075 * u * u) + Math.sin(u * 8.5 + d.seed * 1.7 + (still ? 0 : time * 0.8)) * 0.034 * sway * u + drift
+  const z = d.baseZ + Math.cos(u * 5.3 + d.seed * 1.3) * 0.012 * u
+  out.set(x, d.baseY + u * d.rise, z)
+  return out
+}
+const _sp = new THREE.Vector3()
+const _sa = new THREE.Vector3()
+const _sb = new THREE.Vector3()
+const _cam = new THREE.Vector3()
+// Re-root a strand on its ember every frame, using the ember's current world position, so any
+// later change to the burner's scale or the altar's placement (phone layout) cannot detach the smoke.
+const _root = new THREE.Vector3()
+function rootStrandOnEmber(mesh: THREE.Mesh, ember: THREE.Object3D | undefined) {
+  if (!ember || !mesh.parent) return
+  mesh.parent.updateWorldMatrix(true, false)
+  ember.getWorldPosition(_root)
+  mesh.parent.worldToLocal(_root)
+  mesh.userData.baseX = _root.x
+  mesh.userData.baseY = _root.y
+  mesh.userData.baseZ = _root.z
+}
+function updateStrand(mesh: THREE.Mesh, time: number, still: boolean, camera: THREE.Camera) {
+  const d = mesh.userData as Record<string, number>
+  const pos = mesh.geometry.getAttribute('position') as THREE.BufferAttribute
+  const alpha = mesh.geometry.getAttribute('aAlpha') as THREE.BufferAttribute
+  mesh.parent!.worldToLocal(_cam.copy(camera.position))
+  for (let i = 0; i <= SMOKE_SEG; i += 1) {
+    const u = i / SMOKE_SEG
+    strandPoint(d, u, time, still, _sp)
+    strandPoint(d, Math.min(1, u + 0.02), time, still, _sa)
+    strandPoint(d, Math.max(0, u - 0.02), time, still, _sb)
+    const tx = _sa.x - _sb.x
+    const ty = _sa.y - _sb.y
+    const tl = Math.hypot(tx, ty) || 1
+    let px = ty / tl
+    let py = -tx / tl
+    const w = d.width * (0.6 + 1.0 * Math.pow(u, 0.8))
+    px *= w
+    py *= w
+    pos.setXYZ(i * 2, _sp.x - px, _sp.y - py, _sp.z)
+    pos.setXYZ(i * 2 + 1, _sp.x + px, _sp.y + py, _sp.z)
+    let a = Math.min(1, 0.9 + u / 0.03) * Math.pow(1 - u, 1.15)
+    if (!still) {
+      const pulse = 0.72 + 0.28 * Math.sin((u * 2.2 - time * 0.35 + d.seed) * Math.PI * 2)
+      a *= pulse
+    } else {
+      a *= 0.9
+    }
+    alpha.setX(i * 2, a)
+    alpha.setX(i * 2 + 1, a)
+  }
+  pos.needsUpdate = true
+  alpha.needsUpdate = true
+  mesh.visible = true
 }
 
 function animateEmbers(world: TempleWorld, time: number, still: boolean) {
   world.embers.forEach((ember, i) => {
     const m = ember.material as THREE.MeshStandardMaterial
     const pulse = still ? 0.5 : 0.5 + 0.5 * Math.sin(time * 3.1 + i * 2.1) * Math.sin(time * 1.3 + i)
-    m.emissiveIntensity = 1.6 + pulse * 1.4
+    m.emissiveIntensity = 2.6 + pulse * 1.6
     ember.scale.setScalar(0.9 + pulse * 0.2)
   })
   world.emberHalos.forEach((halo, i) => {
     const pulse = still ? 0.5 : 0.5 + 0.5 * Math.sin(time * 3.1 + i * 2.1) * Math.sin(time * 1.3 + i)
-    ;(halo.material as THREE.SpriteMaterial).opacity = 0.45 + pulse * 0.3
+    ;(halo.material as THREE.SpriteMaterial).opacity = 0.7 + pulse * 0.3
     halo.scale.setScalar(halo.userData.base * (0.9 + pulse * 0.18))
   })
   if (world.emberLight) world.emberLight.intensity = still ? 0.25 : 0.22 + 0.08 * Math.sin(time * 4.2)
@@ -172,11 +219,7 @@ export function updateTemple(
       cloud.position.x = cloud.userData.baseX + Math.sin(time * 0.1 + index) * 0.35
       cloud.position.y = cloud.userData.baseY + Math.sin(time * 0.16 + index * 1.3) * 0.06
     })
-    world.smoke.forEach((puff) => {
-      const cycle = (time * 0.22 + puff.userData.phase0) % 1
-      placeWisp(puff, cycle, time, false)
-      puff.lookAt(world.camera.position)
-    })
+    world.smoke.forEach((strand, i) => { rootStrandOnEmber(strand, world.embers[i]); updateStrand(strand, time, false, world.camera) })
     animateEmbers(world, time, false)
     world.flames.forEach((flame, index) => {
       flame.scale.y = 1 + Math.sin(time * 9 + index) * 0.16
@@ -189,9 +232,7 @@ export function updateTemple(
     })
   } else {
     // Reduced motion: faint static wisps frozen mid-rise, steady embers.
-    world.smoke.forEach((puff) => {
-      placeWisp(puff, puff.userData.phase0, time, true)
-    })
+    world.smoke.forEach((strand, i) => { rootStrandOnEmber(strand, world.embers[i]); updateStrand(strand, 0, true, world.camera) })
     animateEmbers(world, 0, true)
   }
 
@@ -1060,38 +1101,56 @@ function makeAltar(mobile = false) {
   burner.scale.setScalar(mobile ? 0.55 : 0.95)
   burner.position.set(0.32, 0.48, 0.9)
   group.add(burner)
-  // Thin wisps rising from the three glowing incense tips.
-  const bs = mobile ? 0.55 : 0.95
-  const tipY = 0.48 + 0.635 * bs
-  const wispTex = wispTexture()
-  const streams = 3
-  const perStream = mobile ? 6 : 8
-  for (let sIdx = 0; sIdx < streams; sIdx += 1) {
-    const [sx, sz] = ([[-0.035, 0.01], [0.0, -0.015], [0.035, 0.008]] as const)[sIdx]
-    for (let j = 0; j < perStream; j += 1) {
-      const puff = new THREE.Mesh(
-        new THREE.PlaneGeometry(1, 1),
-        new THREE.MeshBasicMaterial({
-          map: wispTex,
-          transparent: true,
-          opacity: 0.3,
-          depthWrite: false,
-          color: 0xe6e2da,
-        }),
-      )
-      puff.userData.baseX = 0.32 + sx * bs
-      puff.userData.baseY = tipY
-      puff.userData.baseZ = 0.9 + sz * bs
-      puff.userData.seed = sIdx * 2.3 + j * 0.35
-      puff.userData.phase0 = (j + sIdx * 0.37) / perStream
-      puff.userData.rise = mobile ? 0.42 : 0.62
-      puff.userData.size = mobile ? 0.07 : 0.09
-      puff.userData.peak = mobile ? 0.55 : 0.42
-      puff.renderOrder = 5
-      group.add(puff)
-      smoke.push(puff)
+  // Three thin smoke strands, one rooted on each glowing incense ember.
+  const bs = burner.scale.x
+  const tipY = burner.position.y + 0.632 * bs
+  const smokeMat = new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(0xf1eee8) }, uPeak: { value: mobile ? 0.7 : 0.78 } },
+    vertexShader:
+      'attribute float aSide;\nattribute float aAlpha;\nvarying float vSide;\nvarying float vAlpha;\n' +
+      'void main(){ vSide = aSide; vAlpha = aAlpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader:
+      'uniform vec3 uColor;\nuniform float uPeak;\nvarying float vSide;\nvarying float vAlpha;\n' +
+      'void main(){ float e = 1.0 - abs(vSide); float soft = smoothstep(0.0, 1.0, e); soft *= soft;\n' +
+      'gl_FragColor = vec4(uColor, soft * vAlpha * uPeak);\n' +
+      '#include <colorspace_fragment>\n' +
+      '}',
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  })
+  const tips = [[-0.035, 0.01], [0.0, -0.015], [0.035, 0.008]] as const
+  tips.forEach(([sx, sz], sIdx) => {
+    const g = new THREE.BufferGeometry()
+    const n = (SMOKE_SEG + 1) * 2
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3))
+    const side = new Float32Array(n)
+    const alpha = new Float32Array(n)
+    const idx: number[] = []
+    for (let i = 0; i <= SMOKE_SEG; i += 1) {
+      side[i * 2] = -1
+      side[i * 2 + 1] = 1
+      if (i < SMOKE_SEG) {
+        const a0 = i * 2
+        idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2)
+      }
     }
-  }
+    g.setAttribute('aSide', new THREE.BufferAttribute(side, 1))
+    g.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1))
+    g.setIndex(idx)
+    const strand = new THREE.Mesh(g, smokeMat)
+    strand.frustumCulled = false
+    strand.userData.baseX = burner.position.x + sx * bs
+    strand.userData.baseY = tipY
+    strand.userData.baseZ = burner.position.z + sz * bs
+    strand.userData.seed = sIdx * 2.1
+    strand.userData.dir = sIdx === 0 ? -1 : sIdx === 2 ? 1 : 0.3
+    strand.userData.rise = mobile ? 0.4 : 0.58
+    strand.userData.width = mobile ? 0.03 : 0.036
+    strand.renderOrder = 6
+    group.add(strand)
+    smoke.push(strand)
+  })
 
   const lotTable = beveledMesh(0.7, 0.1, 0.55, wood, 0.025)
   lotTable.position.set(0.95, 0.38, 0.95)
@@ -1235,32 +1294,6 @@ function emberHaloTexture() {
   return new THREE.CanvasTexture(canvas)
 }
 
-// Soft curling wisp: narrow bright core fading to transparent edges, broken by faint noise.
-function wispTexture() {
-  const canvas = document.createElement('canvas')
-  canvas.width = 64
-  canvas.height = 96
-  const ctx = canvas.getContext('2d')!
-  const img = ctx.createImageData(64, 96)
-  for (let y = 0; y < 96; y += 1) {
-    for (let x = 0; x < 64; x += 1) {
-      const v = y / 95
-      const cx = 32 + Math.sin(v * 6.0) * 7
-      const dx = (x - cx) / (7 + v * 9)
-      const dy = (v - 0.5) / 0.5
-      let a = Math.exp(-dx * dx * 1.6) * Math.exp(-dy * dy * 2.2)
-      a *= 0.8 + 0.2 * Math.sin(x * 0.9 + y * 0.5) * Math.sin(y * 0.37 - x * 0.3)
-      const i = (y * 64 + x) * 4
-      img.data[i] = 255
-      img.data[i + 1] = 255
-      img.data[i + 2] = 255
-      img.data[i + 3] = Math.round(Math.max(0, Math.min(1, a)) * 255)
-    }
-  }
-  ctx.putImageData(img, 0, 0)
-  return new THREE.CanvasTexture(canvas)
-}
-
 function makeBurner() {
   const burner = new THREE.Group()
   const embers: THREE.Mesh[] = []
@@ -1351,11 +1384,11 @@ function makeBurner() {
     ashTip.position.set(x, 0.6, z)
     burner.add(ashTip)
     const ember = new THREE.Mesh(
-      new THREE.SphereGeometry(0.0085, 8, 8),
+      new THREE.SphereGeometry(0.0105, 8, 8),
       new THREE.MeshStandardMaterial({
-        color: 0xff5a1e,
-        emissive: 0xff4a10,
-        emissiveIntensity: 2.2,
+        color: 0xff7a2a,
+        emissive: 0xff5e14,
+        emissiveIntensity: 3.0,
         roughness: 0.5,
       }),
     )
@@ -1373,8 +1406,8 @@ function makeBurner() {
       }),
     )
     halo.position.set(x, 0.623, z + 0.004)
-    halo.scale.setScalar(0.07)
-    halo.userData.base = 0.07
+    halo.scale.setScalar(0.1)
+    halo.userData.base = 0.1
     burner.add(halo)
     halos.push(halo)
   }
