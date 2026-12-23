@@ -6,6 +6,7 @@ import { unlockAudio } from '../lib/audio'
 import { usePriestGender, type PriestGender } from '../lib/priestGender'
 import { FaceUpload } from './FaceUpload'
 import { loadPriestFace, savePriestFace, subscribePriestFace } from '../lib/faceLikeness'
+import { webglAvailable } from '../lib/hall'
 
 export function Header() {
   const {
@@ -26,16 +27,22 @@ export function Header() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [hasFace, setHasFace] = useState(() => Boolean(loadPriestFace()))
   const settingsRef = useRef<HTMLDivElement>(null)
+  const headerRef = useRef<HTMLElement>(null)
+  const canUse3d = webglAvailable()
 
   useEffect(() => subscribePriestFace((face) => setHasFace(Boolean(face))), [])
 
   useEffect(() => {
     const onPointer = (event: MouseEvent) => {
-      if (!settingsRef.current) return
-      if (!settingsRef.current.contains(event.target as Node)) setSettingsOpen(false)
+      const target = event.target as Node
+      if (settingsRef.current && !settingsRef.current.contains(target)) setSettingsOpen(false)
+      if (headerRef.current && !headerRef.current.contains(target)) setOpen(false)
     }
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSettingsOpen(false)
+      if (event.key === 'Escape') {
+        setSettingsOpen(false)
+        setOpen(false)
+      }
     }
     document.addEventListener('mousedown', onPointer)
     document.addEventListener('keydown', onKey)
@@ -45,9 +52,92 @@ export function Header() {
     }
   }, [])
 
+  const closeAll = () => {
+    setOpen(false)
+    setSettingsOpen(false)
+  }
+
+  const langSwitch = (
+    <div className="lang-switch" role="group" aria-label="Language">
+      <button type="button" className={locale === 'en' ? 'is-active' : undefined} onClick={() => setLocale('en')}>
+        {t('lang.en')}
+      </button>
+      <button type="button" className={locale === 'zh' ? 'is-active' : undefined} onClick={() => setLocale('zh')}>
+        {t('lang.zh')}
+      </button>
+    </div>
+  )
+
+  const settingsControls = (
+    <>
+      <button
+        type="button"
+        role="menuitem"
+        className="settings-item"
+        onClick={() => {
+          void unlockAudio()
+          setMutedPref(!muted)
+        }}
+        aria-pressed={muted}
+      >
+        {muted ? t('settings.soundOff') : t('settings.soundOn')}
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        className="settings-item"
+        onClick={() => setReduceMotionPref(!reduceMotion)}
+        aria-pressed={reduceMotion}
+      >
+        {reduceMotion ? t('settings.motionReduced') : t('settings.motionFull')}
+      </button>
+      {canUse3d || hall3d ? (
+        <button
+          type="button"
+          role="menuitem"
+          className="settings-item"
+          onClick={() => setHallPref(hall3d ? '2d' : '3d')}
+          aria-pressed={hall3d}
+        >
+          {hall3d ? t('settings.view3d') : t('settings.view2d')}
+        </button>
+      ) : null}
+      <div className="settings-gender" role="group" aria-label={t('settings.taoist')}>
+        <span className="settings-gender-label">{t('settings.taoist')}</span>
+        <div className="settings-gender-options">
+          {(['male', 'female'] as PriestGender[]).map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="menuitemradio"
+              aria-checked={priestGender === value}
+              className={priestGender === value ? 'settings-item is-active' : 'settings-item'}
+              onClick={() => setPriestGender(value)}
+            >
+              {value === 'male' ? t('priest.male') : t('priest.female')}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="settings-face">
+        <span className="settings-gender-label">{t('settings.face')}</span>
+        <FaceUpload compact />
+        <button
+          type="button"
+          role="menuitem"
+          className="settings-item"
+          disabled={!hasFace}
+          onClick={() => savePriestFace(null)}
+        >
+          {t('settings.restoreTaoist')}
+        </button>
+      </div>
+    </>
+  )
+
   return (
-    <header className="site-header">
-      <NavLink to="/" className="brand" onClick={() => setOpen(false)}>
+    <header className="site-header" ref={headerRef}>
+      <NavLink to="/" className="brand" onClick={closeAll}>
         <span className="brand-seal" aria-hidden="true">
           籤
         </span>
@@ -61,19 +151,6 @@ export function Header() {
         {!vip && entitlements.credits > 0 ? (
           <span className="credit-pill">{entitlements.credits} {t('credits')}</span>
         ) : null}
-        {user ? (
-          <span className="auth-pill" title={user.email}>
-            {user.email}
-          </span>
-        ) : null}
-        <div className="lang-switch" role="group" aria-label="Language">
-          <button type="button" className={locale === 'en' ? 'is-active' : undefined} onClick={() => setLocale('en')}>
-            {t('lang.en')}
-          </button>
-          <button type="button" className={locale === 'zh' ? 'is-active' : undefined} onClick={() => setLocale('zh')}>
-            {t('lang.zh')}
-          </button>
-        </div>
         <div className="header-settings" ref={settingsRef}>
           <button
             type="button"
@@ -83,94 +160,20 @@ export function Header() {
             aria-controls="header-settings-menu"
             title={t('nav.settings')}
             aria-label={t('nav.settings')}
-            onClick={() => setSettingsOpen((value) => !value)}
+            onClick={() => {
+              setSettingsOpen((value) => !value)
+              setOpen(false)
+            }}
           >
             <span aria-hidden="true">⚙</span>
           </button>
           {settingsOpen ? (
             <div id="header-settings-menu" className="settings-menu" role="menu">
-              <button
-                type="button"
-                role="menuitem"
-                className="settings-item"
-                onClick={() => {
-                  void unlockAudio()
-                  setMutedPref(!muted)
-                }}
-                aria-pressed={muted}
-              >
-                {muted ? t('settings.soundOff') : t('settings.soundOn')}
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                className="settings-item"
-                onClick={() => setReduceMotionPref(!reduceMotion)}
-                aria-pressed={reduceMotion}
-              >
-                {reduceMotion ? t('settings.motionReduced') : t('settings.motionFull')}
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                className="settings-item"
-                onClick={() => setHallPref(hall3d ? '2d' : '3d')}
-                aria-pressed={hall3d}
-              >
-                {hall3d ? t('settings.view3d') : t('settings.view2d')}
-              </button>
-              <div className="settings-gender" role="group" aria-label={t('settings.taoist')}>
-                <span className="settings-gender-label">{t('settings.taoist')}</span>
-                <div className="settings-gender-options">
-                  {(['male', 'female'] as PriestGender[]).map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={priestGender === value}
-                      className={priestGender === value ? 'settings-item is-active' : 'settings-item'}
-                      onClick={() => setPriestGender(value)}
-                    >
-                      {value === 'male' ? t('priest.male') : t('priest.female')}
-                    </button>
-                  ))}
-                </div>
+              {settingsControls}
+              <div className="settings-lang">
+                <span className="settings-gender-label">{t('nav.language')}</span>
+                {langSwitch}
               </div>
-              <div className="settings-face">
-                <span className="settings-gender-label">{t('settings.face')}</span>
-                <FaceUpload compact />
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="settings-item"
-                  disabled={!hasFace}
-                  onClick={() => savePriestFace(null)}
-                >
-                  {t('settings.restoreTaoist')}
-                </button>
-              </div>
-              {user ? (
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="settings-item"
-                  onClick={() => {
-                    void signOut()
-                    setSettingsOpen(false)
-                  }}
-                >
-                  {t('auth.logout')}
-                </button>
-              ) : (
-                <NavLink
-                  to="/login"
-                  role="menuitem"
-                  className="settings-item"
-                  onClick={() => setSettingsOpen(false)}
-                >
-                  {t('auth.loginLink')}
-                </NavLink>
-              )}
             </div>
           ) : null}
         </div>
@@ -179,40 +182,52 @@ export function Header() {
           className="nav-toggle"
           aria-expanded={open}
           aria-controls="site-nav"
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => {
+            setOpen((value) => !value)
+            setSettingsOpen(false)
+          }}
         >
           {open ? t('nav.close') : t('nav.menu')}
         </button>
       </div>
-      <nav id="site-nav" className={`site-nav ${open ? 'is-open' : ''}`}>
-        <NavLink to="/library" onClick={() => setOpen(false)}>
+      <nav id="site-nav" className={`site-nav ${open ? 'is-open' : ''}`} aria-label={t('nav.menu')}>
+        <NavLink to="/library" onClick={closeAll}>
           {t('nav.library')}
         </NavLink>
-        <NavLink to="/pricing" onClick={() => setOpen(false)}>
+        <NavLink to="/pricing" onClick={closeAll}>
           {t('nav.pricing')}
         </NavLink>
-        <NavLink to="/faq" onClick={() => setOpen(false)}>
-          {t('nav.faq')}
-        </NavLink>
-        <NavLink to="/history" onClick={() => setOpen(false)}>
+        <NavLink to="/history" onClick={closeAll}>
           {t('nav.history')}
+        </NavLink>
+        <NavLink to="/faq" onClick={closeAll}>
+          {t('nav.faq')}
         </NavLink>
         {user ? (
           <button
             type="button"
             className="nav-text-btn"
             onClick={() => {
-              setOpen(false)
+              closeAll()
               void signOut()
             }}
           >
             {t('auth.logout')}
           </button>
         ) : (
-          <NavLink to="/login" onClick={() => setOpen(false)}>
+          <NavLink to="/login" onClick={closeAll}>
             {t('auth.loginLink')}
           </NavLink>
         )}
+        {/* Phones: the settings icon lives inside the menu, so the top bar stays Logo + Menu. */}
+        <div className="menu-settings">
+          <span className="settings-gender-label">{t('nav.settings')}</span>
+          {settingsControls}
+          <div className="settings-lang">
+            <span className="settings-gender-label">{t('nav.language')}</span>
+            {langSwitch}
+          </div>
+        </div>
       </nav>
     </header>
   )
