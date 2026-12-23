@@ -821,33 +821,27 @@ function makeHall(mobile = false) {
     const g = c.getContext('2d')!
     g.fillStyle = '#3a1a12'
     g.fillRect(0, 0, 1024, 64)
-    const panels = 11
-    const pw = 1024 / panels
-    for (let i = 0; i < panels; i += 1) {
-      const x0 = i * pw
-      // 箍头: gold vertical bands at panel ends
-      g.fillStyle = '#b8903e'
-      g.fillRect(x0 + 3, 6, 4, 52)
-      g.fillRect(x0 + pw - 7, 6, 4, 52)
-      // 枋心
-      g.fillStyle = i % 2 === 0 ? '#1f4f6e' : '#1f5a48'
-      g.fillRect(x0 + pw * 0.3, 12, pw * 0.4, 40)
-      g.strokeStyle = '#d8b25a'
-      g.lineWidth = 2
-      g.strokeRect(x0 + pw * 0.3, 12, pw * 0.4, 40)
-      // 找头: 旋子 spirals either side
-      g.strokeStyle = '#5fa08a'
-      for (const cx of [x0 + pw * 0.18, x0 + pw * 0.82]) {
-        g.beginPath()
-        g.arc(cx, 32, 12, 0, Math.PI * 2)
-        g.stroke()
-        g.strokeStyle = '#d8b25a'
-        g.beginPath()
-        g.arc(cx, 32, 6, 0, Math.PI * 1.6)
-        g.stroke()
-        g.strokeStyle = '#5fa08a'
-      }
+    // continuous painted band: no separate framed panels. A muted blue-green centre band runs the full
+    // length, edged by fine gold lines, with a soft continuous scroll line; reads as one beam, not little frames.
+    const band = g.createLinearGradient(0, 10, 0, 54)
+    band.addColorStop(0, '#23485a')
+    band.addColorStop(0.5, '#2c5a66')
+    band.addColorStop(1, '#23485a')
+    g.fillStyle = band
+    g.fillRect(0, 10, 1024, 44)
+    g.fillStyle = '#a8843c'
+    g.fillRect(0, 8, 1024, 2)
+    g.fillRect(0, 54, 1024, 2)
+    // gentle continuous wave along the band, low contrast
+    g.strokeStyle = 'rgba(190, 160, 90, 0.55)'
+    g.lineWidth = 1.5
+    g.beginPath()
+    for (let x = 0; x <= 1024; x += 2) {
+      const y = 32 + Math.sin((x / 1024) * Math.PI * 2 * 16) * 7
+      if (x === 0) g.moveTo(x, y)
+      else g.lineTo(x, y)
     }
+    g.stroke()
     g.fillStyle = '#c9a24b'
     g.fillRect(0, 0, 1024, 4)
     g.fillRect(0, 60, 1024, 4)
