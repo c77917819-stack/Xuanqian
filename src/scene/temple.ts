@@ -61,7 +61,7 @@ export function buildTemple(variant: 'home' | 'draw', options?: { mobile?: boole
     altar.group.position.x = mobile ? 0.42 : 0.95
     altar.group.position.z = mobile ? -0.25 : -0.2
     if (mobile) {
-      altar.burner.scale.setScalar(0.5)
+      altar.burner.scale.setScalar(0.72)
       altar.cylinder.scale.setScalar(0.48)
       altar.lotTable.scale.setScalar(0.48)
       // Keep candles tiny on phones.
@@ -635,13 +635,6 @@ function makeHall(mobile = false) {
   const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.34, metalness: 0.42 })
   const stone = new THREE.MeshStandardMaterial({ color: 0x5a6878, roughness: 0.7, metalness: 0.06 })
   const stoneDark = new THREE.MeshStandardMaterial({ color: 0x3a4450, roughness: 0.78, metalness: 0.05 })
-  const glow = new THREE.MeshStandardMaterial({
-    color: 0xffc078,
-    emissive: 0xff8a30,
-    emissiveIntensity: 0.4,
-    roughness: 0.62,
-  })
-  const lattice = new THREE.MeshStandardMaterial({ color: 0x1c140e, roughness: 0.52 })
 
   // Raised stone platform with apron and front steps edge.
   const platform = beveledMesh(6.8, 0.36, 2.8, stone, 0.04)
@@ -662,68 +655,61 @@ function makeHall(mobile = false) {
   wallCap.position.set(0, 1.78, -2.17)
   hall.add(wallCap)
 
-  // Lattice windows: dim glow behind a dense wood screen (reads as window, not yellow slab).
-  const windowXs = mobile ? [0] : [-1.7, 0, 1.7]
-  for (const x of windowXs) {
-    const recess = beveledMesh(0.9, 0.78, 0.08, wood, 0.015)
-    recess.position.set(x, 1.1, -2.08)
+  // 格窗: dark recess, dim warm window paper, a wooden outer frame and a grid of
+  // vertical + horizontal 棂条 standing proud of the paper (no bright horizontal slats).
+  const paper = new THREE.MeshStandardMaterial({
+    color: 0x8a6a44,
+    emissive: 0xc8782a,
+    emissiveIntensity: 0.28,
+    roughness: 0.85,
+  })
+  const barMat = new THREE.MeshStandardMaterial({ color: 0x6a4526, roughness: 0.6 })
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x7a4e2a, roughness: 0.58 })
+  const recessMat = new THREE.MeshStandardMaterial({ color: 0x120c08, roughness: 0.9 })
+  const addLatticeWindow = (x: number, y: number, zFront: number, w: number, h: number, cols: number, rows: number, lampI: number) => {
+    const recess = beveledMesh(w + 0.16, h + 0.16, 0.08, recessMat, 0.012)
+    recess.position.set(x, y, zFront - 0.09)
     hall.add(recess)
-    const pane = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.58), glow)
-    pane.position.set(x, 1.1, -2.03)
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), paper)
+    pane.position.set(x, y, zFront - 0.04)
     hall.add(pane)
-    for (let col = -3; col <= 3; col += 1) {
-      const mullion = beveledMesh(0.022, 0.58, 0.018, lattice, 0.003)
-      mullion.position.set(x + col * 0.09, 1.1, -2.0)
+    // vertical 棂条
+    for (let col = 1; col < cols; col += 1) {
+      const bx = x - w / 2 + (w * col) / cols
+      // beveledMesh geometry spans [h/2, 1.5h] above its origin, so drop it by h to centre it
+      const mullion = beveledMesh(0.02, h, 0.03, barMat, 0.003)
+      mullion.position.set(bx, y - h, zFront - 0.012)
       hall.add(mullion)
     }
-    for (let row = -2; row <= 2; row += 1) {
-      const rail = beveledMesh(0.72, 0.022, 0.018, lattice, 0.003)
-      rail.position.set(x, 1.1 + row * 0.1, -2.0)
+    // horizontal 棂条, slightly thinner, crossing the verticals
+    for (let row = 1; row < rows; row += 1) {
+      const by = y - h / 2 + (h * row) / rows
+      const rail = beveledMesh(w, 0.018, 0.026, barMat, 0.003)
+      rail.position.set(x, by, zFront - 0.01)
       hall.add(rail)
     }
-    // Outer frame stile
-    for (const ox of [-0.38, 0.38]) {
-      const stile = beveledMesh(0.05, 0.72, 0.04, woodLite, 0.008)
-      stile.position.set(x + ox, 1.1, -1.99)
+    // outer frame
+    for (const ox of [-1, 1]) {
+      const stile = beveledMesh(0.05, h + 0.1, 0.05, frameMat, 0.008)
+      stile.position.set(x + ox * (w / 2 + 0.025), y - (h + 0.1), zFront)
       hall.add(stile)
     }
-    const lamp = new THREE.PointLight(0xffa850, mobile ? 0.32 : 0.42, 3.6)
-    lamp.position.set(x, 1.15, -1.65)
+    for (const oy of [-1, 1]) {
+      const rail = beveledMesh(w + 0.1, 0.05, 0.05, frameMat, 0.008)
+      rail.position.set(x, y + oy * (h / 2 + 0.025) - 0.05, zFront)
+      hall.add(rail)
+    }
+    const lamp = new THREE.PointLight(0xffa850, lampI, 3.2)
+    lamp.position.set(x, y + 0.05, zFront + 0.35)
     hall.add(lamp)
   }
-
+  const windowXs = mobile ? [0] : [-1.7, 0, 1.7]
+  for (const x of windowXs) addLatticeWindow(x, 1.1, -1.99, 0.72, 0.58, 5, 4, mobile ? 0.25 : 0.32)
   for (const x of [-2.4, 2.4]) {
     const wing = beveledMesh(1.25, 1.85, 0.2, woodMid, 0.03)
     wing.position.set(x, 1.2, -2.15)
     hall.add(wing)
-    if (!mobile) {
-      const wingFrame = beveledMesh(0.5, 0.7, 0.05, wood, 0.012)
-      wingFrame.position.set(x, 1.15, -2.03)
-      hall.add(wingFrame)
-      const wingPane = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.58), glow)
-      wingPane.position.set(x, 1.15, -2.0)
-      hall.add(wingPane)
-      for (let col = -2; col <= 2; col += 1) {
-        const m = beveledMesh(0.018, 0.58, 0.015, lattice, 0.003)
-        m.position.set(x + col * 0.08, 1.15, -1.985)
-        hall.add(m)
-      }
-      for (let row = -2; row <= 2; row += 1) {
-        const r = beveledMesh(0.4, 0.018, 0.015, lattice, 0.003)
-        r.position.set(x, 1.15 + row * 0.1, -1.985)
-        hall.add(r)
-      }
-      for (const ox of [-0.22, 0.22]) {
-        const stile = beveledMesh(0.04, 0.64, 0.03, woodLite, 0.006)
-        stile.position.set(x + ox, 1.15, -1.98)
-        hall.add(stile)
-      }
-      for (const oy of [-0.31, 0.31]) {
-        const rail = beveledMesh(0.48, 0.04, 0.03, woodLite, 0.006)
-        rail.position.set(x, 1.15 + oy, -1.98)
-        hall.add(rail)
-      }
-    }
+    if (!mobile) addLatticeWindow(x, 1.15, -1.98, 0.42, 0.58, 4, 4, 0.25)
   }
 
   const plaque = beveledMesh(
@@ -757,7 +743,7 @@ function makeHall(mobile = false) {
   }
 
   // Dougong-like brackets under the eaves.
-  const bracketMat = new THREE.MeshStandardMaterial({ color: 0x4a3020, roughness: 0.55 })
+  const bracketMat = new THREE.MeshStandardMaterial({ color: 0x7a4a2a, roughness: 0.55 })
   for (const x of [-2.25, -1.1, 1.1, 2.25]) {
     for (const side of [-1, 1]) {
       const arm = beveledMesh(0.55, 0.06, 0.12, bracketMat, 0.01)
@@ -786,14 +772,14 @@ function makeHall(mobile = false) {
   }
   for (let i = -5; i <= 5; i += 1) {
     if (i === 0) continue
-    const panel = beveledMesh(0.42, 0.08, 0.01, new THREE.MeshStandardMaterial({ color: 0x2a3a34, roughness: 0.55 }), 0.003)
+    const panel = beveledMesh(0.42, 0.08, 0.01, new THREE.MeshStandardMaterial({ color: 0x3d6a58, roughness: 0.55 }), 0.003)
     panel.position.set(i * 0.55, 2.67, 0.656)
     hall.add(panel)
   }
   const pingban = beveledMesh(6.45, 0.07, 0.26, woodLite, 0.012)
   pingban.position.set(0, 2.785, 0.56)
   hall.add(pingban)
-  const douMat = new THREE.MeshStandardMaterial({ color: 0x3e6a52, roughness: 0.55 })
+  const douMat = new THREE.MeshStandardMaterial({ color: 0x3f7a62, roughness: 0.55 })
   for (let i = -8; i <= 8; i += 1) {
     const dou = beveledMesh(0.1, 0.07, 0.1, i % 2 === 0 ? douMat : bracketMat, 0.01)
     dou.position.set(i * 0.36, 2.85, 0.62)
@@ -899,28 +885,47 @@ function roofProfileGeometry(width: number, depth: number, rise: number, thickne
 }
 
 function roofTileTexture(lite = false) {
+  // Alternating 筒瓦 (rounded bright ridges) and 板瓦 (dark channels), with horizontal lap lines.
   const canvas = document.createElement('canvas')
-  canvas.width = 256
-  canvas.height = 256
+  canvas.width = 512
+  canvas.height = 512
   const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = '#141c28'
-  ctx.fillRect(0, 0, 256, 256)
-  for (let row = 0; row < 16; row += 1) {
-    for (let col = 0; col < 12; col += 1) {
-      const x = col * 22 + (row % 2) * 11
-      const y = row * 16
-      ctx.fillStyle = row % 2 === 0 ? '#1a2434' : '#121820'
-      ctx.beginPath()
-      ctx.ellipse(x + 11, y + 10, 9, 7, 0, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.strokeStyle = 'rgba(60, 80, 110, 0.35)'
-      ctx.stroke()
-    }
+  const cols = 16
+  const cw = 512 / cols
+  for (let col = 0; col < cols; col += 1) {
+    const x = col * cw
+    const g = ctx.createLinearGradient(x, 0, x + cw, 0)
+    g.addColorStop(0.0, '#1d2734')
+    g.addColorStop(0.18, '#2c3a4c')
+    g.addColorStop(0.5, '#3a4a5e')
+    g.addColorStop(0.82, '#2c3a4c')
+    g.addColorStop(1.0, '#1d2734')
+    ctx.fillStyle = g
+    ctx.fillRect(x, 0, cw, 512)
+    // 筒瓦 ridge: rounded tube with a lit crown
+    const rx = x + cw * 0.72
+    const rg = ctx.createLinearGradient(rx - cw * 0.2, 0, rx + cw * 0.2, 0)
+    rg.addColorStop(0, '#2a3848')
+    rg.addColorStop(0.35, '#6b8098')
+    rg.addColorStop(0.55, '#7d93ab')
+    rg.addColorStop(1, '#31404f')
+    ctx.fillStyle = rg
+    ctx.fillRect(rx - cw * 0.2, 0, cw * 0.4, 512)
+  }
+  // horizontal lap of each tile course
+  const rows = 14
+  for (let row = 0; row < rows; row += 1) {
+    const y = (row * 512) / rows
+    ctx.fillStyle = 'rgba(10, 14, 20, 0.55)'
+    ctx.fillRect(0, y, 512, 3)
+    ctx.fillStyle = 'rgba(150, 175, 200, 0.22)'
+    ctx.fillRect(0, y + 3, 512, 2)
   }
   const texture = new THREE.CanvasTexture(canvas)
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping
-  texture.repeat.set(lite ? 2 : 6, lite ? 2 : 3)
+  texture.repeat.set(lite ? 1.6 : 3.4, lite ? 2 : 3.2)
   texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 4
   return texture
 }
 
@@ -929,17 +934,20 @@ function makeRoof(x: number, y: number, z: number, width: number, depth: number,
   roof.position.set(x, y, z)
   const tileMap = roofTileTexture(lite)
   const tile = new THREE.MeshStandardMaterial({
-    color: 0x2a384c,
+    color: 0xd6e0ea,
     map: tileMap || undefined,
-    roughness: 0.5,
-    metalness: 0.1,
+    roughness: 0.62,
+    metalness: 0.04,
     side: THREE.DoubleSide,
   })
-  const ribMat = new THREE.MeshStandardMaterial({ color: 0x2e3c50, roughness: 0.5 })
+  // 筒瓦 ridges: lighter blue-grey so each row reads against the channels
+  const ribMat = new THREE.MeshStandardMaterial({ color: 0x5d7189, roughness: 0.48 })
+  const capMat = new THREE.MeshStandardMaterial({ color: 0x6f849c, roughness: 0.45 })
+  const capFaceMat = new THREE.MeshStandardMaterial({ color: 0x8ea3b8, roughness: 0.42 })
   const woodTrim = new THREE.MeshStandardMaterial({ color: 0x3a2618, roughness: 0.62 })
   const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.36, metalness: 0.4 })
   const rise = lite ? 0.68 : 1.12
-  const shell = new THREE.Mesh(roofProfileGeometry(width, depth, rise, 0.09, lite), tile)
+  const shell = new THREE.Mesh(roofProfileGeometry(width, depth, rise, 0.05, lite), tile)
   roof.add(shell)
 
   const ribCount = lite ? 7 : Math.min(22, Math.max(12, Math.round(width / 0.32)))
@@ -947,17 +955,17 @@ function makeRoof(x: number, y: number, z: number, width: number, depth: number,
   for (let i = 0; i < ribCount; i += 1) {
     const rx = -width * 0.485 + (i * width * 0.97) / Math.max(1, ribCount - 1)
     for (const dir of [1, -1]) {
-      const segs = lite ? 6 : 10
-      for (let k = 0; k < segs; k += 1) {
-        const z0 = dir * (half - (k / segs) * half)
-        const z1 = dir * (half - ((k + 1) / segs) * half)
-        const y0 = roofSurfaceY(rx, z0, width, depth, rise, lite)
-        const y1 = roofSurfaceY(rx, z1, width, depth, rise, lite)
-        const len = Math.hypot(z1 - z0, y1 - y0)
-        const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, len * 1.02, 6), ribMat)
-        rib.position.set(rx, (y0 + y1) / 2 + 0.028, (z0 + z1) / 2)
-        rib.rotation.x = Math.atan2(z0 - z1, y1 - y0)
-        roof.add(rib)
+      // One continuous tube per 瓦垄 (segment joints used to show as rows of beads).
+      const segs = lite ? 8 : 16
+      {
+        const pts: THREE.Vector3[] = []
+        for (let k = 0; k <= segs; k += 1) {
+          const z = dir * (half - (k / segs) * half)
+          pts.push(new THREE.Vector3(rx, roofSurfaceY(rx, z, width, depth, rise, lite) + 0.022, z))
+        }
+        const curve = new THREE.CatmullRomCurve3(pts)
+        const rr = lite ? 0.02 : 0.03
+        roof.add(new THREE.Mesh(new THREE.TubeGeometry(curve, segs * 2, rr, 7, false), ribMat))
       }
     }
   }
@@ -966,27 +974,33 @@ function makeRoof(x: number, y: number, z: number, width: number, depth: number,
   for (let i = 0; i < capCount; i += 1) {
     const rx = -width * 0.485 + (i * width * 0.97) / Math.max(1, capCount - 1)
     const ye = roofSurfaceY(rx, half, width, depth, rise, lite)
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.025, 8), ribMat)
+    const cr = lite ? 0.034 : 0.052
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(cr, cr, 0.03, 12), capMat)
     cap.rotation.x = Math.PI / 2
-    cap.position.set(rx, ye - 0.005, half + 0.012)
+    cap.position.set(rx, ye + 0.005, half + 0.02)
     roof.add(cap)
+    const face = new THREE.Mesh(new THREE.CylinderGeometry(cr * 0.62, cr * 0.62, 0.012, 12), capFaceMat)
+    face.rotation.x = Math.PI / 2
+    face.position.set(rx, ye + 0.005, half + 0.04)
+    roof.add(face)
   }
 
   const ridge = beveledMesh(width * 0.86, 0.14, 0.22, tile, 0.02)
-  ridge.position.y = rise + 0.05
+  // beveledMesh spans [h/2, 1.5h] above origin: drop by h so the ridge sits on the roof
+  ridge.position.y = rise + 0.05 - 0.14
   roof.add(ridge)
   const ridgeCap = beveledMesh(width * 0.7, 0.06, 0.12, gold, 0.015)
-  ridgeCap.position.y = rise + 0.14
+  ridgeCap.position.y = rise + 0.14 - 0.14 - 0.06
   roof.add(ridgeCap)
   for (let i = -3; i <= 3; i += 1) {
     if (i === 0) continue
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), gold)
-    knob.position.set((i / 3) * width * 0.38, rise + 0.16, 0)
+    knob.position.set((i / 3) * width * 0.38, rise + 0.16 - 0.2, 0)
     roof.add(knob)
   }
   for (const side of lite ? [] : [-1, 1]) {
     const chiwen = beveledMesh(0.16, 0.36, 0.24, tile, 0.02)
-    chiwen.position.set(side * width * 0.43, rise + 0.18, 0)
+    chiwen.position.set(side * width * 0.43, rise + 0.18 - 0.36, 0)
     chiwen.rotation.z = side * -0.28
     roof.add(chiwen)
   }
@@ -998,8 +1012,8 @@ function makeRoof(x: number, y: number, z: number, width: number, depth: number,
     const xb = xa + width / fasciaSegs
     const ya = roofSurfaceY(xa, half, width, depth, rise, lite) - 0.13
     const yb = roofSurfaceY(xb, half, width, depth, rise, lite) - 0.13
-    const seg = beveledMesh(Math.hypot(xb - xa, yb - ya) * 1.04, 0.07, 0.06, woodTrim, 0.008)
-    seg.position.set((xa + xb) / 2, (ya + yb) / 2, half + 0.02)
+    const seg = beveledMesh(Math.hypot(xb - xa, yb - ya) * 1.04, 0.045, 0.05, woodTrim, 0.006)
+    seg.position.set((xa + xb) / 2, (ya + yb) / 2 - 0.005, half + 0.012)
     seg.rotation.z = Math.atan2(yb - ya, xb - xa)
     roof.add(seg)
   }
@@ -1171,7 +1185,7 @@ function makeAltar(mobile = false) {
   }
 
   const burner = makeBurner()
-  burner.scale.setScalar(mobile ? 0.55 : 0.95)
+  burner.scale.setScalar(mobile ? 0.62 : 1.08)
   burner.position.set(0.32, 0.48, 0.9)
   group.add(burner)
   // Incense smoke: three thin threads rooted on the glowing embers, merging into one soft plume.
@@ -1371,21 +1385,30 @@ function makeAltar(mobile = false) {
   label.position.set(0, 0.4, 0.165)
   cylinder.add(label)
 
-  const bamboo = new THREE.MeshStandardMaterial({ color: 0xe8c988, roughness: 0.48 })
-  const tipMat = new THREE.MeshStandardMaterial({ color: 0xb02822, roughness: 0.45 })
+  // 竹签: flat bamboo slips (thin in depth, wider across), pale bamboo faces with a slightly
+  // darker edge, and a short red-dyed head band near the top — slips, not round incense sticks.
+  const bamboo = new THREE.MeshStandardMaterial({ color: 0xdcc089, roughness: 0.62 })
+  const bambooEdge = new THREE.MeshStandardMaterial({ color: 0xb08e52, roughness: 0.66 })
+  const tipMat = new THREE.MeshStandardMaterial({ color: 0x9e2a20, roughness: 0.55 })
   const stickCount = mobile ? 7 : 12
   for (let i = 0; i < stickCount; i += 1) {
     const stick = new THREE.Group()
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.55, 5), bamboo)
+    const len = 0.5 + (i % 3) * 0.025
+    const w = 0.03
+    // box faces: +x/-x are the narrow edges, coloured darker
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.0075, len, w), [bambooEdge, bambooEdge, bamboo, bamboo, bamboo, bamboo])
     stick.add(shaft)
-    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.01, 0.04, 5), tipMat)
-    tip.position.y = 0.29
+    const tipH = 0.045
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.0082, tipH, w + 0.0008), tipMat)
+    tip.position.y = len / 2 - tipH / 2 - 0.012
     stick.add(tip)
-    const angle = (i / stickCount) * Math.PI * 2
-    const radius = 0.055 + (i % 3) * 0.012
-    stick.position.set(Math.cos(angle) * radius, 0.82, Math.sin(angle) * radius)
-    stick.rotation.z = Math.cos(angle) * 0.08
-    stick.rotation.x = Math.sin(angle) * 0.08
+    const angle = (i / stickCount) * Math.PI * 2 + 0.3
+    const radius = 0.05 + (i % 3) * 0.014
+    stick.position.set(Math.cos(angle) * radius, 0.8 + len / 2 - 0.25, Math.sin(angle) * radius)
+    // turn the flat face roughly toward the viewer, with a small fan twist
+    stick.rotation.y = -angle + Math.PI / 2 + ((i % 4) - 1.5) * 0.18
+    stick.rotation.z = Math.cos(angle) * 0.07
+    stick.rotation.x = Math.sin(angle) * 0.05
     cylinder.add(stick)
     sticks.push(shaft)
   }
@@ -1461,46 +1484,57 @@ function makeBurner() {
   const gold = new THREE.MeshStandardMaterial({ color: 0xe8c86a, roughness: 0.3, metalness: 0.52 })
   const ashMat = new THREE.MeshStandardMaterial({ color: 0x1a1612, roughness: 0.96 })
 
-  // Compact three legs — readable, not oversized.
+  // 三足: three stout legs, one facing the viewer, splayed slightly outward with paw feet.
   for (let i = 0; i < 3; i += 1) {
-    const angle = (i / 3) * Math.PI * 2 + Math.PI / 5
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.026, 0.18, 8), bronzeDark)
-    leg.position.set(Math.cos(angle) * 0.12, 0.1, Math.sin(angle) * 0.12)
-    leg.rotation.z = Math.cos(angle) * 0.4
-    leg.rotation.x = Math.sin(angle) * 0.4
+    const angle = (i / 3) * Math.PI * 2 + Math.PI / 2
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.032, 0.2, 8), bronzeDark)
+    leg.position.set(Math.cos(angle) * 0.125, 0.105, Math.sin(angle) * 0.125)
+    leg.rotation.z = -Math.cos(angle) * 0.18
+    leg.rotation.x = Math.sin(angle) * 0.18
     burner.add(leg)
-    const paw = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), bronzeDark)
-    paw.position.set(Math.cos(angle) * 0.155, 0.02, Math.sin(angle) * 0.155)
+    const paw = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 8), bronzeDark)
+    paw.scale.set(1, 0.7, 1)
+    paw.position.set(Math.cos(angle) * 0.145, 0.022, Math.sin(angle) * 0.145)
     burner.add(paw)
   }
 
-  // Open bowl via lathe: up the outside, over the rim, down the inside to ash — hollow mouth, no lid.
+  // 鼎式炉身: rounded lower belly, nearly straight sides, a flat out-turned rim (冲天耳炉),
+  // open mouth down to the ash — not a rounded bowl.
   const bowlPoints = [
     new THREE.Vector2(0.0, 0.0),
-    new THREE.Vector2(0.09, 0.01),
-    new THREE.Vector2(0.14, 0.05),
-    new THREE.Vector2(0.185, 0.13),
-    new THREE.Vector2(0.19, 0.22),
-    new THREE.Vector2(0.185, 0.27),
-    new THREE.Vector2(0.2, 0.295), // rim lip
-    new THREE.Vector2(0.2, 0.31), // rim top
-    new THREE.Vector2(0.155, 0.29), // turn into mouth
-    new THREE.Vector2(0.135, 0.2),
+    new THREE.Vector2(0.08, 0.005),
+    new THREE.Vector2(0.14, 0.03),
+    new THREE.Vector2(0.185, 0.08),
+    new THREE.Vector2(0.2, 0.14),
+    new THREE.Vector2(0.2, 0.24),
+    new THREE.Vector2(0.2, 0.28),
+    new THREE.Vector2(0.225, 0.29), // out-turned rim
+    new THREE.Vector2(0.228, 0.315), // rim top
+    new THREE.Vector2(0.17, 0.31), // turn into mouth
+    new THREE.Vector2(0.15, 0.2),
     new THREE.Vector2(0.12, 0.12),
     new THREE.Vector2(0.0, 0.11), // ash floor — open cavity
   ]
   const bowl = new THREE.Mesh(new THREE.LatheGeometry(bowlPoints, 28), bronze)
-  bowl.position.y = 0.12
+  bowl.position.y = 0.15
   burner.add(bowl)
 
-  const lip = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.012, 8, 28), gold)
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(0.222, 0.011, 8, 28), gold)
   lip.rotation.x = Math.PI / 2
-  lip.position.y = 0.425
-  // Relief band around the belly (弦纹).
-  const belly = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.007, 6, 28), bronzeDark)
-  belly.rotation.x = Math.PI / 2
-  belly.position.y = 0.31
-  burner.add(belly)
+  lip.position.y = 0.462
+  // Relief bands (弦纹) and a row of small bosses around the belly.
+  for (const [yy, rr] of [[0.3, 0.196], [0.4, 0.203]] as const) {
+    const band = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.006, 6, 28), bronzeDark)
+    band.rotation.x = Math.PI / 2
+    band.position.y = yy
+    burner.add(band)
+  }
+  for (let i = 0; i < 12; i += 1) {
+    const a = (i / 12) * Math.PI * 2
+    const boss = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 6), gold)
+    boss.position.set(Math.cos(a) * 0.203, 0.35, Math.sin(a) * 0.203)
+    burner.add(boss)
+  }
   burner.add(lip)
 
   const ash = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 16), ashMat)
@@ -1508,14 +1542,16 @@ function makeBurner() {
   burner.add(ash)
 
   // 立耳: upright rectangular ears rising from the rim, the classic 香炉 silhouette.
+  // 冲天耳: tall upright ears rising from the rim, slightly flared outward.
   for (const side of [-1, 1]) {
-    const ear = beveledMesh(0.035, 0.13, 0.075, bronze, 0.008)
-    ear.position.set(side * 0.175, 0.48, 0)
-    ear.rotation.z = side * -0.08
+    const ear = beveledMesh(0.034, 0.19, 0.08, bronze, 0.008)
+    ear.position.set(side * 0.2, 0.465 - 0.19, 0)
+    ear.rotation.z = side * -0.14
     burner.add(ear)
-    const earHole = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.006, 6, 12), gold)
-    earHole.position.set(side * 0.178, 0.495, 0.04)
-    burner.add(earHole)
+    const earTop = beveledMesh(0.05, 0.025, 0.085, gold, 0.006)
+    earTop.position.set(side * 0.226, 0.465 + 0.19 - 0.025 - 0.025, 0)
+    earTop.rotation.z = side * -0.14
+    burner.add(earTop)
   }
 
   for (const [x, z] of [
