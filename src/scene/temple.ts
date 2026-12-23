@@ -13,6 +13,9 @@ export interface TempleWorld {
   bagua: THREE.Group
   clouds: THREE.Group[]
   smoke: THREE.Mesh[]
+  embers: THREE.Mesh[]
+  emberHalos: THREE.Sprite[]
+  emberLight: THREE.PointLight | null
   flames: THREE.Mesh[]
   candleLights: THREE.PointLight[]
   sticks: THREE.Mesh[]
@@ -55,7 +58,7 @@ export function buildTemple(variant: 'home' | 'draw', options?: { mobile?: boole
   scene.add(altar.group)
   if (variant === 'home') {
     // Altar props sit to the priest's right as small table objects — never cover the torso.
-    altar.group.position.x = mobile ? 0.9 : 0.95
+    altar.group.position.x = mobile ? 0.42 : 0.95
     altar.group.position.z = mobile ? -0.25 : -0.2
     if (mobile) {
       altar.burner.scale.setScalar(0.5)
@@ -105,12 +108,46 @@ export function buildTemple(variant: 'home' | 'draw', options?: { mobile?: boole
     bagua,
     clouds,
     smoke: altar.smoke,
+    embers: altar.embers,
+    emberHalos: altar.emberHalos,
+    emberLight: altar.emberLight,
     flames: altar.flames,
     candleLights: altar.candleLights,
     sticks: altar.sticks,
     pose: { ...PRIEST_POSES.ready },
     rimLight: rim,
   }
+}
+
+function placeWisp(puff: THREE.Mesh, u: number, time: number, still: boolean) {
+  const d = puff.userData
+  const rise = d.rise as number
+  puff.position.set(
+    d.baseX + Math.sin(u * 5.2 + d.seed) * 0.05 * u * rise + (still ? 0 : Math.sin(time * 0.7 + d.seed) * 0.012 * u),
+    d.baseY + u * rise,
+    d.baseZ + Math.cos(u * 4.1 + d.seed * 1.7) * 0.03 * u * rise,
+  )
+  const w = d.size * (0.35 + 1.5 * u)
+  puff.scale.set(w, w * 1.35, 1)
+  const fadeIn = Math.min(1, u / 0.12)
+  const fadeOut = Math.pow(1 - u, 1.3)
+  ;(puff.material as THREE.MeshBasicMaterial).opacity = d.peak * fadeIn * fadeOut * (still ? 0.6 : 1)
+  puff.visible = true
+}
+
+function animateEmbers(world: TempleWorld, time: number, still: boolean) {
+  world.embers.forEach((ember, i) => {
+    const m = ember.material as THREE.MeshStandardMaterial
+    const pulse = still ? 0.5 : 0.5 + 0.5 * Math.sin(time * 3.1 + i * 2.1) * Math.sin(time * 1.3 + i)
+    m.emissiveIntensity = 1.6 + pulse * 1.4
+    ember.scale.setScalar(0.9 + pulse * 0.2)
+  })
+  world.emberHalos.forEach((halo, i) => {
+    const pulse = still ? 0.5 : 0.5 + 0.5 * Math.sin(time * 3.1 + i * 2.1) * Math.sin(time * 1.3 + i)
+    ;(halo.material as THREE.SpriteMaterial).opacity = 0.45 + pulse * 0.3
+    halo.scale.setScalar(halo.userData.base * (0.9 + pulse * 0.18))
+  })
+  if (world.emberLight) world.emberLight.intensity = still ? 0.25 : 0.22 + 0.08 * Math.sin(time * 4.2)
 }
 
 export function updateTemple(
@@ -135,20 +172,12 @@ export function updateTemple(
       cloud.position.x = cloud.userData.baseX + Math.sin(time * 0.1 + index) * 0.35
       cloud.position.y = cloud.userData.baseY + Math.sin(time * 0.16 + index * 1.3) * 0.06
     })
-    world.smoke.forEach((puff, index) => {
-      if (mobile && index % 2 === 1) {
-        puff.visible = false
-        return
-      }
-      puff.visible = true
-      const cycle = (time * 0.32 + index * 0.17) % 1
-      puff.position.y = puff.userData.baseY + cycle * 1.25
-      puff.position.x = puff.userData.baseX + Math.sin(time * 1.2 + index) * 0.05
-      const material = puff.material as THREE.MeshBasicMaterial
-      material.opacity = (mobile ? 0.32 : 0.42) * (1 - cycle)
-      puff.scale.setScalar(0.9 + cycle * 1.4)
+    world.smoke.forEach((puff) => {
+      const cycle = (time * 0.22 + puff.userData.phase0) % 1
+      placeWisp(puff, cycle, time, false)
       puff.lookAt(world.camera.position)
     })
+    animateEmbers(world, time, false)
     world.flames.forEach((flame, index) => {
       flame.scale.y = 1 + Math.sin(time * 9 + index) * 0.16
       flame.scale.x = 0.75 + Math.sin(time * 11 + index) * 0.08
@@ -159,9 +188,11 @@ export function updateTemple(
       light.intensity = base + Math.sin(time * 7.5 + index * 1.7) * 0.28
     })
   } else {
-    world.smoke.forEach((puff, index) => {
-      puff.visible = !(mobile && index % 2 === 1)
+    // Reduced motion: faint static wisps frozen mid-rise, steady embers.
+    world.smoke.forEach((puff) => {
+      placeWisp(puff, puff.userData.phase0, time, true)
     })
+    animateEmbers(world, 0, true)
   }
 
   const shake = phase === 'shaking' && !reduceMotion ? Math.sin(time * 28) * 0.08 : 0
@@ -487,7 +518,6 @@ function makeHall(mobile = false) {
   const wood = new THREE.MeshStandardMaterial({ color: 0x2a1c14, roughness: 0.68 })
   const woodMid = new THREE.MeshStandardMaterial({ color: 0x3a281c, roughness: 0.64 })
   const woodLite = new THREE.MeshStandardMaterial({ color: 0x4a3424, roughness: 0.6 })
-  const tile = new THREE.MeshStandardMaterial({ color: 0x161e2a, roughness: 0.46, metalness: 0.14 })
   const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.34, metalness: 0.42 })
   const stone = new THREE.MeshStandardMaterial({ color: 0x5a6878, roughness: 0.7, metalness: 0.06 })
   const stoneDark = new THREE.MeshStandardMaterial({ color: 0x3a4450, roughness: 0.78, metalness: 0.05 })
@@ -556,13 +586,28 @@ function makeHall(mobile = false) {
       const wingFrame = beveledMesh(0.5, 0.7, 0.05, wood, 0.012)
       wingFrame.position.set(x, 1.15, -2.03)
       hall.add(wingFrame)
-      const wingGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.52), glow)
-      wingGlow.position.set(x, 1.15, -2.0)
-      hall.add(wingGlow)
-      for (const ox of [-0.1, 0.1]) {
-        const m = beveledMesh(0.02, 0.52, 0.015, lattice, 0.003)
-        m.position.set(x + ox, 1.15, -1.98)
+      const wingPane = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.58), glow)
+      wingPane.position.set(x, 1.15, -2.0)
+      hall.add(wingPane)
+      for (let col = -2; col <= 2; col += 1) {
+        const m = beveledMesh(0.018, 0.58, 0.015, lattice, 0.003)
+        m.position.set(x + col * 0.08, 1.15, -1.985)
         hall.add(m)
+      }
+      for (let row = -2; row <= 2; row += 1) {
+        const r = beveledMesh(0.4, 0.018, 0.015, lattice, 0.003)
+        r.position.set(x, 1.15 + row * 0.1, -1.985)
+        hall.add(r)
+      }
+      for (const ox of [-0.22, 0.22]) {
+        const stile = beveledMesh(0.04, 0.64, 0.03, woodLite, 0.006)
+        stile.position.set(x + ox, 1.15, -1.98)
+        hall.add(stile)
+      }
+      for (const oy of [-0.31, 0.31]) {
+        const rail = beveledMesh(0.48, 0.04, 0.03, woodLite, 0.006)
+        rail.position.set(x, 1.15 + oy, -1.98)
+        hall.add(rail)
       }
     }
   }
@@ -615,15 +660,33 @@ function makeHall(mobile = false) {
     strut.position.set(x, 2.48, 0.68)
     hall.add(strut)
   }
-  const beam = beveledMesh(6.2, 0.14, 0.2, gold, 0.02)
-  beam.position.set(0, 2.68, 0.55)
+  // 额枋 / 平板枋: lacquered architrave with thin gold edges instead of one flat orange slab.
+  const lacquerBeam = new THREE.MeshStandardMaterial({ color: 0x5a2418, roughness: 0.5 })
+  const beam = beveledMesh(6.3, 0.16, 0.2, lacquerBeam, 0.02)
+  beam.position.set(0, 2.67, 0.55)
   hall.add(beam)
-  const fascia = beveledMesh(6.5, 0.1, 0.14, tile, 0.02)
-  fascia.position.set(0, 2.82, 0.85)
-  hall.add(fascia)
+  for (const [dy, h] of [[0.085, 0.022], [-0.085, 0.018]] as const) {
+    const line = beveledMesh(6.32, h, 0.21, gold, 0.004)
+    line.position.set(0, 2.67 + dy, 0.55)
+    hall.add(line)
+  }
+  for (let i = -5; i <= 5; i += 1) {
+    if (i === 0) continue
+    const panel = beveledMesh(0.42, 0.08, 0.01, new THREE.MeshStandardMaterial({ color: 0x2a3a34, roughness: 0.55 }), 0.003)
+    panel.position.set(i * 0.55, 2.67, 0.656)
+    hall.add(panel)
+  }
+  const pingban = beveledMesh(6.45, 0.07, 0.26, woodLite, 0.012)
+  pingban.position.set(0, 2.785, 0.56)
+  hall.add(pingban)
+  const douMat = new THREE.MeshStandardMaterial({ color: 0x3e6a52, roughness: 0.55 })
+  for (let i = -8; i <= 8; i += 1) {
+    const dou = beveledMesh(0.1, 0.07, 0.1, i % 2 === 0 ? douMat : bracketMat, 0.01)
+    dou.position.set(i * 0.36, 2.85, 0.62)
+    hall.add(dou)
+  }
 
   hall.add(makeRoof(0, 2.82, 0.0, 7.3, 3.15, mobile))
-  hall.add(makeEaveTips(7.0, 2.62, 1.35))
   for (const lx of mobile ? [-1.5, 1.5] : [-1.85, 1.85]) {
     const hallLantern = makeLantern(mobile)
     hallLantern.scale.setScalar(0.72)
@@ -639,34 +702,89 @@ function makeHall(mobile = false) {
 
 
 
-function roofProfileGeometry(width: number, depth: number, rise: number, thickness: number) {
-  // Cross-section along depth: low upturned eave at the front, rising to the ridge, mirrored at the back.
-  const half = depth / 2
-  const top: [number, number][] = []
-  const steps = 14
-  for (let i = 0; i <= steps; i += 1) {
-    const t = i / steps // 0 front eave -> 1 ridge
-    const z = half - t * half
-    const curve = Math.pow(1 - t, 1.7)
-    let y = rise * (1 - curve)
-    if (t < 0.22) y += (0.22 - t) * 1.75 // upturned eave tip
-    top.push([z, y])
+// Roof surface height. Base slope from eave (t=0) to ridge, with the front/back eave curling up,
+// plus corner lift (翼角起翘): the eave rises toward both ends so each corner turns up as part of the surface.
+function roofSurfaceY(x: number, z: number, width: number, depth: number, rise: number, lite: boolean) {
+  const hz = depth / 2
+  const hw = width / 2
+  const t = Math.min(1, 1 - Math.abs(z) / hz) // 0 at eave, 1 at ridge line
+  let y = rise * (1 - Math.pow(1 - t, 1.6))
+  if (t < 0.2) y += (0.2 - t) * 1.1
+  const u = Math.min(1, Math.abs(x) / hw)
+  const cornerStart = 0.5
+  const cu = Math.max(0, (u - cornerStart) / (1 - cornerStart))
+  const eaveBand = Math.pow(Math.max(0, 1 - t / 0.62), 1.5)
+  y += (lite ? 0.2 : 0.46) * Math.pow(cu, 1.9) * eaveBand
+  return y
+}
+
+function roofProfileGeometry(width: number, depth: number, rise: number, thickness: number, lite = false) {
+  const hw = width / 2
+  const hz = depth / 2
+  const nx = lite ? 28 : 48
+  const nz = lite ? 18 : 30
+  const pos: number[] = []
+  const uv: number[] = []
+  const idx: number[] = []
+  const H = (x: number, z: number) => roofSurfaceY(x, z, width, depth, rise, lite)
+  const cols = nx + 1
+  const rows = nz + 1
+  // top surface
+  for (let j = 0; j < rows; j += 1) {
+    const z = -hz + (2 * hz * j) / nz
+    for (let i = 0; i < cols; i += 1) {
+      const x = -hw + (2 * hw * i) / nx
+      pos.push(x, H(x, z), z)
+      uv.push(i / nx, j / nz)
+    }
   }
-  const shape = new THREE.Shape()
-  shape.moveTo(top[0][0], top[0][1])
-  for (const [z, y] of top.slice(1)) shape.lineTo(z, y)
-  for (let i = top.length - 2; i >= 0; i -= 1) shape.lineTo(-top[i][0], top[i][1])
-  for (let i = 0; i < top.length; i += 1) shape.lineTo(-top[i][0], top[i][1] - thickness)
-  for (let i = top.length - 2; i >= 0; i -= 1) shape.lineTo(top[i][0], top[i][1] - thickness)
-  shape.closePath()
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false, curveSegments: 4 })
-  // shape x = depth axis, extrusion = width axis
-  geo.rotateY(Math.PI / 2)
-  geo.translate(-width / 2, 0, 0)
+  const bottomOffset = pos.length / 3
+  for (let j = 0; j < rows; j += 1) {
+    const z = -hz + (2 * hz * j) / nz
+    for (let i = 0; i < cols; i += 1) {
+      const x = -hw + (2 * hw * i) / nx
+      pos.push(x, H(x, z) - thickness, z)
+      uv.push(i / nx, j / nz)
+    }
+  }
+  for (let j = 0; j < nz; j += 1) {
+    for (let i = 0; i < nx; i += 1) {
+      const a0 = j * cols + i
+      const b0 = a0 + 1
+      const c0 = a0 + cols
+      const d0 = c0 + 1
+      idx.push(a0, c0, b0, b0, c0, d0)
+      const a1 = bottomOffset + a0
+      const b1 = bottomOffset + b0
+      const c1 = bottomOffset + c0
+      const d1 = bottomOffset + d0
+      idx.push(a1, b1, c1, b1, d1, c1)
+    }
+  }
+  // perimeter skirt
+  const edge: [number, number][] = []
+  for (let i = 0; i <= nx; i += 1) edge.push([i, 0])
+  for (let j = 1; j <= nz; j += 1) edge.push([nx, j])
+  for (let i = nx - 1; i >= 0; i -= 1) edge.push([i, nz])
+  for (let j = nz - 1; j >= 1; j -= 1) edge.push([0, j])
+  for (let e = 0; e < edge.length; e += 1) {
+    const [i0, j0] = edge[e]
+    const [i1, j1] = edge[(e + 1) % edge.length]
+    const t0 = j0 * cols + i0
+    const t1 = j1 * cols + i1
+    const b0 = bottomOffset + t0
+    const b1 = bottomOffset + t1
+    idx.push(t0, t1, b0, t1, b1, b0)
+  }
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  geo.setIndex(idx)
+  geo.computeVertexNormals()
   return geo
 }
 
-function roofTileTexture() {
+function roofTileTexture(lite = false) {
   const canvas = document.createElement('canvas')
   canvas.width = 256
   canvas.height = 256
@@ -687,7 +805,7 @@ function roofTileTexture() {
   }
   const texture = new THREE.CanvasTexture(canvas)
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping
-  texture.repeat.set(6, 3)
+  texture.repeat.set(lite ? 2 : 6, lite ? 2 : 3)
   texture.colorSpace = THREE.SRGBColorSpace
   return texture
 }
@@ -695,7 +813,7 @@ function roofTileTexture() {
 function makeRoof(x: number, y: number, z: number, width: number, depth: number, lite = false) {
   const roof = new THREE.Group()
   roof.position.set(x, y, z)
-  const tileMap = lite ? null : roofTileTexture()
+  const tileMap = roofTileTexture(lite)
   const tile = new THREE.MeshStandardMaterial({
     color: 0x2a384c,
     map: tileMap || undefined,
@@ -707,33 +825,37 @@ function makeRoof(x: number, y: number, z: number, width: number, depth: number,
   const woodTrim = new THREE.MeshStandardMaterial({ color: 0x3a2618, roughness: 0.62 })
   const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.36, metalness: 0.4 })
   const rise = lite ? 0.68 : 1.12
-  const shell = new THREE.Mesh(roofProfileGeometry(width, depth, rise, 0.09), tile)
+  const shell = new THREE.Mesh(roofProfileGeometry(width, depth, rise, 0.09, lite), tile)
   roof.add(shell)
 
-  const ribCount = lite ? 6 : Math.min(16, Math.max(10, Math.round(width / 0.42)))
+  const ribCount = lite ? 7 : Math.min(22, Math.max(12, Math.round(width / 0.32)))
   const half = depth / 2
   for (let i = 0; i < ribCount; i += 1) {
-    const rx = -width * 0.46 + (i * width * 0.92) / Math.max(1, ribCount - 1)
+    const rx = -width * 0.485 + (i * width * 0.97) / Math.max(1, ribCount - 1)
     for (const dir of [1, -1]) {
-      const segs = lite ? 5 : 8
+      const segs = lite ? 6 : 10
       for (let k = 0; k < segs; k += 1) {
-        const t0 = k / segs
-        const t1 = (k + 1) / segs
-        const pt = (t: number) => {
-          const zz = half - t * half
-          let yy = rise * (1 - Math.pow(1 - t, 1.55))
-          if (t < 0.2) yy += (0.2 - t) * 1.6
-          return [zz, yy] as const
-        }
-        const [z0, y0] = pt(t0)
-        const [z1, y1] = pt(t1)
+        const z0 = dir * (half - (k / segs) * half)
+        const z1 = dir * (half - ((k + 1) / segs) * half)
+        const y0 = roofSurfaceY(rx, z0, width, depth, rise, lite)
+        const y1 = roofSurfaceY(rx, z1, width, depth, rise, lite)
         const len = Math.hypot(z1 - z0, y1 - y0)
-        const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, len * 1.02, 6), ribMat)
-        rib.position.set(rx, (y0 + y1) / 2 + 0.03, (dir * (z0 + z1)) / 2)
-        rib.rotation.x = Math.atan2(dir * (z0 - z1), y1 - y0)
+        const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, len * 1.02, 6), ribMat)
+        rib.position.set(rx, (y0 + y1) / 2 + 0.028, (z0 + z1) / 2)
+        rib.rotation.x = Math.atan2(z0 - z1, y1 - y0)
         roof.add(rib)
       }
     }
+  }
+  // Eave-end tile caps (瓦当) along the front eave, following the upturned curve.
+  const capCount = ribCount
+  for (let i = 0; i < capCount; i += 1) {
+    const rx = -width * 0.485 + (i * width * 0.97) / Math.max(1, capCount - 1)
+    const ye = roofSurfaceY(rx, half, width, depth, rise, lite)
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.025, 8), ribMat)
+    cap.rotation.x = Math.PI / 2
+    cap.position.set(rx, ye - 0.005, half + 0.012)
+    roof.add(cap)
   }
 
   const ridge = beveledMesh(width * 0.86, 0.14, 0.22, tile, 0.02)
@@ -748,24 +870,49 @@ function makeRoof(x: number, y: number, z: number, width: number, depth: number,
     knob.position.set((i / 3) * width * 0.38, rise + 0.16, 0)
     roof.add(knob)
   }
-  for (const side of [-1, 1]) {
+  for (const side of lite ? [] : [-1, 1]) {
     const chiwen = beveledMesh(0.16, 0.36, 0.24, tile, 0.02)
     chiwen.position.set(side * width * 0.43, rise + 0.18, 0)
     chiwen.rotation.z = side * -0.28
     roof.add(chiwen)
-    const tip = beveledMesh(0.55, 0.055, 0.36, tile, 0.015)
-    tip.position.set(side * width * 0.5, 0.18, depth * 0.5)
-    tip.rotation.z = side * -0.7
-    tip.rotation.x = -0.32
-    roof.add(tip)
-    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), gold)
-    finial.position.set(side * (width * 0.5 + 0.2), 0.42, depth * 0.5 + 0.05)
-    roof.add(finial)
   }
 
-  const fascia = beveledMesh(width * 1.0, 0.08, 0.07, woodTrim, 0.012)
-  fascia.position.set(0, -0.06, depth * 0.5 + 0.02)
-  roof.add(fascia)
+  // 檐口板 follows the eave line, rising with the upturned corners.
+  const fasciaSegs = lite ? 12 : 28
+  for (let i = 0; i < fasciaSegs; i += 1) {
+    const xa = -width * 0.5 + (i * width) / fasciaSegs
+    const xb = xa + width / fasciaSegs
+    const ya = roofSurfaceY(xa, half, width, depth, rise, lite) - 0.13
+    const yb = roofSurfaceY(xb, half, width, depth, rise, lite) - 0.13
+    const seg = beveledMesh(Math.hypot(xb - xa, yb - ya) * 1.04, 0.07, 0.06, woodTrim, 0.008)
+    seg.position.set((xa + xb) / 2, (ya + yb) / 2, half + 0.02)
+    seg.rotation.z = Math.atan2(yb - ya, xb - xa)
+    roof.add(seg)
+  }
+  // 角脊 hip ridges from the ridge ends out toward the upturned corners.
+  if (!lite) {
+    const hipMat = new THREE.MeshStandardMaterial({ color: 0x1e2938, roughness: 0.5 })
+    for (const sx of [-1, 1]) {
+      for (const sz of [1, -1]) {
+        const steps = 8
+        for (let k = 0; k < steps; k += 1) {
+          const f0 = 0.86 + (0.14 * k) / steps
+          const f1 = 0.86 + (0.14 * (k + 1)) / steps
+          const g0 = k / steps
+          const g1 = (k + 1) / steps
+          const p0 = new THREE.Vector3(sx * f0 * (width / 2), 0, sz * (0.02 + 0.98 * g0) * half)
+          const p1 = new THREE.Vector3(sx * f1 * (width / 2), 0, sz * (0.02 + 0.98 * g1) * half)
+          p0.y = roofSurfaceY(p0.x, p0.z, width, depth, rise, lite) + 0.05
+          p1.y = roofSurfaceY(p1.x, p1.z, width, depth, rise, lite) + 0.05
+          const len = p0.distanceTo(p1)
+          const hip = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, len * 1.05, 6), hipMat)
+          hip.position.copy(p0).add(p1).multiplyScalar(0.5)
+          hip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize())
+          roof.add(hip)
+        }
+      }
+    }
+  }
   if (!lite) {
     const rafterCount = Math.min(13, Math.round(width / 0.48))
     for (let i = 0; i < rafterCount; i += 1) {
@@ -779,26 +926,6 @@ function makeRoof(x: number, y: number, z: number, width: number, depth: number,
 }
 
 
-
-function mobileRibCount(width: number) {
-  return Math.max(8, Math.round(width / 0.34))
-}
-
-function makeEaveTips(width: number, y: number, z: number) {
-  const group = new THREE.Group()
-  const mat = new THREE.MeshStandardMaterial({ color: 0x1a2434, roughness: 0.48 })
-  const gold = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.34, metalness: 0.42 })
-  for (const side of [-1, 1]) {
-    const tip = beveledMesh(0.55, 0.045, 0.34, mat, 0.015)
-    tip.position.set(side * width * 0.48, y + 0.08, z)
-    tip.rotation.z = side * -0.65
-    tip.rotation.x = -0.2
-    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), gold)
-    finial.position.set(side * width * 0.52, y + 0.24, z + 0.04)
-    group.add(tip, finial)
-  }
-  return group
-}
 
 function makePaifang(_mobile = false) {
   // Intentionally empty: a near-camera gate beam was reading as a bright orange bar
@@ -933,23 +1060,37 @@ function makeAltar(mobile = false) {
   burner.scale.setScalar(mobile ? 0.55 : 0.95)
   burner.position.set(0.32, 0.48, 0.9)
   group.add(burner)
-  const puffCount = mobile ? 3 : 6
-  for (let i = 0; i < puffCount; i += 1) {
-    const puff = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.18, 0.22),
-      new THREE.MeshBasicMaterial({
-        map: cloudTexture(),
-        transparent: true,
-        opacity: 0.28,
-        depthWrite: false,
-        color: 0xd8c8a8,
-      }),
-    )
-    puff.position.set(0.32, 1.05, 0.9)
-    puff.userData.baseX = 0.32
-    puff.userData.baseY = 1.05
-    group.add(puff)
-    smoke.push(puff)
+  // Thin wisps rising from the three glowing incense tips.
+  const bs = mobile ? 0.55 : 0.95
+  const tipY = 0.48 + 0.635 * bs
+  const wispTex = wispTexture()
+  const streams = 3
+  const perStream = mobile ? 6 : 8
+  for (let sIdx = 0; sIdx < streams; sIdx += 1) {
+    const [sx, sz] = ([[-0.035, 0.01], [0.0, -0.015], [0.035, 0.008]] as const)[sIdx]
+    for (let j = 0; j < perStream; j += 1) {
+      const puff = new THREE.Mesh(
+        new THREE.PlaneGeometry(1, 1),
+        new THREE.MeshBasicMaterial({
+          map: wispTex,
+          transparent: true,
+          opacity: 0.3,
+          depthWrite: false,
+          color: 0xe6e2da,
+        }),
+      )
+      puff.userData.baseX = 0.32 + sx * bs
+      puff.userData.baseY = tipY
+      puff.userData.baseZ = 0.9 + sz * bs
+      puff.userData.seed = sIdx * 2.3 + j * 0.35
+      puff.userData.phase0 = (j + sIdx * 0.37) / perStream
+      puff.userData.rise = mobile ? 0.42 : 0.62
+      puff.userData.size = mobile ? 0.07 : 0.09
+      puff.userData.peak = mobile ? 0.55 : 0.42
+      puff.renderOrder = 5
+      group.add(puff)
+      smoke.push(puff)
+    }
   }
 
   const lotTable = beveledMesh(0.7, 0.1, 0.55, wood, 0.025)
@@ -983,6 +1124,18 @@ function makeAltar(mobile = false) {
   const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.205, 0.05, 16), gold)
   foot.position.y = 0.03
   cylinder.add(foot)
+  // Flared mouth rim and a second slim gold line, lacquer highlight stripe.
+  const mouth = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.148, 0.05, mobile ? 14 : 22), lacquer)
+  mouth.position.y = 0.755
+  cylinder.add(mouth)
+  const mouthRim = new THREE.Mesh(new THREE.TorusGeometry(0.166, 0.012, 8, 22), gold)
+  mouthRim.rotation.x = Math.PI / 2
+  mouthRim.position.y = 0.78
+  cylinder.add(mouthRim)
+  const lowBand = new THREE.Mesh(new THREE.TorusGeometry(0.166, 0.007, 6, 22), gold)
+  lowBand.rotation.x = Math.PI / 2
+  lowBand.position.y = 0.16
+  cylinder.add(lowBand)
 
   // 籤 / 筒 label on the lacquer face
   const labelCanvas = document.createElement('canvas')
@@ -1064,12 +1217,54 @@ function makeAltar(mobile = false) {
     group.add(candle.light)
   }
 
-  return { group, cylinder, hit, risingStick, smoke, flames, candleLights, sticks, lotTable, lotLeg, burner }
+  return { group, cylinder, hit, risingStick, smoke, embers: burner.userData.embers, emberHalos: burner.userData.emberHalos, emberLight: burner.userData.emberLight, flames, candleLights, sticks, lotTable, lotLeg, burner }
 }
 
 
+function emberHaloTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 64
+  canvas.height = 64
+  const ctx = canvas.getContext('2d')!
+  const g = ctx.createRadialGradient(32, 32, 1, 32, 32, 31)
+  g.addColorStop(0, 'rgba(255, 220, 150, 0.95)')
+  g.addColorStop(0.25, 'rgba(255, 140, 50, 0.55)')
+  g.addColorStop(1, 'rgba(255, 90, 20, 0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, 64, 64)
+  return new THREE.CanvasTexture(canvas)
+}
+
+// Soft curling wisp: narrow bright core fading to transparent edges, broken by faint noise.
+function wispTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 64
+  canvas.height = 96
+  const ctx = canvas.getContext('2d')!
+  const img = ctx.createImageData(64, 96)
+  for (let y = 0; y < 96; y += 1) {
+    for (let x = 0; x < 64; x += 1) {
+      const v = y / 95
+      const cx = 32 + Math.sin(v * 6.0) * 7
+      const dx = (x - cx) / (7 + v * 9)
+      const dy = (v - 0.5) / 0.5
+      let a = Math.exp(-dx * dx * 1.6) * Math.exp(-dy * dy * 2.2)
+      a *= 0.8 + 0.2 * Math.sin(x * 0.9 + y * 0.5) * Math.sin(y * 0.37 - x * 0.3)
+      const i = (y * 64 + x) * 4
+      img.data[i] = 255
+      img.data[i + 1] = 255
+      img.data[i + 2] = 255
+      img.data[i + 3] = Math.round(Math.max(0, Math.min(1, a)) * 255)
+    }
+  }
+  ctx.putImageData(img, 0, 0)
+  return new THREE.CanvasTexture(canvas)
+}
+
 function makeBurner() {
   const burner = new THREE.Group()
+  const embers: THREE.Mesh[] = []
+  const halos: THREE.Sprite[] = []
   const bronze = new THREE.MeshStandardMaterial({
     color: 0xd4a040,
     roughness: 0.36,
@@ -1096,12 +1291,12 @@ function makeBurner() {
   // Open bowl via lathe: up the outside, over the rim, down the inside to ash — hollow mouth, no lid.
   const bowlPoints = [
     new THREE.Vector2(0.0, 0.0),
-    new THREE.Vector2(0.1, 0.01),
-    new THREE.Vector2(0.15, 0.06),
-    new THREE.Vector2(0.175, 0.16),
-    new THREE.Vector2(0.18, 0.24),
-    new THREE.Vector2(0.22, 0.28), // outer rim flare
-    new THREE.Vector2(0.235, 0.3),
+    new THREE.Vector2(0.09, 0.01),
+    new THREE.Vector2(0.14, 0.05),
+    new THREE.Vector2(0.185, 0.13),
+    new THREE.Vector2(0.19, 0.22),
+    new THREE.Vector2(0.185, 0.27),
+    new THREE.Vector2(0.2, 0.295), // rim lip
     new THREE.Vector2(0.2, 0.31), // rim top
     new THREE.Vector2(0.155, 0.29), // turn into mouth
     new THREE.Vector2(0.135, 0.2),
@@ -1112,24 +1307,29 @@ function makeBurner() {
   bowl.position.y = 0.12
   burner.add(bowl)
 
-  const lip = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.014, 8, 28), gold)
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.012, 8, 28), gold)
   lip.rotation.x = Math.PI / 2
-  lip.position.y = 0.42
+  lip.position.y = 0.425
+  // Relief band around the belly (弦纹).
+  const belly = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.007, 6, 28), bronzeDark)
+  belly.rotation.x = Math.PI / 2
+  belly.position.y = 0.31
+  burner.add(belly)
   burner.add(lip)
 
   const ash = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 16), ashMat)
   ash.position.y = 0.24
   burner.add(ash)
 
-  // Side ears outside the bowl
+  // 立耳: upright rectangular ears rising from the rim, the classic 香炉 silhouette.
   for (const side of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 8, 14, Math.PI), bronze)
-    ear.rotation.y = Math.PI / 2
-    ear.position.set(side * 0.22, 0.34, 0)
+    const ear = beveledMesh(0.035, 0.13, 0.075, bronze, 0.008)
+    ear.position.set(side * 0.175, 0.48, 0)
+    ear.rotation.z = side * -0.08
     burner.add(ear)
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 8), gold)
-    cap.position.set(side * 0.22, 0.4, 0)
-    burner.add(cap)
+    const earHole = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.006, 6, 12), gold)
+    earHole.position.set(side * 0.178, 0.495, 0.04)
+    burner.add(earHole)
   }
 
   for (const [x, z] of [
@@ -1143,18 +1343,47 @@ function makeBurner() {
     )
     stick.position.set(x, 0.44, z)
     burner.add(stick)
-    const tip = new THREE.Mesh(
-      new THREE.SphereGeometry(0.011, 6, 6),
+    // Short grey ash section just under the ember.
+    const ashTip = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.0085, 0.008, 0.035, 6),
+      new THREE.MeshStandardMaterial({ color: 0x8a8680, roughness: 0.9 }),
+    )
+    ashTip.position.set(x, 0.6, z)
+    burner.add(ashTip)
+    const ember = new THREE.Mesh(
+      new THREE.SphereGeometry(0.0085, 8, 8),
       new THREE.MeshStandardMaterial({
-        color: 0xd03028,
-        emissive: 0x501010,
-        emissiveIntensity: 0.4,
-        roughness: 0.45,
+        color: 0xff5a1e,
+        emissive: 0xff4a10,
+        emissiveIntensity: 2.2,
+        roughness: 0.5,
       }),
     )
-    tip.position.set(x, 0.62, z)
-    burner.add(tip)
+    ember.position.set(x, 0.623, z)
+    burner.add(ember)
+    embers.push(ember)
+    const halo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: emberHaloTexture(),
+        color: 0xffa040,
+        transparent: true,
+        opacity: 0.6,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    )
+    halo.position.set(x, 0.623, z + 0.004)
+    halo.scale.setScalar(0.07)
+    halo.userData.base = 0.07
+    burner.add(halo)
+    halos.push(halo)
   }
+  const emberLight = new THREE.PointLight(0xff7a30, 0.25, 0.9, 2)
+  emberLight.position.set(0, 0.66, 0.02)
+  burner.add(emberLight)
+  burner.userData.embers = embers
+  burner.userData.emberHalos = halos
+  burner.userData.emberLight = emberLight
   return burner
 }
 
