@@ -133,8 +133,9 @@ const smooth01 = (a: number, b: number, x: number) => {
 }
 function strandPoint(d: Record<string, number>, u: number, time: number, still: boolean, out: THREE.Vector3) {
   const t = still ? 1.7 : time
-  const bend = smooth01(0.25, 1.0, u)
-  const wob = (Math.sin(u * 7.0 - t * 0.9 + d.seed) * 0.6 + Math.sin(u * 12.5 - t * 0.55 + d.seed * 2.3) * 0.4) * d.k * 0.011 * bend
+  const bend = smooth01(0.3, 1.0, u)
+  // travelling wave moving up the thread, so the thin root sways gently instead of standing still
+  const wob = (Math.sin(u * 9.0 - t * 2.6 + d.seed) * 0.65 + Math.sin(u * 14.0 - t * 1.9 + d.seed * 2.3) * 0.35) * d.k * 0.013 * bend
   const x = d.baseX + (d.centerX - d.baseX) * 0.8 * bend + wob
   const z = d.baseZ + (d.centerZ - d.baseZ) * 0.6 * bend
   out.set(x, d.baseY + u * d.len, z)
@@ -198,10 +199,15 @@ function updateStrand(mesh: THREE.Mesh, time: number, still: boolean) {
   alpha.needsUpdate = true
 }
 function plumeCenter(d: Record<string, number>, v: number, time: number, still: boolean, out: THREE.Vector3) {
-  const t = still ? 2.3 : time
-  const drift = d.drift * d.H * Math.pow(v, 1.5)
+  const t = still ? 0.8 : time
+  // slow lean to one side that breathes a little over several seconds
+  const lean = still ? 1 : 0.8 + 0.3 * Math.sin(t * 0.23)
+  const drift = d.drift * lean * d.H * Math.pow(v, 1.5)
+  // bends are travelling waves moving upward (phase speed ~0.3 of the plume height per second),
+  // growing with height; the base stays pinned above the embers
   const curl =
-    (Math.sin(v * 6.2 - t * 0.42) * 0.6 + Math.sin(v * 10.7 - t * 0.27 + 1.9) * 0.4) * d.H * 0.13 * smooth01(0.05, 0.8, v)
+    (Math.sin(v * 3.4 - t * 1.35) * 0.85 + Math.sin(v * 5.6 - t * 2.1 + 1.4) * 0.25) *
+    d.H * 0.17 * smooth01(0.05, 0.4, v)
   out.set(d.centerX + drift + curl, d.centerY + d.y0 + v * d.H, d.centerZ)
   return out
 }
@@ -235,7 +241,10 @@ function updatePlume(mesh: THREE.Mesh, time: number, still: boolean, camera: THR
       px = -px
       py = -py
     }
-    const w = d.H * (0.04 + 0.26 * Math.pow(v, 1.05))
+    // width swells and narrows in bulges that travel upward with the smoke
+    const tt = still ? 0 : time
+    const swell = still ? 1 : 1 + 0.2 * Math.sin(v * 7.2 - tt * 2.2 + 0.8) * smooth01(0.1, 0.6, v)
+    const w = d.H * (0.04 + 0.26 * Math.pow(v, 1.05)) * swell
     for (let c = 0; c < cols; c += 1) {
       const o = PLUME_COLS[c] * w
       pos.setXYZ(i * cols + c, _sp.x + px * o, _sp.y + py * o, _sp.z)
@@ -1263,12 +1272,12 @@ function makeAltar(mobile = false) {
         '  float v = vSV.y;\n' +
         '  float t = uTime;\n' +
         // noise flows upward with the smoke (sampled lower as time passes)
-        '  vec2 q = vec2(sd * 1.3, v * 4.2 - t * 0.16);\n' +
+        '  vec2 q = vec2(sd * 1.3 + 0.25 * sin(t * 0.5 + v * 3.0), v * 4.2 - t * 1.15);\n' +
         '  float warp = fbm(q * 0.8 + vec2(3.1, 1.7)) - 0.5;\n' +
         '  float n = fbm(q + vec2(warp * 1.6, 0.0));\n' +
-        '  float n2 = fbm(q * 1.9 + vec2(7.3, -t * 0.05));\n' +
+        '  float n2 = fbm(q * 1.9 + vec2(7.3, -t * 0.4));\n' +
         // centre line wanders inside the strip more as the smoke rises
-        '  float c = (n2 - 0.5) * 1.1 * smoothstep(0.05, 0.7, v);\n' +
+        '  float c = (n2 - 0.5) * 0.55 * smoothstep(0.05, 0.7, v);\n' +
         '  float x = sd - c;\n' +
         '  float dens = exp(-x * x * mix(9.0, 2.2, smoothstep(0.0, 0.9, v)));\n' +
         '  float loose = smoothstep(0.15, 0.85, v);\n' +
