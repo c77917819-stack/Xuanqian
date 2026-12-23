@@ -1,0 +1,209 @@
+02:16:27 | INFO: Data are loaded, start creating Blender stuff
+02:16:27 | INFO: Blender create Mesh node Mesh.012
+02:16:27 | INFO: glTF import finished in 0.06s
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+02:16:28 | INFO: Starting glTF 2.0 export
+02:16:28 | INFO: Extracting primitive: Mesh.012
+02:16:28 | INFO: Primitives created: 0
+02:16:28 | WARNING: Mesh 'Mesh.012' has no primitives and will be omitted.
+02:16:28 | INFO: Extracting primitive: daojin
+02:16:28 | INFO: Primitives created: 1
+02:16:28 | INFO: Extracting primitive: Cylinder
+02:16:28 | INFO: Primitives created: 1
+02:16:28 | INFO: Extracting primitive: Sphere
+02:16:28 | INFO: Primitives created: 1
+02:16:28 | INFO: Extracting primitive: Sphere.001
+02:16:28 | INFO: Primitives created: 1
+02:16:28 | INFO: Extracting primitive: Sphere.002
+02:16:28 | INFO: Primitives created: 1
+02:16:28 | INFO: Extracting primitive: Sphere.003
+02:16:28 | INFO: Primitives created: 1
+02:16:28 | INFO: Extracting primitive: robe_body
+02:16:28 | INFO: Primitives created: 1
+02:16:28 | INFO: Extracting primitive: colAc
+02:16:28 | INFO: Primitives created: 1
+02:16:28 | INFO: Extracting primitive: colBc
+02:16:28 | INFO: Primitives created: 1
+02:16:28 | INFO: Extracting primitive: sl_L
+02:16:28 | INFO: Primitives created: 1
+02:16:28 | INFO: Extracting primitive: sl_R
+02:16:28 | INFO: Primitives created: 1
+02:16:28 | INFO: Extracting primitive: Torus
+02:16:28 | INFO: Primitives created: 1
+02:16:28 | INFO: Finished glTF 2.0 export in 0.07099676132202148 s
+
+EXPORTED /workspace/xuanqian-local/wt-priest/public/priest-anime/male.glb 785348
+02:16:28 | INFO: Data are loaded, start creating Blender stuff
+02:16:28 | INFO: Blender create Mesh node Mesh.012
+02:16:28 | INFO: glTF import finished in 0.06s
+02:16:28 | INFO: Starting glTF 2.0 export
+02:16:28 | INFO: Extracting primitive: Mesh.012
+02:16:28 | INFO: Primitives created: 0
+02:16:28 | WARNING: Mesh 'Mesh.012' has no primitives and will be omitted.
+02:16:28 | INFO: Extracting primitive: daojin
+02:16:28 | INFO: Primitives created: 1
+02:16:28 | INFO: Extracting primitive: Cylinder
+02:16:28 | INFO: Primitives created: 1
+02:16:28 | INFO: Extracting primitive: Sphere
+02:16:28 | INFO: Primitives created: 1
+02:16:28 | INFO: Extracting primitive: Sphere.001
+02:16:29 | INFO: Primitives created: 1
+02:16:29 | INFO: Extracting primitive: Sphere.002
+02:16:29 | INFO: Primitives created: 1
+02:16:29 | INFO: Extracting primitive: Sphere.003
+02:16:29 | INFO: Primitives created: 1
+02:16:29 | INFO: Extracting primitive: Sphere.004
+02:16:29 | INFO: Primitives created: 1
+02:16:29 | INFO: Extracting primitive: robe_body
+02:16:29 | INFO: Primitives created: 1
+02:16:29 | INFO: Extracting primitive: colAc.001
+02:16:29 | INFO: Primitives created: 1
+02:16:29 | INFO: Extracting primitive: colBc.001
+02:16:29 | INFO: Primitives created: 1
+02:16:29 | INFO: Extracting primitive: sl_L
+02:16:29 | INFO: Primitives created: 1
+02:16:29 | INFO: Extracting primitive: sl_R
+02:16:29 | INFO: Primitives created: 1
+02:16:29 | INFO: Extracting primitive: Torus
+02:16:29 | INFO: Primitives created: 1
+02:16:29 | INFO: Finished glTF 2.0 export in 0.06536650657653809 s
+
+EXPORTED /workspace/xuanqian-local/wt-priest/public/priest-anime/female.glb 809952
+02:16:29 | INFO: Data are loaded, start creating Blender stuff
+02:16:29 | INFO: Blender create Mesh node daojin
+02:16:29 | INFO: Blender create Mesh node Cylinder
+02:16:29 | INFO: Blender create Mesh node Sphere
+02:16:29 | INFO: Blender create Mesh node Sphere.001
+02:16:29 | INFO: Blender create Mesh node Sphere.002
+02:16:29 | INFO: Blender create Mesh node Sphere.003
+02:16:29 | INFO: Blender create Mesh node robe_body
+02:16:29 | INFO: Blender create Mesh node colAc
+02:16:29 | INFO: Blender create Mesh node colBc
+02:16:29 | INFO: Blender create Mesh node sl_L
+02:16:29 | INFO: Blender create Mesh node sl_R
+02:16:29 | INFO: Blender create Mesh node Torus
+02:16:29 | INFO: glTF import finished in 0.06s
+Blender 4.3.2
+Fra:1 Mem:66.36M (Peak 68.53M) | Time:00:01.70 | Rendering 1 / 64 samples
+Fra:1 Mem:66.36M (Peak 68.53M) | Time:00:04.55 | Rendering 25 / 64 samples
+Fra:1 Mem:66.36M (Peak 68.53M) | Time:00:07.59 | Rendering 50 / 64 samples
+Fra:1 Mem:66.36M (Peak 68.53M) | Time:00:09.30 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/v4-front.png'
+Time: 00:09.52 (Saving: 00:00.20)
+
+RENDER /workspace/xq-priest-refine/anime/v4-front.png
+02:16:38 | INFO: Data are loaded, start creating Blender stuff
+02:16:38 | INFO: Blender create Mesh node daojin
+02:16:38 | INFO: Blender create Mesh node Cylinder
+02:16:38 | INFO: Blender create Mesh node Sphere
+02:16:38 | INFO: Blender create Mesh node Sphere.001
+02:16:38 | INFO: Blender create Mesh node Sphere.002
+02:16:38 | INFO: Blender create Mesh node Sphere.003
+02:16:38 | INFO: Blender create Mesh node robe_body
+02:16:38 | INFO: Blender create Mesh node colAc
+02:16:38 | INFO: Blender create Mesh node colBc
+02:16:38 | INFO: Blender create Mesh node sl_L
+02:16:38 | INFO: Blender create Mesh node sl_R
+02:16:38 | INFO: Blender create Mesh node Torus
+02:16:38 | INFO: glTF import finished in 0.06s
+Fra:1 Mem:66.36M (Peak 68.60M) | Time:00:00.84 | Rendering 1 / 64 samples
+Fra:1 Mem:66.36M (Peak 68.60M) | Time:00:04.24 | Rendering 25 / 64 samples
+Fra:1 Mem:66.36M (Peak 68.60M) | Time:00:07.74 | Rendering 50 / 64 samples
+Fra:1 Mem:66.36M (Peak 68.60M) | Time:00:09.69 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/v4-bust.png'
+Time: 00:09.78 (Saving: 00:00.06)
+
+RENDER /workspace/xq-priest-refine/anime/v4-bust.png
+02:16:48 | INFO: Data are loaded, start creating Blender stuff
+02:16:48 | INFO: Blender create Mesh node daojin
+02:16:48 | INFO: Blender create Mesh node Cylinder
+02:16:48 | INFO: Blender create Mesh node Sphere
+02:16:48 | INFO: Blender create Mesh node Sphere.001
+02:16:48 | INFO: Blender create Mesh node Sphere.002
+02:16:48 | INFO: Blender create Mesh node Sphere.003
+02:16:48 | INFO: Blender create Mesh node robe_body
+02:16:48 | INFO: Blender create Mesh node colAc
+02:16:48 | INFO: Blender create Mesh node colBc
+02:16:48 | INFO: Blender create Mesh node sl_L
+02:16:48 | INFO: Blender create Mesh node sl_R
+02:16:48 | INFO: Blender create Mesh node Torus
+02:16:48 | INFO: glTF import finished in 0.05s
+Fra:1 Mem:66.36M (Peak 68.60M) | Time:00:00.66 | Rendering 1 / 64 samples
+Fra:1 Mem:66.36M (Peak 68.60M) | Time:00:03.42 | Rendering 25 / 64 samples
+Fra:1 Mem:66.36M (Peak 68.60M) | Time:00:06.20 | Rendering 50 / 64 samples
+Fra:1 Mem:66.36M (Peak 68.60M) | Time:00:07.78 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/v4-close.png'
+Time: 00:07.87 (Saving: 00:00.07)
+
+RENDER /workspace/xq-priest-refine/anime/v4-close.png
+02:16:56 | INFO: Data are loaded, start creating Blender stuff
+02:16:56 | INFO: Blender create Mesh node daojin
+02:16:56 | INFO: Blender create Mesh node Cylinder
+02:16:56 | INFO: Blender create Mesh node Sphere
+02:16:56 | INFO: Blender create Mesh node Sphere.001
+02:16:56 | INFO: Blender create Mesh node Sphere.002
+02:16:56 | INFO: Blender create Mesh node Sphere.003
+02:16:56 | INFO: Blender create Mesh node robe_body
+02:16:56 | INFO: Blender create Mesh node colAc
+02:16:56 | INFO: Blender create Mesh node colBc
+02:16:56 | INFO: Blender create Mesh node sl_L
+02:16:56 | INFO: Blender create Mesh node sl_R
+02:16:56 | INFO: Blender create Mesh node Torus
+02:16:56 | INFO: glTF import finished in 0.06s
+Fra:1 Mem:66.36M (Peak 66.36M) | Time:00:00.96 | Rendering 1 / 64 samples
+Fra:1 Mem:66.36M (Peak 66.36M) | Time:00:03.51 | Rendering 25 / 64 samples
+Fra:1 Mem:66.36M (Peak 66.36M) | Time:00:06.16 | Rendering 50 / 64 samples
+Fra:1 Mem:66.36M (Peak 66.36M) | Time:00:07.57 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/v4-side.png'
+Time: 00:07.66 (Saving: 00:00.06)
+
+RENDER /workspace/xq-priest-refine/anime/v4-side.png
+02:17:04 | INFO: Data are loaded, start creating Blender stuff
+02:17:04 | INFO: Blender create Mesh node daojin
+02:17:04 | INFO: Blender create Mesh node Cylinder
+02:17:04 | INFO: Blender create Mesh node Sphere
+02:17:04 | INFO: Blender create Mesh node Sphere.001
+02:17:04 | INFO: Blender create Mesh node Sphere.002
+02:17:04 | INFO: Blender create Mesh node Sphere.003
+02:17:04 | INFO: Blender create Mesh node Sphere.004
+02:17:04 | INFO: Blender create Mesh node robe_body
+02:17:04 | INFO: Blender create Mesh node colAc.001
+02:17:04 | INFO: Blender create Mesh node colBc.001
+02:17:04 | INFO: Blender create Mesh node sl_L
+02:17:04 | INFO: Blender create Mesh node sl_R
+02:17:04 | INFO: Blender create Mesh node Torus
+02:17:04 | INFO: glTF import finished in 0.06s
+Fra:1 Mem:66.77M (Peak 69.06M) | Time:00:00.68 | Rendering 1 / 64 samples
+Fra:1 Mem:66.77M (Peak 69.06M) | Time:00:03.28 | Rendering 25 / 64 samples
+Fra:1 Mem:66.77M (Peak 69.06M) | Time:00:05.96 | Rendering 50 / 64 samples
+Fra:1 Mem:66.77M (Peak 69.06M) | Time:00:07.45 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/v4-female-close.png'
+Time: 00:07.53 (Saving: 00:00.06)
+
+RENDER /workspace/xq-priest-refine/anime/v4-female-close.png
+02:17:11 | INFO: Data are loaded, start creating Blender stuff
+02:17:11 | INFO: Blender create Mesh node daojin
+02:17:11 | INFO: Blender create Mesh node Cylinder
+02:17:11 | INFO: Blender create Mesh node Sphere
+02:17:11 | INFO: Blender create Mesh node Sphere.001
+02:17:11 | INFO: Blender create Mesh node Sphere.002
+02:17:11 | INFO: Blender create Mesh node Sphere.003
+02:17:11 | INFO: Blender create Mesh node Sphere.004
+02:17:11 | INFO: Blender create Mesh node robe_body
+02:17:11 | INFO: Blender create Mesh node colAc.001
+02:17:11 | INFO: Blender create Mesh node colBc.001
+02:17:11 | INFO: Blender create Mesh node sl_L
+02:17:11 | INFO: Blender create Mesh node sl_R
+02:17:11 | INFO: Blender create Mesh node Torus
+02:17:11 | INFO: glTF import finished in 0.06s
+Fra:1 Mem:66.77M (Peak 69.07M) | Time:00:00.78 | Rendering 1 / 64 samples
+Fra:1 Mem:66.77M (Peak 69.07M) | Time:00:03.69 | Rendering 25 / 64 samples
+Fra:1 Mem:66.77M (Peak 69.07M) | Time:00:06.72 | Rendering 50 / 64 samples
+Fra:1 Mem:66.77M (Peak 69.07M) | Time:00:08.38 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/v4-female-front.png'
+Time: 00:08.47 (Saving: 00:00.06)
+
+RENDER /workspace/xq-priest-refine/anime/v4-female-front.png
+DONE v4
+
+Blender quit

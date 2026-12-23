@@ -1,0 +1,81 @@
+02:56:45 | INFO: Data are loaded, start creating Blender stuff
+02:56:45 | INFO: Blender create Mesh node Face.baked
+02:56:45 | INFO: Blender create Mesh node Body.baked
+02:56:45 | INFO: Blender create Mesh node Hair001.baked
+02:56:45 | INFO: glTF import finished in 0.15s
+Blender 4.3.2
+Fra:1 Mem:211.94M (Peak 230.10M) | Time:00:07.31 | Rendering 1 / 64 samples
+Fra:1 Mem:211.94M (Peak 230.10M) | Time:00:33.26 | Rendering 25 / 64 samples
+Fra:1 Mem:211.94M (Peak 230.10M) | Time:01:01.20 | Rendering 50 / 64 samples
+Fra:1 Mem:211.94M (Peak 230.10M) | Time:01:16.56 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/v6/v6b_female/v6b-female-front.png'
+Time: 01:16.79 (Saving: 00:00.20)
+
+Fra:1 Mem:212.45M (Peak 228.34M) | Time:00:06.31 | Rendering 1 / 64 samples
+Fra:1 Mem:212.45M (Peak 228.34M) | Time:00:42.55 | Rendering 25 / 64 samples
+Fra:1 Mem:212.45M (Peak 228.34M) | Time:01:16.93 | Rendering 50 / 64 samples
+Fra:1 Mem:212.45M (Peak 228.34M) | Time:01:35.84 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/v6/v6b_female/v6b-female-side.png'
+Time: 01:35.91 (Saving: 00:00.05)
+
+Fra:1 Mem:210.35M (Peak 226.24M) | Time:00:05.83 | Rendering 1 / 64 samples
+Fra:1 Mem:210.35M (Peak 226.24M) | Time:00:34.03 | Rendering 25 / 64 samples
+Fra:1 Mem:210.35M (Peak 226.24M) | Time:01:04.63 | Rendering 50 / 64 samples
+Fra:1 Mem:210.35M (Peak 226.24M) | Time:01:21.13 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/v6/v6b_female/v6b-female-bust.png'
+Time: 01:21.20 (Saving: 00:00.04)
+
+Fra:1 Mem:208.21M (Peak 224.10M) | Time:00:06.04 | Rendering 1 / 64 samples
+Fra:1 Mem:208.21M (Peak 224.10M) | Time:00:31.78 | Rendering 25 / 64 samples
+Fra:1 Mem:208.21M (Peak 224.10M) | Time:01:00.02 | Rendering 50 / 64 samples
+Fra:1 Mem:208.21M (Peak 224.10M) | Time:01:15.53 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/v6/v6b_female/v6b-female-close.png'
+Time: 01:15.58 (Saving: 00:00.03)
+
+Fra:1 Mem:208.21M (Peak 224.10M) | Time:00:06.12 | Rendering 1 / 64 samples
+Fra:1 Mem:208.21M (Peak 224.10M) | Time:00:34.60 | Rendering 25 / 64 samples
+Fra:1 Mem:208.21M (Peak 224.10M) | Time:01:04.00 | Rendering 50 / 64 samples
+Fra:1 Mem:208.21M (Peak 224.10M) | Time:01:19.65 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/v6/v6b_female/v6b-female-close-34.png'
+Time: 01:19.71 (Saving: 00:00.04)
+
+LM sh 1.3005433082580566 neck 1.3427637815475464 hips 0.9350318908691406 handL (-0.2536882758140564, 0.014317341148853302, 0.8930581212043762)
+DJ hc_y 0.03372526913881302 front 1.5466535634464689 side 1.475246233145396 back 1.401902370320426 brow_top 1.5328150987625122
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+03:03:38 | INFO: Starting glTF 2.0 export
+03:03:38 | INFO: Extracting primitive: Body.baked.001
+03:03:38 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+03:03:38 | INFO: Primitives created: 2
+03:03:38 | INFO: Extracting primitive: Face.baked.001
+03:03:38 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+03:03:38 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+03:03:38 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+03:03:38 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+03:03:38 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+03:03:38 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+03:03:38 | INFO: Primitives created: 9
+03:03:38 | INFO: Extracting primitive: Robe.001
+03:03:38 | INFO: Primitives created: 1
+03:03:38 | INFO: Extracting primitive: SleeveL.001
+03:03:38 | INFO: Primitives created: 1
+03:03:38 | INFO: Extracting primitive: SleeveR.001
+03:03:38 | INFO: Primitives created: 1
+03:03:38 | INFO: Extracting primitive: Collar1.001
+03:03:38 | INFO: Primitives created: 1
+03:03:38 | INFO: Extracting primitive: Collar-1.001
+03:03:38 | INFO: Primitives created: 1
+03:03:38 | INFO: Extracting primitive: Sash.001
+03:03:38 | INFO: Primitives created: 1
+03:03:38 | INFO: Extracting primitive: Knot
+03:03:38 | INFO: Primitives created: 1
+03:03:38 | INFO: Extracting primitive: SashEnd-1.001
+03:03:38 | INFO: Primitives created: 1
+03:03:38 | INFO: Extracting primitive: SashEnd1.001
+03:03:38 | INFO: Primitives created: 1
+03:03:38 | INFO: Extracting primitive: Daojin.001
+03:03:38 | INFO: Primitives created: 2
+03:03:39 | INFO: Finished glTF 2.0 export in 0.21075725555419922 s
+
+DONE
+
+Blender quit

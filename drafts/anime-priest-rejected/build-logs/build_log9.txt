@@ -1,0 +1,184 @@
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+01:24:12 | INFO: Starting glTF 2.0 export
+01:24:12 | INFO: Extracting primitive: mhead
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Circle
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Cube
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Circle.001
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Cube.001
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Icosphere
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Torus
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Sphere
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Sphere.001
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Sphere.002
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Sphere.003
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Sphere.004
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Sphere.005
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Sphere.006
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: mdao
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Cylinder
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Sphere.007
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Cylinder.001
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: mbody
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: mcolAc
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: mcolBc
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: mslL
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Sphere.008
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Cylinder.002
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Cylinder.003
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Cylinder.004
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Cylinder.005
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Cylinder.006
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: mslR
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Sphere.009
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Cylinder.007
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Cylinder.008
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Cylinder.009
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Cylinder.010
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Cylinder.011
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Extracting primitive: Torus.001
+01:24:12 | INFO: Primitives created: 1
+01:24:12 | INFO: Finished glTF 2.0 export in 0.19131016731262207 s
+
+EXPORTED /workspace/xuanqian-local/wt-priest/public/priest-anime/male.glb 2884060
+01:24:13 | INFO: Starting glTF 2.0 export
+01:24:13 | INFO: Extracting primitive: fhead
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Circle.002
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Cube.002
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Circle.003
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Cube.003
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Icosphere.001
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Torus.002
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Sphere.010
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Sphere.011
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Sphere.012
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Sphere.013
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Sphere.014
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Sphere.015
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Sphere.016
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: fdao
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Cylinder.012
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Sphere.017
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Sphere.018
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Cube.004
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Cube.005
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Cylinder.013
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: fbody
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: fcolAc
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: fcolBc
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: fslL
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Sphere.019
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Cylinder.014
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Cylinder.015
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Cylinder.016
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Cylinder.017
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Cylinder.018
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: fslR
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Sphere.020
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Cylinder.019
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Cylinder.020
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Cylinder.021
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Cylinder.022
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Cylinder.023
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Extracting primitive: Torus.003
+01:24:13 | INFO: Primitives created: 1
+01:24:13 | INFO: Finished glTF 2.0 export in 0.17409229278564453 s
+Blender 4.3.2
+Fra:1 Mem:102.49M (Peak 108.48M) | Time:00:02.38 | Rendering 1 / 64 samples
+Fra:1 Mem:102.49M (Peak 108.48M) | Time:00:07.64 | Rendering 25 / 64 samples
+Fra:1 Mem:102.49M (Peak 108.48M) | Time:00:13.19 | Rendering 50 / 64 samples
+Fra:1 Mem:102.49M (Peak 108.48M) | Time:00:16.22 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/blender-preview.png'
+Time: 00:16.44 (Saving: 00:00.20)
+
+Fra:1 Mem:102.49M (Peak 108.55M) | Time:00:01.24 | Rendering 1 / 64 samples
+Fra:1 Mem:102.49M (Peak 108.55M) | Time:00:06.20 | Rendering 25 / 64 samples
+Fra:1 Mem:102.49M (Peak 108.55M) | Time:00:11.42 | Rendering 50 / 64 samples
+Fra:1 Mem:102.49M (Peak 108.55M) | Time:00:14.48 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/blender-close.png'
+Time: 00:14.56 (Saving: 00:00.06)
+
+Fra:1 Mem:102.49M (Peak 108.55M) | Time:00:01.09 | Rendering 1 / 64 samples
+Fra:1 Mem:102.49M (Peak 108.55M) | Time:00:05.96 | Rendering 25 / 64 samples
+Fra:1 Mem:102.49M (Peak 108.55M) | Time:00:11.02 | Rendering 50 / 64 samples
+Fra:1 Mem:102.49M (Peak 108.55M) | Time:00:13.85 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/blender-side.png'
+Time: 00:13.93 (Saving: 00:00.06)
+
+
+EXPORTED /workspace/xuanqian-local/wt-priest/public/priest-anime/female.glb 2897864
+RENDERS OK
+
+Blender quit

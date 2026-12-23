@@ -1,0 +1,6 @@
+Base: VRoid Studio beta sample models (pixiv Inc.), from mirror https://github.com/madjin/vrm-samples (vroid/beta/)
+Male: HairSample_Male.vrm   Female: Sendagaya_Shino.vrm
+License: CC0 1.0 (embedded VRM meta licenseName = "CC0"; commercial use Allow)
+Official statement: https://vroid.pixiv.help/hc/en-us/articles/4402614652569 ("CC0 license models": HairSample_Male, HairSample_Female, beta AvatarSample_1-4)
+Structure: separate nodes Face / Body / Hair001; clothing is separate material slots on Body (Tops/Bottoms/Shoes) -> hair deletable, clothes deletable.
+Not used: VRoid stable AvatarSample_A/B/C (license "Other", not CC0).

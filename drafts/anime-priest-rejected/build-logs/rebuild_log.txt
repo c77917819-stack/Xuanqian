@@ -1,0 +1,24 @@
+02:12:37 | INFO: Data are loaded, start creating Blender stuff
+02:12:37 | INFO: Blender create Mesh node Mesh.012
+02:12:37 | INFO: glTF import finished in 0.06s
+Traceback (most recent call last):
+  File "/workspace/xq-priest-refine/anime/bases/rebuild_priest.py", line 650, in <module>
+    main()
+    ~~~~^^
+  File "/workspace/xq-priest-refine/anime/bases/rebuild_priest.py", line 638, in main
+    convert(os.path.join(BASE, "Virgil-Broadside-43.glb"), male, "male", False)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/xq-priest-refine/anime/bases/rebuild_priest.py", line 541, in convert
+    bake_pose(arm, mesh)
+    ~~~~~~~~~^^^^^^^^^^^
+  File "/workspace/xq-priest-refine/anime/bases/rebuild_priest.py", line 240, in bake_pose
+    bpy.ops.object.modifier_apply(modifier=amod.name)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/blender/scripts/modules/bpy/ops.py", line 109, in __call__
+    ret = _op_call(self.idname_py(), kw)
+RuntimeError: Error: Modifier cannot be applied to a mesh with shape keys
+
+Error: Modifier cannot be applied to a mesh with shape keys
+Blender 4.3.2
+
+Blender quit

@@ -1,0 +1,37 @@
+02:28:44 | INFO: Data are loaded, start creating Blender stuff
+02:28:44 | INFO: Blender create Mesh node Face.baked
+02:28:44 | INFO: Blender create Mesh node Body.baked
+02:28:44 | INFO: Blender create Mesh node Hair001.baked
+02:28:44 | INFO: glTF import finished in 0.16s
+Blender 4.3.2
+Fra:1 Mem:144.11M (Peak 147.16M) | Time:00:01.98 | Rendering 1 / 64 samples
+Fra:1 Mem:144.11M (Peak 147.16M) | Time:00:09.15 | Rendering 25 / 64 samples
+Fra:1 Mem:144.11M (Peak 147.16M) | Time:00:17.16 | Rendering 50 / 64 samples
+Fra:1 Mem:144.11M (Peak 147.16M) | Time:00:21.31 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/v6/base_Sakurada_Fumiriya/front.png'
+Time: 00:21.50 (Saving: 00:00.18)
+
+Fra:1 Mem:144.11M (Peak 147.23M) | Time:00:01.19 | Rendering 1 / 64 samples
+Fra:1 Mem:144.11M (Peak 147.23M) | Time:00:09.58 | Rendering 25 / 64 samples
+Fra:1 Mem:144.11M (Peak 147.23M) | Time:00:18.54 | Rendering 50 / 64 samples
+Fra:1 Mem:144.11M (Peak 147.23M) | Time:00:23.46 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/v6/base_Sakurada_Fumiriya/head.png'
+Time: 00:23.52 (Saving: 00:00.04)
+
+Fra:1 Mem:144.11M (Peak 147.23M) | Time:00:01.15 | Rendering 1 / 64 samples
+Fra:1 Mem:144.11M (Peak 147.23M) | Time:00:10.65 | Rendering 25 / 64 samples
+Fra:1 Mem:144.11M (Peak 147.23M) | Time:00:24.03 | Rendering 50 / 64 samples
+Fra:1 Mem:144.11M (Peak 147.23M) | Time:00:33.92 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/v6/base_Sakurada_Fumiriya/side.png'
+Time: 00:33.98 (Saving: 00:00.05)
+
+OBJ Armature ARMATURE []
+OBJ Body MESH ['M00_001_01_Body_00_SKIN', 'M00_001_01_Tops_01_CLOTH', 'M00_001_01_AccessoryNeck_01_CLOTH', 'M00_001_01_Bottoms_01_CLOTH', 'M00_001_01_Shoes_01_CLOTH', 'M00_000_HairBack_00_HAIR']
+OBJ Face MESH ['M00_000_00_FaceBrow_00_FACE', 'M00_000_00_FaceMouth_00_FACE', 'M00_000_00_EyeIris_00_EYE', 'M00_000_00_EyeHighlight_00_EYE', 'M00_000_00_EyeWhite_00_EYE', 'M00_000_00_Face_00_SKIN', 'M00_000_00_FaceEyelash_00_FACE', 'M00_000_00_FaceEyeline_00_FACE', 'M00_000_00_EyeExtra_01_EYE']
+OBJ Hair001 MESH ['F00_000_Hair_00_HAIR_01', 'F00_000_Hair_00_HAIR_02']
+OBJ Hairs EMPTY []
+OBJ Icosphere MESH []
+OBJ secondary EMPTY []
+BOUNDS <Vector (-0.7804, -0.1712, 0.0002)> <Vector (0.7820, 0.1731, 1.9216)>
+
+Blender quit

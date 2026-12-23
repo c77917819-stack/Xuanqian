@@ -1,0 +1,107 @@
+01:55:24 | INFO: Data are loaded, start creating Blender stuff
+01:55:24 | INFO: Blender create Mesh node Mesh.012
+01:55:24 | INFO: glTF import finished in 0.05s
+male head (0.0, 0.017, 1.494)
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+01:55:26 | INFO: Starting glTF 2.0 export
+01:55:26 | INFO: Extracting primitive: Mesh.012
+01:55:26 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+01:55:26 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+01:55:26 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+01:55:26 | INFO: Primitives created: 3
+01:55:26 | INFO: Extracting primitive: daojin
+01:55:26 | INFO: Primitives created: 1
+01:55:26 | INFO: Extracting primitive: Cylinder
+01:55:26 | INFO: Primitives created: 1
+01:55:26 | INFO: Finished glTF 2.0 export in 0.2856626510620117 s
+
+EXPORTED /workspace/xuanqian-local/wt-priest/public/priest-anime/male.glb 3291888
+01:55:26 | INFO: Data are loaded, start creating Blender stuff
+01:55:26 | INFO: Blender create Mesh node Mesh.012
+01:55:26 | INFO: glTF import finished in 0.05s
+female head (0.0, 0.017, 1.494)
+01:55:27 | INFO: Starting glTF 2.0 export
+01:55:27 | INFO: Extracting primitive: Mesh.012
+01:55:27 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+01:55:27 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+01:55:27 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+01:55:27 | INFO: Primitives created: 3
+01:55:27 | INFO: Extracting primitive: daojin
+01:55:27 | INFO: Primitives created: 1
+01:55:27 | INFO: Extracting primitive: Cylinder
+01:55:27 | INFO: Primitives created: 1
+01:55:27 | INFO: Extracting primitive: Sphere
+01:55:27 | INFO: Primitives created: 1
+01:55:27 | INFO: Finished glTF 2.0 export in 0.2762422561645508 s
+
+EXPORTED /workspace/xuanqian-local/wt-priest/public/priest-anime/female.glb 3691732
+01:55:27 | INFO: Data are loaded, start creating Blender stuff
+01:55:27 | INFO: Blender create Mesh node Mesh.012
+01:55:28 | INFO: Blender create Mesh node daojin
+01:55:28 | INFO: Blender create Mesh node Cylinder
+01:55:28 | INFO: glTF import finished in 0.06s
+Blender 4.3.2
+Fra:1 Mem:78.73M (Peak 80.40M) | Time:00:02.19 | Rendering 1 / 64 samples
+Fra:1 Mem:78.73M (Peak 80.40M) | Time:00:12.50 | Rendering 25 / 64 samples
+Fra:1 Mem:78.73M (Peak 80.40M) | Time:00:23.25 | Rendering 50 / 64 samples
+Fra:1 Mem:78.73M (Peak 80.40M) | Time:00:29.16 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/blender-preview.png'
+Time: 00:29.39 (Saving: 00:00.20)
+
+RENDER /workspace/xq-priest-refine/anime/blender-preview.png
+01:55:57 | INFO: Data are loaded, start creating Blender stuff
+01:55:57 | INFO: Blender create Mesh node Mesh.012
+01:55:57 | INFO: Blender create Mesh node daojin
+01:55:57 | INFO: Blender create Mesh node Cylinder
+01:55:57 | INFO: glTF import finished in 0.06s
+Fra:1 Mem:78.76M (Peak 80.51M) | Time:00:01.13 | Rendering 1 / 64 samples
+Fra:1 Mem:78.76M (Peak 80.51M) | Time:00:10.16 | Rendering 25 / 64 samples
+Fra:1 Mem:78.76M (Peak 80.51M) | Time:00:19.57 | Rendering 50 / 64 samples
+Fra:1 Mem:78.76M (Peak 80.51M) | Time:00:24.90 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/blender-close.png'
+Time: 00:24.99 (Saving: 00:00.06)
+
+RENDER /workspace/xq-priest-refine/anime/blender-close.png
+01:56:22 | INFO: Data are loaded, start creating Blender stuff
+01:56:22 | INFO: Blender create Mesh node Mesh.012
+01:56:22 | INFO: Blender create Mesh node daojin
+01:56:22 | INFO: Blender create Mesh node Cylinder
+01:56:22 | INFO: glTF import finished in 0.06s
+Fra:1 Mem:78.80M (Peak 79.66M) | Time:00:01.20 | Rendering 1 / 64 samples
+Fra:1 Mem:78.80M (Peak 79.66M) | Time:00:12.25 | Rendering 25 / 64 samples
+Fra:1 Mem:78.80M (Peak 79.66M) | Time:00:23.54 | Rendering 50 / 64 samples
+Fra:1 Mem:78.80M (Peak 79.66M) | Time:00:29.65 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/blender-side.png'
+Time: 00:29.74 (Saving: 00:00.06)
+
+RENDER /workspace/xq-priest-refine/anime/blender-side.png
+01:56:52 | INFO: Data are loaded, start creating Blender stuff
+01:56:52 | INFO: Blender create Mesh node Mesh.012
+01:56:52 | INFO: Blender create Mesh node daojin
+01:56:52 | INFO: Blender create Mesh node Cylinder
+01:56:52 | INFO: glTF import finished in 0.06s
+Fra:1 Mem:78.83M (Peak 80.58M) | Time:00:01.21 | Rendering 1 / 64 samples
+Fra:1 Mem:78.83M (Peak 80.58M) | Time:00:11.03 | Rendering 25 / 64 samples
+Fra:1 Mem:78.83M (Peak 80.58M) | Time:00:21.17 | Rendering 50 / 64 samples
+Fra:1 Mem:78.83M (Peak 80.58M) | Time:00:26.75 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/blender-bust.png'
+Time: 00:26.85 (Saving: 00:00.06)
+
+RENDER /workspace/xq-priest-refine/anime/blender-bust.png
+01:57:19 | INFO: Data are loaded, start creating Blender stuff
+01:57:19 | INFO: Blender create Mesh node Mesh.012
+01:57:19 | INFO: Blender create Mesh node daojin
+01:57:19 | INFO: Blender create Mesh node Cylinder
+01:57:19 | INFO: Blender create Mesh node Sphere
+01:57:19 | INFO: glTF import finished in 0.06s
+Fra:1 Mem:79.50M (Peak 80.25M) | Time:00:01.11 | Rendering 1 / 64 samples
+Fra:1 Mem:79.50M (Peak 80.25M) | Time:00:10.21 | Rendering 25 / 64 samples
+Fra:1 Mem:79.50M (Peak 80.25M) | Time:00:19.34 | Rendering 50 / 64 samples
+Fra:1 Mem:79.50M (Peak 80.25M) | Time:00:24.49 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/blender-female-close.png'
+Time: 00:24.58 (Saving: 00:00.07)
+
+RENDER /workspace/xq-priest-refine/anime/blender-female-close.png
+DONE
+
+Blender quit

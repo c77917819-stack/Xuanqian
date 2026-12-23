@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/workspace/xq-priest-refine/anime/build_anime_priest.py", line 491, in <module>
+    main()
+    ~~~~^^
+  File "/workspace/xq-priest-refine/anime/build_anime_priest.py", line 471, in main
+    male = build(False)
+  File "/workspace/xq-priest-refine/anime/build_anime_priest.py", line 219, in build
+    bpy.ops.uv.project_from_view(camera_bounds=False, correct_aspect=True, scale_to_bounds=True)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/blender/scripts/modules/bpy/ops.py", line 109, in __call__
+    ret = _op_call(self.idname_py(), kw)
+RuntimeError: Operator bpy.ops.uv.project_from_view.poll() failed, context is incorrect
+Blender 4.3.2
+
+Blender quit

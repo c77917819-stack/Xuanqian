@@ -1,0 +1,192 @@
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+01:12:01 | INFO: Starting glTF 2.0 export
+01:12:01 | INFO: Extracting primitive: Cube.003
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube.004
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube.005
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube.006
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube.007
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: male_body
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube.001
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: male_colA_c
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: male_colB_c
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: male_daojin
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.004
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.005
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.002
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.003
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.004
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.005
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.007
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.008
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.009
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.010
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.007
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.008
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: male_head
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.001
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.003
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Circle
+01:12:01 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Circle.001
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Torus
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Torus.001
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Torus.002
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.001
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube.002
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.006
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Torus.003
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.002
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: male_sl_L
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: male_sl_R
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.006
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.011
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube.011
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube.012
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube.013
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube.014
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube.015
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: female_body
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube.008
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube.009
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.016
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: female_colA_c
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: female_colB_c
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: female_daojin
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.013
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.014
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.014
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.015
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.016
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.017
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.019
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.020
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.021
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.022
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.017
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.018
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: female_head
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.010
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.012
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Circle.002
+01:12:01 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Circle.003
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Torus.004
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Torus.005
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube.016
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube.017
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Torus.006
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.013
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cube.010
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.012
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.015
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Torus.007
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.009
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Sphere.011
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: female_sl_L
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: female_sl_R
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.018
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Extracting primitive: Cylinder.023
+01:12:01 | INFO: Primitives created: 1
+01:12:01 | INFO: Finished glTF 2.0 export in 0.2436201572418213 s
+Blender 4.3.2
+Fra:1 Mem:79.13M (Peak 81.49M) | Time:00:02.19 | Rendering 1 / 64 samples
+Fra:1 Mem:79.13M (Peak 81.49M) | Time:00:12.41 | Rendering 25 / 64 samples
+Fra:1 Mem:79.13M (Peak 81.49M) | Time:00:22.86 | Rendering 50 / 64 samples
+Fra:1 Mem:79.13M (Peak 81.49M) | Time:00:28.66 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/blender-preview.png'
+Time: 00:28.87 (Saving: 00:00.20)
+
+
+EXPORTED /workspace/xuanqian-local/wt-priest/public/priest-anime/anime-priest.glb size 2461092
+RENDERED /workspace/xq-priest-refine/anime/blender-preview.png
+
+Blender quit

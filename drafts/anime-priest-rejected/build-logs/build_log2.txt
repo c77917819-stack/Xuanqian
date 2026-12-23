@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/workspace/xq-priest-refine/anime/build_anime_priest.py", line 439, in <module>
+    main()
+    ~~~~^^
+  File "/workspace/xq-priest-refine/anime/build_anime_priest.py", line 431, in main
+    build('male', False)
+    ~~~~~^^^^^^^^^^^^^^^
+  File "/workspace/xq-priest-refine/anime/build_anime_priest.py", line 158, in build
+    skin = M(tag+'_skin', (0.88,0.72,0.62) if female else (0.84,0.68,0.56), 0.6)
+           ^
+UnboundLocalError: cannot access local variable 'M' where it is not associated with a value
+Blender 4.3.2
+
+Blender quit

@@ -1,0 +1,96 @@
+01:10:28 | INFO: Data are loaded, start creating Blender stuff
+01:10:28 | INFO: Blender create Mesh node Cube.003
+01:10:28 | INFO: Blender create Mesh node Cube.004
+01:10:28 | INFO: Blender create Mesh node Cube.005
+01:10:28 | INFO: Blender create Mesh node Cube.006
+01:10:28 | INFO: Blender create Mesh node Cube.007
+01:10:28 | INFO: Blender create Mesh node male_body
+01:10:28 | INFO: Blender create Mesh node Cube
+01:10:28 | INFO: Blender create Mesh node Cube.001
+01:10:28 | INFO: Blender create Mesh node male_collarA_c
+01:10:28 | INFO: Blender create Mesh node male_collarB_c
+01:10:28 | INFO: Blender create Mesh node male_daojin
+01:10:28 | INFO: Blender create Mesh node Sphere.004
+01:10:28 | INFO: Blender create Mesh node Sphere.005
+01:10:28 | INFO: Blender create Mesh node Cylinder.002
+01:10:28 | INFO: Blender create Mesh node Cylinder.003
+01:10:28 | INFO: Blender create Mesh node Cylinder.004
+01:10:28 | INFO: Blender create Mesh node Cylinder.005
+01:10:28 | INFO: Blender create Mesh node Cylinder.007
+01:10:28 | INFO: Blender create Mesh node Cylinder.008
+01:10:28 | INFO: Blender create Mesh node Cylinder.009
+01:10:28 | INFO: Blender create Mesh node Cylinder.010
+01:10:28 | INFO: Blender create Mesh node Sphere.007
+01:10:28 | INFO: Blender create Mesh node Sphere.008
+01:10:28 | INFO: Blender create Mesh node male_head
+01:10:28 | INFO: Blender create Mesh node Circle
+01:10:28 | INFO: Blender create Mesh node Circle.001
+01:10:28 | INFO: Blender create Mesh node Torus
+01:10:28 | INFO: Blender create Mesh node Torus.001
+01:10:28 | INFO: Blender create Mesh node Torus.002
+01:10:28 | INFO: Blender create Mesh node Cylinder.001
+01:10:28 | INFO: Blender create Mesh node Cube.002
+01:10:28 | INFO: Blender create Mesh node Cylinder
+01:10:28 | INFO: Blender create Mesh node Sphere.006
+01:10:28 | INFO: Blender create Mesh node Torus.003
+01:10:28 | INFO: Blender create Mesh node Sphere.002
+01:10:28 | INFO: Blender create Mesh node Sphere.003
+01:10:28 | INFO: Blender create Mesh node male_sleeve_L
+01:10:28 | INFO: Blender create Mesh node male_sleeve_R
+01:10:28 | INFO: Blender create Mesh node Cylinder.006
+01:10:28 | INFO: Blender create Mesh node Cylinder.011
+01:10:28 | INFO: Blender create Mesh node Cube.011
+01:10:28 | INFO: Blender create Mesh node Cube.012
+01:10:28 | INFO: Blender create Mesh node Cube.013
+01:10:28 | INFO: Blender create Mesh node Cube.014
+01:10:28 | INFO: Blender create Mesh node Cube.015
+01:10:28 | INFO: Blender create Mesh node female_body
+01:10:28 | INFO: Blender create Mesh node Cube.008
+01:10:28 | INFO: Blender create Mesh node Cube.009
+01:10:28 | INFO: Blender create Mesh node Sphere.016
+01:10:28 | INFO: Blender create Mesh node female_collarA_c
+01:10:28 | INFO: Blender create Mesh node female_collarB_c
+01:10:28 | INFO: Blender create Mesh node female_daojin
+01:10:28 | INFO: Blender create Mesh node Sphere.013
+01:10:28 | INFO: Blender create Mesh node Sphere.014
+01:10:28 | INFO: Blender create Mesh node Cylinder.014
+01:10:28 | INFO: Blender create Mesh node Cylinder.015
+01:10:28 | INFO: Blender create Mesh node Cylinder.016
+01:10:28 | INFO: Blender create Mesh node Cylinder.017
+01:10:28 | INFO: Blender create Mesh node Cylinder.019
+01:10:28 | INFO: Blender create Mesh node Cylinder.020
+01:10:28 | INFO: Blender create Mesh node Cylinder.021
+01:10:28 | INFO: Blender create Mesh node Cylinder.022
+01:10:28 | INFO: Blender create Mesh node Sphere.017
+01:10:28 | INFO: Blender create Mesh node Sphere.018
+01:10:28 | INFO: Blender create Mesh node female_head
+01:10:28 | INFO: Blender create Mesh node Circle.002
+01:10:28 | INFO: Blender create Mesh node Circle.003
+01:10:28 | INFO: Blender create Mesh node Torus.004
+01:10:28 | INFO: Blender create Mesh node Torus.005
+01:10:28 | INFO: Blender create Mesh node Cube.016
+01:10:28 | INFO: Blender create Mesh node Cube.017
+01:10:28 | INFO: Blender create Mesh node Torus.006
+01:10:28 | INFO: Blender create Mesh node Cylinder.013
+01:10:28 | INFO: Blender create Mesh node Cube.010
+01:10:28 | INFO: Blender create Mesh node Cylinder.012
+01:10:28 | INFO: Blender create Mesh node Sphere.015
+01:10:28 | INFO: Blender create Mesh node Torus.007
+01:10:28 | INFO: Blender create Mesh node Sphere.011
+01:10:28 | INFO: Blender create Mesh node Sphere.012
+01:10:28 | INFO: Blender create Mesh node female_sleeve_L
+01:10:28 | INFO: Blender create Mesh node female_sleeve_R
+01:10:28 | INFO: Blender create Mesh node Cylinder.018
+01:10:28 | INFO: Blender create Mesh node Cylinder.023
+01:10:28 | INFO: glTF import finished in 0.16s
+Blender 4.3.2
+Fra:1 Mem:77.09M (Peak 79.41M) | Time:00:05.63 | Rendering 1 / 64 samples
+Fra:1 Mem:77.09M (Peak 79.41M) | Time:00:15.29 | Rendering 25 / 64 samples
+Fra:1 Mem:77.09M (Peak 79.41M) | Time:00:25.40 | Rendering 50 / 64 samples
+Fra:1 Mem:77.09M (Peak 79.41M) | Time:00:31.08 | Rendering 64 / 64 samples
+Saved: '/workspace/xq-priest-refine/anime/blender-preview.png'
+Time: 00:31.30 (Saving: 00:00.20)
+
+RENDERED /workspace/xq-priest-refine/anime/blender-preview.png
+
+Blender quit
