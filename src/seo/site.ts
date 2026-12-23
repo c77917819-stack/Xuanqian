@@ -110,3 +110,31 @@ export const FAQ_ITEMS = [
     a: 'Cancel before the renewal date to avoid the next charge. Until live PayPal is connected, write to c77917819@gmail.com for cancellation help.',
   },
 ]
+
+/** Chinese version of FAQ_ITEMS, shown on the homepage when the UI language is Chinese. */
+export const FAQ_ITEMS_ZH = [
+  {
+    q: '什么是抽籤？',
+    a: '抽籤是从籤筒中抽出一支带编号的竹籤的庙宇仪式。本观参照吕祖灵籤、关帝灵籤等道观籤谱的风格，籤诗为原创文字。',
+  },
+  {
+    q: '解读是预测吗？',
+    a: '不是。每一支籤都仅供娱乐，不构成医疗、法律、财务或心理方面的建议。',
+  },
+  {
+    q: '每天免费的是什么？',
+    a: '每天一次抽籤，包含籤号、吉凶等级、中文籤诗、英文意译和典故。针对你所问之事的个人解读为付费内容。',
+  },
+  {
+    q: '个人解读多少钱？',
+    a: '首次单次解读 $1.99，之后每次 $2.99。套餐为 5 次 $9.99、15 次 $24.99。',
+  },
+  {
+    q: 'VIP 包含什么？',
+    a: 'VIP 每月 $9.99 或每年 $59.99，包含无限次个人解读、抽籤记录、每日一籤和追问。VIP 会自动续费，直至取消。',
+  },
+  {
+    q: '如何取消 VIP？',
+    a: '在续费日前取消即可避免下一次扣费。在正式接入 PayPal 之前，如需取消协助，请写信至 c77917819@gmail.com。',
+  },
+]

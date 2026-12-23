@@ -7,7 +7,7 @@ import { useAppState } from '../context/AppState'
 import { useLocale } from '../context/Locale'
 import { dailyStickNumber, getStick, STICKS } from '../data/sticks'
 import { formatCountdown, msUntilNextFreeDraw } from '../lib/storage'
-import { FAQ_ITEMS, PAGE_META, SITE_NAME, siteUrl } from '../seo/site'
+import { FAQ_ITEMS, FAQ_ITEMS_ZH, PAGE_META, SITE_NAME, siteUrl } from '../seo/site'
 
 const TempleScene = lazy(() =>
   import('../components/TempleScene').then((module) => ({ default: module.TempleScene })),
@@ -27,6 +27,7 @@ function isDisplayableSavedQuestion(question: string) {
 export function Home() {
   const navigate = useNavigate()
   const { t, locale } = useLocale()
+  const faqItems = locale === 'zh' ? FAQ_ITEMS_ZH : FAQ_ITEMS
   const {
     vip,
     entitlements,
@@ -122,7 +123,7 @@ export function Home() {
           {
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: FAQ_ITEMS.slice(0, 5).map((item) => ({
+            mainEntity: faqItems.slice(0, 5).map((item) => ({
               '@type': 'Question',
               name: item.q,
               acceptedAnswer: { '@type': 'Answer', text: item.a },
@@ -292,7 +293,7 @@ export function Home() {
       <section className="home-section home-faq" aria-labelledby="home-faq-title">
         <h2 id="home-faq-title">{t('home.faqTitle')}</h2>
         <div className="faq-list home-faq-list">
-          {FAQ_ITEMS.slice(0, 5).map((item) => (
+          {faqItems.slice(0, 5).map((item) => (
             <details key={item.q} className="home-faq-item">
               <summary>
                 <h3>{item.q}</h3>

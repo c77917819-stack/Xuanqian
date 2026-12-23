@@ -113,23 +113,29 @@ export function PriestPortrait() {
             </g>
           ) : (
             <g className="priest-dao-jin">
-              {/* wrapped black cloth, low and neat — not stacked brown rings */}
+              {/* black 道巾 wrapped over the hair: flat-topped cap, no hanging side tails */}
               <path
-                d="M72 58 C74 36 88 26 100 26 C112 26 126 36 128 58 L122 54 C114 40 86 40 78 54 Z"
+                d="M73 60
+                   C72 44 76 33 84 30
+                   L116 30
+                   C124 33 128 44 127 60
+                   C120 52 80 52 73 60 Z"
                 fill="url(#daoGrad)"
               />
+              {/* crown top, slightly lighter so the wrap reads as cloth */}
               <path
-                d="M70 52 C76 30 90 24 100 24 C110 24 124 30 130 52 C122 40 110 36 100 36 C90 36 78 40 70 52 Z"
-                fill="#0e0c0a"
+                d="M84 30 C90 27.5 110 27.5 116 30 C118 33 116 36 112 36.5 L88 36.5 C84 36 82 33 84 30 Z"
+                fill="#1d1916"
               />
+              {/* front band of the wrap across the forehead */}
               <path
-                d="M74 50 C86 42 114 42 126 50 C122 58 112 62 100 58 C88 62 78 58 74 50 Z"
+                d="M73 58 C72 50 76 45 82 44 C92 42.5 108 42.5 118 44 C124 45 128 50 127 58 C118 52 82 52 73 58 Z"
                 fill="#161310"
               />
-              <ellipse cx="100" cy="32" rx="9" ry="6" fill="#0a0908" />
-              {/* side cloth tails */}
-              <path d="M74 56 C70 78 68 96 70 112" stroke="#12100e" strokeWidth="7" strokeLinecap="round" fill="none" />
-              <path d="M126 56 C130 78 132 96 130 112" stroke="#12100e" strokeWidth="7" strokeLinecap="round" fill="none" />
+              <path d="M76 52 C88 48.5 112 48.5 124 52" stroke="#2c2722" strokeWidth="1" fill="none" opacity="0.8" />
+              {/* short hair at the temples, tucked under the cloth */}
+              <path d="M73 58 C71.5 63 71.5 68 73 72 C75 70 76 64 76.5 59 Z" fill="#15110f" />
+              <path d="M127 58 C128.5 63 128.5 68 127 72 C125 70 124 64 123.5 59 Z" fill="#15110f" />
             </g>
           )}
 
