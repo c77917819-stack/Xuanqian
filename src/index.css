@@ -4779,3 +4779,138 @@ body:has(.home-float-actions) .site-footer { padding-bottom: 0; }
 .hall25d-incense .incense-hall .smoke-stack {
   bottom: 70px;
 }
+
+/* === 3D hall polish: keep homepage copy off the priest and courtyard === */
+@media (min-width: 900px) {
+  .hall-3d.home-page .home-hero {
+    grid-template-columns: minmax(240px, 26rem) 1fr;
+    align-items: start;
+    padding-top: 0.4rem;
+    padding-bottom: 1.4rem;
+  }
+  .hall-3d.home-page .home-hero-copy {
+    align-self: start;
+    justify-self: start;
+    max-width: 26rem;
+    margin-top: 0.35rem;
+    padding: 0.85rem 1rem 0.8rem;
+    background: rgba(8, 10, 16, 0.58) !important;
+    border: 1px solid rgba(201, 162, 75, 0.22);
+    border-radius: 1rem;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .hall-3d.home-page .home-hero-copy h1,
+  .hall-3d.home-page .home-hero-copy .saying,
+  .hall-3d.home-page .home-hero-copy .home-subtitle,
+  .hall-3d.home-page .home-hero-copy .home-trust-line {
+    text-shadow: none;
+  }
+  .hall-3d.home-page .home-scene-spacer {
+    min-height: 62vh;
+  }
+}
+
+@media (max-width: 899px) {
+  .hall-3d.home-page .home-hero-copy {
+    background: rgba(8, 10, 16, 0.78) !important;
+    border: 1px solid rgba(201, 162, 75, 0.18);
+    border-radius: 0.9rem 0.9rem 0 0;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .hall-3d.home-page .home-hero-copy h1,
+  .hall-3d.home-page .home-hero-copy .saying,
+  .hall-3d.home-page .home-hero-copy .home-subtitle,
+  .hall-3d.home-page .home-hero-copy .home-trust-line {
+    text-shadow: none;
+  }
+}
+
+/* === 3D hall polish pass 2: compact top-left copy, clear of priest === */
+@media (min-width: 900px) {
+  .hall-3d.home-page .home-hero {
+    grid-template-columns: minmax(220px, 22rem) 1fr;
+    align-items: start;
+  }
+  .hall-3d.home-page .home-hero-copy {
+    align-self: start;
+    max-width: 22rem;
+    max-height: 42vh;
+    overflow: auto;
+    margin-top: 0.2rem;
+    padding: 0.7rem 0.85rem 0.65rem;
+    background: rgba(8, 10, 16, 0.66) !important;
+  }
+  .hall-3d.home-page .home-hero-copy h1 {
+    font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+    margin: 0.2rem 0 0.35rem;
+    line-height: 1.2;
+  }
+  .hall-3d.home-page .home-hero-copy .saying { margin: 0 0 0.15rem; }
+  .hall-3d.home-page .home-hero-copy .home-subtitle {
+    font-size: 0.86rem;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hall-3d.home-page .home-cta-row { margin: 0.45rem 0 0.25rem; }
+  .hall-3d.home-page .home-trust-line { font-size: 0.75rem; margin: 0; }
+}
+
+/* === 3D hall polish pass 3: no bordered copy card; keep text readable === */
+.hall-3d.home-page .home-hero-copy,
+.hall-3d.home-page .hall-copy {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.hall-3d.home-page .home-hero-copy h1,
+.hall-3d.home-page .home-hero-copy .saying,
+.hall-3d.home-page .home-hero-copy .home-subtitle,
+.hall-3d.home-page .home-hero-copy .home-trust-line,
+.hall-3d.home-page .home-hero-copy .home-secondary-link {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 18px rgba(6, 8, 12, 0.95), 0 0 2px rgba(0, 0, 0, 1);
+}
+.hall-3d.home-page .home-hero-copy .home-subtitle {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  -webkit-box-orient: unset !important;
+  overflow: visible !important;
+  max-height: none !important;
+}
+@media (min-width: 900px) {
+  .hall-3d.home-page .home-hero {
+    grid-template-columns: minmax(220px, 24rem) 1fr;
+    align-items: start;
+    padding-top: 0.6rem;
+  }
+  .hall-3d.home-page .home-hero-copy {
+    align-self: start;
+    max-width: 24rem;
+    margin-top: 0.15rem;
+    padding: 0.35rem 0.4rem 0.2rem;
+  }
+  .hall-3d.home-page .home-hero-copy h1 {
+    font-size: clamp(1.4rem, 2.5vw, 1.95rem);
+    margin: 0.2rem 0 0.4rem;
+  }
+}
+@media (max-width: 899px) {
+  .hall-3d.home-page .home-hero-copy {
+    /* Soft fade only — no bordered card */
+    background: linear-gradient(180deg, rgba(8, 10, 14, 0) 0%, rgba(8, 10, 14, 0.55) 28%, rgba(8, 10, 14, 0.78) 100%) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0.7rem 0.75rem 0.55rem;
+  }
+}
