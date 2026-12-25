@@ -71,7 +71,7 @@ export function Result() {
             <div>
               <h1>{locale === 'zh' ? stick.level : stick.levelEn}</h1>
               <p>
-                {stick.title} · {stick.titleEn}
+                {locale === 'zh' ? stick.title : stick.title + ' · ' + stick.titleEn}
               </p>
             </div>
           </div>

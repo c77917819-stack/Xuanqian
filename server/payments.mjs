@@ -61,3 +61,13 @@ export function hasInitialSubscriptionPayment(subscriptionId) {
     db.prepare("SELECT sale_id FROM subscription_payments WHERE subscription_id = ? AND kind = 'initial' LIMIT 1").get(subscriptionId),
   )
 }
+
+export function countSubscriptionRenewals(subscriptionId) {
+  return db
+    .prepare("SELECT COUNT(*) AS n FROM subscription_payments WHERE subscription_id = ? AND kind = 'renewal'")
+    .get(subscriptionId).n
+}
+
+export function countSubscriptionSales(subscriptionId) {
+  return db.prepare('SELECT COUNT(*) AS n FROM subscription_payments WHERE subscription_id = ?').get(subscriptionId).n
+}

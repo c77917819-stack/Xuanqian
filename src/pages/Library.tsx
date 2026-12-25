@@ -38,7 +38,7 @@ export function Library() {
                     {t('library.lot')} {stick.number} ·{' '}
                     {locale === 'zh' ? stick.title : stick.titleEn}
                   </strong>
-                  <em>{locale === 'zh' ? stick.level : stick.levelEn}</em>
+                  {locale === 'zh' ? null : <em>{stick.levelEn}</em>}
                   <span lang="zh-Hant">{stick.poem[0]}</span>
                 </span>
               </Link>

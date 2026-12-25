@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { db, getDbPath } from './db.mjs'
-import { claimPaymentGrant, getPaymentOrder, getSubscriptionPayment, hasInitialSubscriptionPayment, markPaymentEvent, recordPaymentOrder, recordSubscriptionPayment } from './payments.mjs'
+import { claimPaymentGrant, countSubscriptionRenewals, countSubscriptionSales, getPaymentOrder, getSubscriptionPayment, hasInitialSubscriptionPayment, markPaymentEvent, recordPaymentOrder, recordSubscriptionPayment } from './payments.mjs'
 import {
   addFollowUpForUser,
   applyPurchaseToUser,
@@ -625,7 +625,10 @@ async function handlePayPalWebhookEvent(eventType, resource) {
 function completedSubscriptionCycles(subscription) {
   const cycles = subscription?.billing_info?.cycle_executions
   if (!Array.isArray(cycles) || cycles.length === 0) return null
-  return cycles.reduce((sum, cycle) => sum + (Number(cycle.cycles_completed) || 0), 0)
+  // Only regular billing cycles count. A trial cycle is not a paid renewal.
+  const regular = cycles.filter((cycle) => !cycle.tenure_type || cycle.tenure_type === 'REGULAR')
+  if (regular.length === 0) return null
+  return regular.reduce((sum, cycle) => sum + (Number(cycle.cycles_completed) || 0), 0)
 }
 
 async function handleSubscriptionSale(resource) {
@@ -650,8 +653,18 @@ async function handleSubscriptionSale(resource) {
   const subscription = await paypalFetch(`/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}`, {
     method: 'GET',
   })
+  // The subscription lookup is async, so check again before deciding.
+  if (getSubscriptionPayment(saleId)) return
   const completed = completedSubscriptionCycles(subscription)
-  const renewal = completed !== null ? completed > 1 : hasInitialSubscriptionPayment(subscriptionId)
+  let renewal
+  if (completed !== null) {
+    // PayPal does not promise webhook order. A late first-payment sale can arrive after a renewal,
+    // so compare how many renewals the cycle count says were paid with how many were already applied.
+    renewal = countSubscriptionRenewals(subscriptionId) < Math.max(0, completed - 1)
+  } else {
+    // Without a cycle count, the sales recorded so far stand in for the paid cycles.
+    renewal = countSubscriptionSales(subscriptionId) >= 1 || hasInitialSubscriptionPayment(subscriptionId)
+  }
   if (!renewal) {
     recordSubscriptionPayment(saleId, subscriptionId, 'initial')
     return

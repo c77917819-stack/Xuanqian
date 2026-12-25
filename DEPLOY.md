@@ -76,4 +76,11 @@ server {
 
 还没有配置 PayPal REST 的 Client ID 和 Secret，也没有 VIP 计划 ID 和 webhook ID。这些要在 PayPal 开发者后台创建应用后取得。网站登录邮箱和密码不是这些 API 凭据。
 
-Webhook 地址以后是 `https://正式域名/api/paypal/webhook`。订阅续费目前不会自动延长 VIP，需要在接入真实收款后再核对续费事件。
+Webhook 地址以后是 `https://正式域名/api/paypal/webhook`。需要在 PayPal 后台为该地址订阅这些事件：`PAYMENT.CAPTURE.COMPLETED`、`BILLING.SUBSCRIPTION.ACTIVATED`、`PAYMENT.SALE.COMPLETED`。
+
+代码里的续费处理：
+
+- 首次开通由确认订阅、`BILLING.SUBSCRIPTION.ACTIVATED` 或第一笔 `PAYMENT.SALE.COMPLETED` 发放一次 VIP。同一订阅之后再收到首次付款相关事件，不会重复发放。
+- 之后每一期续费扣款成功会发来 `PAYMENT.SALE.COMPLETED`。服务器按订阅的已完成周期数，和已经记过的续费次数比较；确认是新的一期续费时，在当前到期日（若已过期则从当天）往后延长一个周期：月付 31 天，年付 365 天。
+- 同一笔扣款（同一个 sale id）重复通知不会再次延长。首次付款的通知即使晚于续费通知到达，也只记为首次付款，不会再延长一次。
+- 这些判断已在本地用模拟的 PayPal 回调核对过，没有连接真实 PayPal。接入真实收款后，仍需在 PayPal 沙盒里走一遍开通和续费。
