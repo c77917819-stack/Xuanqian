@@ -5627,3 +5627,18 @@ body:has(.home-float-actions) .site-footer { padding-bottom: 0; }
     padding-bottom: 0;
   }
 }
+
+/* Short English 2.5D phones: the taller English hero copy rode up onto the altar candles.
+   Keep the first title line unbroken and tighten the subtitle margins so the welcome sits below the altar. */
+@media (max-width: 767px) and (max-height: 780px) {
+  html[lang^='en'] .home-page.hall-25d .home-hero-copy h1 { font-size: 1.3rem; }
+  html[lang^='en'] .home-page.hall-25d .home-hero-copy .home-subtitle { margin-top: 0.3rem; margin-bottom: 0.3rem; }
+}
+
+/* English 3D phones: "Browse the Lot Library" wrapped to two lines beside the primary button.
+   Let the primary button size to its label so the secondary link stays on one line. */
+@media (max-width: 767px) {
+  html[lang^='en'] .hall-3d.home-page .home-hero-copy .home-cta-row { gap: 0.35rem 0.5rem; flex-wrap: nowrap; justify-content: center; }
+  html[lang^='en'] .hall-3d.home-page .home-hero-copy .home-cta-row .btn-primary { flex: 0 1 auto; min-width: 0; padding-left: 0.8rem; padding-right: 0.8rem; white-space: nowrap; }
+  html[lang^='en'] .hall-3d.home-page .home-hero-copy .home-secondary-link { white-space: nowrap; flex: 0 0 auto; }
+}
