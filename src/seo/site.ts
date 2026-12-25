@@ -138,3 +138,27 @@ export const FAQ_ITEMS_ZH = [
     a: '在续费日前取消即可避免下一次扣费。在正式接入 PayPal 之前，如需取消协助，请写信至 c77917819@gmail.com。',
   },
 ]
+
+/** Questions shown on the FAQ page. Kept separate from the homepage summary. */
+export const FAQ_PAGE_ITEMS = [
+  {
+    q: 'Is this fortune-telling?',
+    a: 'No. Xuanqian is for entertainment and reflection. Poems and readings are not medical, legal, or financial advice.',
+  },
+  {
+    q: 'What is free?',
+    a: 'One draw per day with the Chinese poem, English rendering, fortune level, and allusion. Personalized readings are paid.',
+  },
+  {
+    q: 'Do I need an account?',
+    a: 'Yes. Sign in to ask a question, draw a lot, and keep your records across devices.',
+  },
+  {
+    q: 'Can I choose the Taoist?',
+    a: 'Yes. Open the settings icon in the header to choose the Taoist or the priestess.',
+  },
+  {
+    q: 'How does VIP work?',
+    a: 'VIP unlocks unlimited personalized readings while active and auto-renews until cancelled.',
+  },
+]

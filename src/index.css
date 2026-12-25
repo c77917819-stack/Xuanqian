@@ -5656,3 +5656,21 @@ html[lang^='zh'] body {
     margin-top: 2.15rem;
   }
 }
+
+
+.notice.notice-quiet {
+  border-color: rgba(201, 162, 75, 0.45);
+  background: rgba(201, 162, 75, 0.08);
+}
+
+.not-found-panel {
+  text-align: center;
+}
+
+.not-found-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}

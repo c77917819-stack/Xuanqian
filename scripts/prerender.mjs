@@ -1,8 +1,8 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { STICKS } from '../src/data/sticks.ts'
-import { FAQ_ITEMS, PAGE_META } from '../src/seo/site.ts'
+import { FAQ_PAGE_ITEMS, PAGE_META } from '../src/seo/site.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
@@ -46,7 +46,7 @@ const pages = [
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      mainEntity: FAQ_ITEMS.map((item) => ({
+      mainEntity: FAQ_PAGE_ITEMS.map((item) => ({
         '@type': 'Question',
         name: item.q,
         acceptedAnswer: { '@type': 'Answer', text: item.a },
@@ -55,19 +55,25 @@ const pages = [
   },
   legalPage('terms', 'Terms', [
     'Xuanqian offers literary fortune-stick draws for entertainment purposes only.',
-    'Nothing on this site is medical, legal, financial, psychological, or investment advice.',
-    'VIP subscriptions auto-renew monthly or yearly until cancelled.',
+    'Nothing on this site is medical, legal, financial, psychological, or investment advice. Do not make health, legal, or money decisions from a lot poem.',
+    'Free users may draw once per day and receive the poem and fortune level. Personalized interpretations, packs, and VIP privileges are paid features.',
+    'VIP subscriptions auto-renew monthly or yearly until cancelled. Cancel before the renewal date to avoid the next charge.',
+    'The poems and stories on this site are original compositions written for this project.',
   ]),
   legalPage('refund', 'Refund policy', [
-    'If a paid reading fails to unlock after a successful payment, contact c77917819@gmail.com.',
+    'If a paid reading fails to unlock after a successful payment, contact c77917819@gmail.com and the owner will restore the reading or refund the charge.',
     'Unused reading packs may be refunded within 7 days if no credit from that pack has been used.',
-    'VIP may be cancelled at any time. Cancellation stops the next renewal.',
+    'VIP monthly or yearly plans may be cancelled at any time. Cancellation stops the next renewal. The current paid period remains active until it ends.',
+    'Because readings are digital entertainment delivered immediately, used credits are generally not refundable except where required by law.',
+    'Until PayPal checkout is connected, online payment stays closed and no charge is made.',
   ]),
   legalPage('privacy', 'Privacy policy', [
-    'Questions, draw history, and purchase state are stored in this browser’s local storage.',
-    'An optional face photo for the Taoist is processed in the browser and stored only on this device. It is not uploaded to a server.',
-    'When PayPal is configured, PayPal processes payment details under PayPal’s own privacy policy.',
+    'Questions, draw history, mute settings, hall preference, and purchase state are stored in this browser’s local storage so the hall can remember your scrolls.',
+    'The hall currently shows the chosen Taoist or priestess. It does not offer face-photo upload. If an earlier version saved a face copy in this browser, it is no longer shown, and clearing site data deletes it.',
+    'An account stores your email, draw history, and purchase state on the server. Account records remain until you ask for them to be deleted.',
+    'When PayPal is configured, PayPal processes payment details under PayPal’s own privacy policy. This site receives order status, not full card numbers.',
     'Contact: c77917819@gmail.com.',
+    'Do not submit sensitive personal data in a fortune question.',
   ]),
   ...STICKS.map((stick) => ({
     title: `Lot ${stick.number} · ${stick.titleEn} · Xuanqian`,
@@ -101,7 +107,6 @@ writeFileSync(
 )
 
 writeOgCover()
-await writeOgPng()
 
 function writePage(page) {
   const canonical = `${siteUrl}${page.path === '/' ? '/' : page.path}`
@@ -113,7 +118,7 @@ function writePage(page) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>${escapeHtml(page.title)}</title>
     <meta name="description" content="${escapeHtml(page.description)}" />
-    <meta name="robots" content="index,follow" />
+    <meta name="robots" content="${page.robots || 'index,follow'}" />
     <link rel="canonical" href="${canonical}" />
     <link rel="alternate" hreflang="en" href="${canonical}" />
     <link rel="alternate" hreflang="x-default" href="${canonical}" />
@@ -134,7 +139,7 @@ function writePage(page) {
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700&family=Outfit:wght@300;400;500;600&display=swap" />
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" /></noscript>
-    <script type="application/ld+json">${JSON.stringify(page.jsonLd)}</script>
+    ${page.jsonLd ? `<script type="application/ld+json">${JSON.stringify(page.jsonLd)}</script>` : ''}
     ${assetTags.join('\n    ')}
   </head>
   <body>
@@ -210,7 +215,7 @@ function stickBody(stick) {
 function faqBody() {
   return `<main>
     <h1>Questions before the incense</h1>
-    ${FAQ_ITEMS.map((item) => `<article><h2>${escapeHtml(item.q)}</h2><p>${escapeHtml(item.a)}</p></article>`).join('\n')}
+    ${FAQ_PAGE_ITEMS.map((item) => `<article><h2>${escapeHtml(item.q)}</h2><p>${escapeHtml(item.a)}</p></article>`).join('\n')}
   </main>`
 }
 
@@ -258,57 +263,11 @@ function productLd() {
   }
 }
 
-async function writeOgPng() {
-  const { spawnSync } = await import('node:child_process')
-  const htmlPath = path.join(dist, 'og-cover.html')
-  writeFileSync(
-    htmlPath,
-    `<!doctype html><html><body style="margin:0;background:#0E0F12">${readFileSync(path.join(dist, 'og-cover.svg'), 'utf8')}</body></html>`,
-  )
-  const chrome = process.env.CHROME_PATH || 'google-chrome'
-  const pngPath = path.join(dist, 'og-cover.png')
-  const result = spawnSync(
-    chrome,
-    [
-      '--headless=new',
-      '--disable-gpu',
-      '--no-sandbox',
-      '--user-data-dir=/tmp/oracle-og-chrome',
-      `--screenshot=${pngPath}`,
-      '--window-size=1200,630',
-      '--virtual-time-budget=2000',
-      `file://${htmlPath}`,
-    ],
-    { encoding: 'utf8', timeout: 30000 },
-  )
-  if (!existsSync(pngPath)) {
-    const puppeteer = await import('puppeteer-core').catch(() => null)
-    if (puppeteer) {
-      const browser = await puppeteer.default.launch({
-        executablePath: chrome.startsWith('/') ? chrome : '/usr/bin/google-chrome',
-        headless: true,
-        args: ['--no-sandbox', '--disable-gpu'],
-      })
-      const page = await browser.newPage()
-      await page.setViewport({ width: 1200, height: 630 })
-      await page.goto(`file://${htmlPath}`, { waitUntil: 'load' })
-      await page.screenshot({ path: pngPath })
-      await browser.close()
-    }
-  }
-  if (!existsSync(pngPath)) {
-    console.warn('OG PNG was not generated; SVG cover remains available.', result.stderr || '')
-  }
-}
-
 function writeOgCover() {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-    <rect width="1200" height="630" fill="#0E0F12"/>
-    <rect x="40" y="40" width="1120" height="550" fill="none" stroke="#C9A24B" stroke-width="3"/>
-    <text x="600" y="250" text-anchor="middle" fill="#C9A24B" font-size="42" font-family="serif">玄籤道觀</text>
-    <text x="600" y="330" text-anchor="middle" fill="#F3EBDD" font-size="64" font-family="serif">Xuanqian</text>
-    <text x="600" y="400" text-anchor="middle" fill="#C9A24B" font-size="28" font-family="serif">Taoist temple lots · entertainment only</text>
-  </svg>`
+  const source = path.join(root, 'scripts', 'og-cover.png')
+  if (!existsSync(source)) throw new Error('Missing scripts/og-cover.png')
+  copyFileSync(source, path.join(dist, 'og-cover.png'))
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><image href="/og-cover.png" width="1200" height="630" /></svg>`
   writeFileSync(path.join(dist, 'og-cover.svg'), svg)
 }
 
@@ -325,3 +284,11 @@ function escapeHtml(value) {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
 }
+
+writePage({
+  title: 'Page not found · Xuanqian',
+  description: 'This hall does not have that page.',
+  path: '/404',
+  robots: 'noindex,nofollow',
+  body: `<main><h1>Page not found</h1><p>This hall does not have that page.</p><p><a href="/">Return to the hall</a> · <a href="/library">Fortune stick library</a></p></main>`,
+})

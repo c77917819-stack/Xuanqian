@@ -464,14 +464,25 @@ if (fs.existsSync(dist)) {
         ? path.join(dist, 'index.html')
         : path.join(dist, clean.replace(/^\//, ''), 'index.html')
     if (fs.existsSync(prerendered)) {
-      res.sendFile(prerendered)
+      res.status(clean === '/404' ? 404 : 200).sendFile(prerendered)
       return
     }
     // App routes that are rendered only in the browser still return the shell.
-    // Anything else is a missing page: keep the shell for the visitor, but answer 404
-    // so crawlers do not treat unknown URLs as copies of the homepage.
-    const status = isClientRoute(clean) ? 200 : 404
-    res.status(status).sendFile(path.join(dist, 'index.html'))
+    // A missing lot keeps the shell so the library page can say the lot was not found.
+    // Any other missing page gets the not-found document, still with status 404.
+    if (isClientRoute(clean) || /^\/library\/[^/]+$/.test(clean)) {
+      // These routes reuse the homepage shell. Mark that first HTML noindex so a crawler
+      // that does not run JavaScript does not treat login, checkout, or a missing lot as the homepage.
+      const shell = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
+      const html = shell
+        .replace(/<meta name="robots" content="[^"]*"\s*\/?>/, '<meta name="robots" content="noindex,nofollow" />')
+        .replace(/\s*<link rel="canonical" href="[^"]*"\s*\/?>/, '')
+        .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, '')
+      res.status(isClientRoute(clean) ? 200 : 404).type('html').send(html)
+      return
+    }
+    const missing = path.join(dist, '404', 'index.html')
+    res.status(404).sendFile(fs.existsSync(missing) ? missing : path.join(dist, 'index.html'))
   })
 }
 

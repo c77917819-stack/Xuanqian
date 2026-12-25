@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { RequireAuth } from './components/RequireAuth'
@@ -14,6 +14,7 @@ import { Home } from './pages/Home'
 import { Legal } from './pages/Legal'
 import { Library } from './pages/Library'
 import { Login } from './pages/Login'
+import { NotFound } from './pages/NotFound'
 import { Pricing } from './pages/Pricing'
 import { Register } from './pages/Register'
 import { Result } from './pages/Result'
@@ -57,7 +58,7 @@ export default function App() {
               <Route path="/terms" element={<Legal kind="terms" />} />
               <Route path="/refund" element={<Legal kind="refund" />} />
               <Route path="/privacy" element={<Legal kind="privacy" />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </div>
           <Footer />

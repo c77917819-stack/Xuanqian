@@ -19,7 +19,7 @@ export function History() {
         <h1>{t('history.title')}</h1>
         <p className="lede">{t('history.lede')}</p>
         {!vip ? (
-          <div className="notice">
+          <div className="notice notice-quiet">
             {t('history.vipNotice')}
             <Link className="btn btn-primary" to="/pricing">
               {t('history.viewVip')}
@@ -27,7 +27,7 @@ export function History() {
           </div>
         ) : null}
         {draws.length === 0 ? (
-          <div className="notice">
+          <div className="notice notice-quiet">
             {t('history.emptyBody')}
             <Link className="btn btn-primary" to="/ask">
               {t('history.emptyAsk')}

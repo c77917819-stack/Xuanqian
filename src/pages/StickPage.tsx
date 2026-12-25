@@ -14,7 +14,9 @@ export function StickPage() {
   if (!stick) {
     return (
       <main className="page">
-        <section className="panel">
+        <Seo title={locale === 'zh' ? `${t('stick.missing')} · 玄籤道觀` : `${t('stick.missing')} · Xuanqian`} description={t('stick.missing')} path="/library" index={false} />
+        <Ambient />
+        <section className="panel not-found-panel">
           <h1>{t('stick.missing')}</h1>
           <Link to="/library">{t('stick.missingBack')}</Link>
         </section>
