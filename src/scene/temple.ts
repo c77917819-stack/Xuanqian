@@ -1,12 +1,14 @@
 import * as THREE from 'three'
 import type { TongPhase } from '../components/QianTong'
 import { loadPriestGender } from '../lib/priestGender'
+import { createPriestBillboard, updatePriestBillboard, type PriestBillboard } from './priestBillboard'
 import { applyPriestPose, buildPriest, easePose, PRIEST_POSES, type PriestPose, type PriestRig } from './priest'
 
 export interface TempleWorld {
   scene: THREE.Scene
   camera: THREE.PerspectiveCamera
   priest: PriestRig | null
+  billboard: PriestBillboard | null
   cylinder: THREE.Group
   cylinderHit: THREE.Object3D
   risingStick: THREE.Group
@@ -89,6 +91,11 @@ export function buildTemple(variant: 'home' | 'draw', options?: { mobile?: boole
     priest.root.scale.setScalar(1.38)
   }
   scene.add(priest.root)
+  // The procedural figure is assembled from simple blocks; hide it and stand the approved
+  // illustration in the same spot instead.
+  priest.root.visible = false
+  const billboard = createPriestBillboard(loadPriestGender())
+  scene.add(billboard.group)
 
   const priestLight = new THREE.SpotLight(0xffe0b0, variant === 'home' ? 2.6 : 3.4, 9, 0.72, 0.45, 1.1)
   priestLight.position.set(0.2, 3.4, 3.6)
@@ -103,6 +110,7 @@ export function buildTemple(variant: 'home' | 'draw', options?: { mobile?: boole
     scene,
     camera,
     priest,
+    billboard,
     cylinder: altar.cylinder,
     cylinderHit: altar.hit,
     risingStick: altar.risingStick,
@@ -345,6 +353,11 @@ export function updateTemple(
     if (phase === 'shaking' && !reduceMotion) {
       world.priest.rightArm.rotation.x += Math.sin(time * 14) * 0.1
       world.priest.leftArm.rotation.x += Math.sin(time * 14 + 0.5) * 0.08
+    }
+    world.priest.root.visible = false
+    if (world.billboard) {
+      const bob = reduceMotion ? 0 : Math.sin(time * 1.3) * 0.004
+      updatePriestBillboard(world.billboard, world.priest.root, world.camera, bob)
     }
   }
 

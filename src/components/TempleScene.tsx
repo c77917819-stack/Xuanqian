@@ -5,6 +5,7 @@ import type { TongPhase } from './QianTong'
 import { buildTemple, disposeTemple, updateTemple } from '../scene/temple'
 import { applyPriestLikeness, buildPriest } from '../scene/priest'
 import { subscribePriestGender } from '../lib/priestGender'
+import { setBillboardGender } from '../scene/priestBillboard'
 import { faceCanvasFromDataUrl, loadPriestFace, subscribePriestFace } from '../lib/faceLikeness'
 import { reportHallLoad } from '../lib/hallLoadProgress'
 
@@ -113,6 +114,8 @@ export function TempleScene({
       disposePriest(current.root)
       world.scene.add(next.root)
       world.priest = next
+      next.root.visible = false
+      if (world.billboard) setBillboardGender(world.billboard, gender)
       void applyFace()
     })
     const raycaster = new THREE.Raycaster()
