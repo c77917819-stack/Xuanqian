@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { PriestGender } from '../lib/priestGender'
+import { loadPriestFace, subscribePriestFace } from '../lib/faceLikeness'
 
 /**
  * Optional 3D hall only: the approved full-body priest / priestess illustrations stand in for the
@@ -14,6 +15,11 @@ export interface PriestBillboard {
   gender: PriestGender
   textures: Partial<Record<PriestGender, THREE.Texture>>
   aspect: Record<PriestGender, number>
+  /** Chosen clay face preview (data URL), or null for the illustration's own face. */
+  faceUrl: string | null
+  /** Illustration with the clay face painted on, per gender and clay preview. */
+  faced: Map<string, THREE.CanvasTexture>
+  stopFace: () => void
 }
 
 const URLS: Record<PriestGender, string> = {
@@ -82,16 +88,30 @@ export function createPriestBillboard(gender: PriestGender): PriestBillboard {
     gender,
     textures: {},
     aspect: { male: 728 / 1134, female: 646 / 1126 },
+    faceUrl: loadPriestFace()?.dataUrl ?? null,
+    faced: new Map(),
+    stopFace: () => {},
   }
+  billboard.stopFace = subscribePriestFace((face) => {
+    billboard.faceUrl = face?.dataUrl ?? null
+    refreshFigure(billboard)
+  })
   setBillboardGender(billboard, gender)
   return billboard
+}
+
+/** Drop the clay-face listener and the painted textures when the hall is torn down. */
+export function disposePriestBillboardFace(billboard: PriestBillboard) {
+  billboard.stopFace()
+  billboard.faced.forEach((texture) => texture.dispose())
+  billboard.faced.clear()
 }
 
 export function setBillboardGender(billboard: PriestBillboard, gender: PriestGender) {
   billboard.gender = gender
   const apply = (texture: THREE.Texture) => {
     if (billboard.gender !== gender) return
-    billboard.figure.material.map = texture
+    billboard.figure.material.map = facedTexture(billboard, gender) ?? texture
     billboard.figure.material.needsUpdate = true
     billboard.figure.visible = true
     layout(billboard)
@@ -109,6 +129,175 @@ export function setBillboardGender(billboard: PriestBillboard, gender: PriestGen
     if (image?.width && image?.height) billboard.aspect[gender] = image.width / image.height
     apply(texture)
   })
+}
+
+
+/**
+ * Clay face placement on each full-body illustration, in illustration pixels.
+ * The clay preview is a 256px canvas whose eyes sit at y=126 and whose centre line is x=128.
+ * `scale` maps clay pixels to illustration pixels; `chinY` is where the jaw ends.
+ */
+const FACE_PLACE: Record<PriestGender, { cx: number; eyeY: number; scale: number; chinY: number }> = {
+  male: { cx: 360, eyeY: 104.5, scale: 0.6, chinY: 186 },
+  female: { cx: 322, eyeY: 120, scale: 0.55, chinY: 192 },
+}
+
+function refreshFigure(billboard: PriestBillboard) {
+  const gender = billboard.gender
+  const base = billboard.textures[gender]
+  if (!base) return
+  billboard.figure.material.map = facedTexture(billboard, gender) ?? base
+  billboard.figure.material.needsUpdate = true
+}
+
+function facedTexture(billboard: PriestBillboard, gender: PriestGender): THREE.CanvasTexture | null {
+  const faceUrl = billboard.faceUrl
+  const base = billboard.textures[gender]
+  if (!faceUrl || !base) return null
+  const key = `${gender}|${faceUrl}`
+  const cached = billboard.faced.get(key)
+  if (cached) return cached
+  const image = base.image as CanvasImageSource & { width: number; height: number }
+  if (!image?.width) return null
+  const canvas = document.createElement('canvas')
+  canvas.width = image.width
+  canvas.height = image.height
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return null
+  ctx.drawImage(image, 0, 0)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 4
+  billboard.faced.set(key, texture)
+  const clay = new Image()
+  clay.onload = () => {
+    try {
+      paintClayFace(ctx, image, clay, gender)
+      texture.needsUpdate = true
+    } catch {
+      /* keep the plain illustration if the composite fails */
+    }
+  }
+  clay.src = faceUrl
+  return texture
+}
+
+function paintClayFace(
+  ctx: CanvasRenderingContext2D,
+  base: CanvasImageSource & { width: number; height: number },
+  clay: HTMLImageElement,
+  gender: PriestGender,
+) {
+  const W = base.width
+  const H = base.height
+  const place = FACE_PLACE[gender]
+  const s = place.scale
+  const left = place.cx - 128 * s
+  const top = place.eyeY - 126 * s
+
+  // 1. Clay layer: the clay head, with its lower cheek stretched down to the jaw so the
+  //    illustration's own chin and jaw shading do not show under the clay chin.
+  const layer = document.createElement('canvas')
+  layer.width = W
+  layer.height = H
+  const lctx = layer.getContext('2d', { willReadFrequently: true })!
+  lctx.drawImage(clay, left, top, 256 * s, 256 * s)
+  const clayBottom = top + 236 * s
+  const srcY0 = top + 200 * s
+  const chinY = place.chinY
+  const steps = Math.ceil(chinY - srcY0)
+  for (let i = 0; i < steps; i++) {
+    const y = srcY0 + i
+    const sy = srcY0 + (i * (clayBottom - srcY0)) / Math.max(1, chinY - srcY0)
+    lctx.drawImage(layer, 0, sy, W, 1, 0, y, W, 1.2)
+  }
+
+  // 2. Face-skin mask of the illustration: keeps the clay off the 道巾, hair and background,
+  //    and lets hair strands in front of the cheeks stay in front.
+  const src = document.createElement('canvas')
+  src.width = W
+  src.height = H
+  const sctx = src.getContext('2d', { willReadFrequently: true })!
+  sctx.drawImage(base, 0, 0)
+  const px = sctx.getImageData(0, 0, W, H).data
+  const y0 = 60
+  const y1 = Math.min(H, 215)
+  const x0 = Math.floor(W * 0.3)
+  const x1 = Math.ceil(W * 0.7)
+  let mask: Uint8Array = new Uint8Array(W * H)
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const i = (y * W + x) * 4
+      const r = px[i]
+      const g = px[i + 1]
+      const b = px[i + 2]
+      const a = px[i + 3]
+      const lum = (r + g + b) / 3
+      if (a > 128 && r > b + 18 && lum > 70 && r > 95) mask[y * W + x] = 1
+    }
+  }
+  // Close: fill the dark eyes, brows and lips inside the face.
+  mask = morph(mask, W, H, 4, true)
+  mask = morph(mask, W, H, 4, false)
+
+  const maskCanvas = document.createElement('canvas')
+  maskCanvas.width = W
+  maskCanvas.height = H
+  const mctx = maskCanvas.getContext('2d')!
+  const md = mctx.createImageData(W, H)
+  for (let i = 0; i < W * H; i++) {
+    md.data[i * 4] = 255
+    md.data[i * 4 + 1] = 255
+    md.data[i * 4 + 2] = 255
+    md.data[i * 4 + 3] = mask[i] ? 255 : 0
+  }
+  mctx.putImageData(md, 0, 0)
+  // Soft edge.
+  const soft = document.createElement('canvas')
+  soft.width = W
+  soft.height = H
+  const fctx = soft.getContext('2d')!
+  fctx.filter = 'blur(2px)'
+  fctx.drawImage(maskCanvas, 0, 0)
+  fctx.filter = 'none'
+  // Fade out under the jaw so the neck transition stays soft.
+  const jawFade = 8
+  fctx.globalCompositeOperation = 'destination-in'
+  const grad = fctx.createLinearGradient(0, chinY, 0, chinY + jawFade)
+  grad.addColorStop(0, 'rgba(0,0,0,1)')
+  grad.addColorStop(1, 'rgba(0,0,0,0)')
+  fctx.fillStyle = grad
+  fctx.fillRect(0, 0, W, H)
+  fctx.globalCompositeOperation = 'source-over'
+
+  lctx.globalCompositeOperation = 'destination-in'
+  lctx.drawImage(soft, 0, 0)
+  lctx.globalCompositeOperation = 'source-over'
+
+  ctx.drawImage(layer, 0, 0)
+}
+
+/** Square max (dilate) or min (erode) filter of radius r on a binary mask. */
+function morph(mask: Uint8Array, W: number, H: number, r: number, dilate: boolean): Uint8Array {
+  const pass = (input: Uint8Array, horizontal: boolean) => {
+    const out: Uint8Array = new Uint8Array(W * H)
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        let v = dilate ? 0 : 1
+        for (let k = -r; k <= r; k++) {
+          const xx = horizontal ? x + k : x
+          const yy = horizontal ? y : y + k
+          let s = 0
+          if (xx >= 0 && yy >= 0 && xx < W && yy < H) s = input[yy * W + xx]
+          if (dilate) v = v | s
+          else v = v & s
+        }
+        out[y * W + x] = v
+      }
+    }
+    return out
+  }
+  return pass(pass(mask, true), false)
 }
 
 function layout(billboard: PriestBillboard) {

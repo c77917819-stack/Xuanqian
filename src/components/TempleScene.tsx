@@ -5,7 +5,7 @@ import type { TongPhase } from './QianTong'
 import { buildTemple, disposeTemple, updateTemple } from '../scene/temple'
 import { applyPriestLikeness, buildPriest } from '../scene/priest'
 import { subscribePriestGender } from '../lib/priestGender'
-import { setBillboardGender } from '../scene/priestBillboard'
+import { disposePriestBillboardFace, setBillboardGender } from '../scene/priestBillboard'
 import { faceCanvasFromDataUrl, loadPriestFace, subscribePriestFace } from '../lib/faceLikeness'
 import { reportHallLoad } from '../lib/hallLoadProgress'
 
@@ -214,6 +214,7 @@ export function TempleScene({
       resumeRef.current = null
       stopFace()
       stopGender()
+      if (world.billboard) disposePriestBillboardFace(world.billboard)
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', resize)
       canvas.removeEventListener('pointerup', onPointer)
