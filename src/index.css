@@ -5599,3 +5599,31 @@ body:has(.home-float-actions) .site-footer { padding-bottom: 0; }
     font-size: 1.45rem;
   }
 }
+
+/* Scene polish round: keep the entertainment note under the hero buttons on the first screen. */
+.home-page .home-hero-copy .home-entertainment {
+  margin: 0.2rem 0 0;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  color: rgba(232, 214, 170, 0.82);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 14px rgba(6, 8, 12, 0.9);
+}
+
+/* Short phones: let the scene spacer give way so the entertainment note stays on the first screen. */
+@media (max-width: 767px) and (max-height: 780px) {
+  .home-page.hall-25d .home-25d-spacer,
+  .hall-3d.home-page .home-scene-spacer {
+    min-height: 30vh;
+    min-height: 30svh;
+  }
+  .home-page.hall-25d .home-hero,
+  .hall-3d.home-page .home-hero {
+    /* The hero starts below the header, so a near-full-viewport min-height pushes its bottom past the fold. */
+    min-height: calc(100vh - 5.1rem);
+    min-height: calc(100svh - 5.1rem);
+    padding-bottom: calc(0.3rem + env(safe-area-inset-bottom));
+  }
+  .home-page.hall-25d .home-hero-copy {
+    padding-bottom: 0;
+  }
+}

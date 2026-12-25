@@ -348,7 +348,7 @@ export function updateTemple(
     }
   }
 
-  const restZ = variant === 'draw' ? (mobile ? 8.2 : 6.4) : mobile ? 7.6 : 8.0
+  const restZ = variant === 'draw' ? (mobile ? 9.4 : 8.0) : mobile ? 7.6 : 8.0
   const closeZ = variant === 'draw' ? (mobile ? 7.2 : 5.85) : restZ
   const incenseZ = variant === 'draw' ? (mobile ? 6.9 : 6.0) : restZ
   const targetZ = phase === 'incense' || phase === 'meditating' ? incenseZ : drawing ? closeZ : restZ

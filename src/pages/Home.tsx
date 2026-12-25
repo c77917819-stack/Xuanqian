@@ -190,6 +190,7 @@ export function Home() {
             </Link>
           </div>
           <p className="home-trust-line">{t('home.trustLine')}</p>
+          <p className="home-entertainment">{t('home.entertainment')}</p>
         </div>
 
         {hall3d ? (
