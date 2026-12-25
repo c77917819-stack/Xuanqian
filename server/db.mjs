@@ -87,6 +87,13 @@ db.exec(`
     granted_at INTEGER
   );
 
+  CREATE TABLE IF NOT EXISTS subscription_payments (
+    sale_id TEXT PRIMARY KEY,
+    subscription_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    processed_at INTEGER NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS payment_events (
     id TEXT PRIMARY KEY,
     event_type TEXT NOT NULL,

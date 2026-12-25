@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { db, getDbPath } from './db.mjs'
-import { claimPaymentGrant, getPaymentOrder, markPaymentEvent, recordPaymentOrder } from './payments.mjs'
+import { claimPaymentGrant, getPaymentOrder, getSubscriptionPayment, hasInitialSubscriptionPayment, markPaymentEvent, recordPaymentOrder, recordSubscriptionPayment } from './payments.mjs'
 import {
   addFollowUpForUser,
   applyPurchaseToUser,
@@ -439,6 +439,14 @@ app.post('/api/paypal/webhook', async (req, res) => {
   }
 })
 
+
+const CLIENT_ROUTES = new Set(['/login', '/register', '/ask', '/draw', '/checkout', '/history'])
+
+function isClientRoute(clean) {
+  if (CLIENT_ROUTES.has(clean)) return true
+  return /^\/result\/[^/]+$/.test(clean)
+}
+
 const dist = path.join(root, 'dist')
 if (fs.existsSync(dist)) {
   app.use(express.static(dist, { extensions: ['html'], index: 'index.html', redirect: false }))
@@ -459,7 +467,11 @@ if (fs.existsSync(dist)) {
       res.sendFile(prerendered)
       return
     }
-    res.sendFile(path.join(dist, 'index.html'))
+    // App routes that are rendered only in the browser still return the shell.
+    // Anything else is a missing page: keep the shell for the visitor, but answer 404
+    // so crawlers do not treat unknown URLs as copies of the homepage.
+    const status = isClientRoute(clean) ? 200 : 404
+    res.status(status).sendFile(path.join(dist, 'index.html'))
   })
 }
 
@@ -601,7 +613,57 @@ async function handlePayPalWebhookEvent(eventType, resource) {
     if (!stored || stored.kind !== 'subscription') return
     if (resource.status && resource.status !== 'ACTIVE') return
     grantStoredPayment(stored, stored.id, null)
+    return
   }
+  // Subscription renewals arrive as a completed sale tied to the subscription id.
+  // The first sale is the opening payment, which activation or confirmation already grants.
+  if (eventType === 'PAYMENT.SALE.COMPLETED') {
+    await handleSubscriptionSale(resource)
+  }
+}
+
+function completedSubscriptionCycles(subscription) {
+  const cycles = subscription?.billing_info?.cycle_executions
+  if (!Array.isArray(cycles) || cycles.length === 0) return null
+  return cycles.reduce((sum, cycle) => sum + (Number(cycle.cycles_completed) || 0), 0)
+}
+
+async function handleSubscriptionSale(resource) {
+  const subscriptionId = String(resource.billing_agreement_id || '')
+  const saleId = String(resource.id || '')
+  if (!subscriptionId || !saleId) return
+  if (resource.state && String(resource.state).toLowerCase() !== 'completed') return
+  const stored = getPaymentOrder(subscriptionId)
+  if (!stored || stored.kind !== 'subscription') return
+  if (getSubscriptionPayment(saleId)) return
+  const currency = resource.amount?.currency || resource.amount?.currency_code
+  const value = resource.amount?.total || resource.amount?.value
+  if (currency && currency !== stored.currency) return
+  if (value && value !== stored.amount) return
+
+  if (stored.status !== 'granted') {
+    grantStoredPayment(stored, stored.id, null)
+    recordSubscriptionPayment(saleId, subscriptionId, 'initial')
+    return
+  }
+
+  const subscription = await paypalFetch(`/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+    method: 'GET',
+  })
+  const completed = completedSubscriptionCycles(subscription)
+  const renewal = completed !== null ? completed > 1 : hasInitialSubscriptionPayment(subscriptionId)
+  if (!renewal) {
+    recordSubscriptionPayment(saleId, subscriptionId, 'initial')
+    return
+  }
+  const item = catalogItem(stored.sku, true)
+  if (!item || item.vipDays <= 0) return
+  recordSubscriptionPayment(saleId, subscriptionId, 'renewal')
+  applyPurchaseToUser(stored.user_id, {
+    sku: stored.sku,
+    creditsAdded: 0,
+    vipDays: item.vipDays,
+  })
 }
 
 function catalogItem(sku, firstPurchaseUsed) {

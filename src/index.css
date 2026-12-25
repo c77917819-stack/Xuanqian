@@ -5642,3 +5642,17 @@ body:has(.home-float-actions) .site-footer { padding-bottom: 0; }
   html[lang^='en'] .hall-3d.home-page .home-hero-copy .home-cta-row .btn-primary { flex: 0 1 auto; min-width: 0; padding-left: 0.8rem; padding-right: 0.8rem; white-space: nowrap; }
   html[lang^='en'] .hall-3d.home-page .home-hero-copy .home-secondary-link { white-space: nowrap; flex: 0 0 auto; }
 }
+
+/* Chinese lines break after punctuation instead of inside a word such as 账号. */
+html[lang^='zh'] body {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* Mobile draw: the 2.5D hall badge sits on the step line. Keep the step text below it. */
+@media (max-width: 767px) {
+  .draw-page.hall-25d .draw-stage > .eyebrow,
+  .draw-page.hall-25d .draw-stage .eyebrow {
+    margin-top: 2.15rem;
+  }
+}

@@ -153,7 +153,9 @@ function refreshFigure(billboard: PriestBillboard) {
 function facedTexture(billboard: PriestBillboard, gender: PriestGender): THREE.CanvasTexture | null {
   const faceUrl = billboard.faceUrl
   const base = billboard.textures[gender]
-  if (!faceUrl || !base) return null
+  // Clay presets read as a pale mask (curved-line eyes, smeared nose and mouth)
+  // and cover the approved young priest / priestess features. Keep the illustration face.
+  if (!faceUrl || !base || faceUrl) return null
   const key = `${gender}|${faceUrl}`
   const cached = billboard.faced.get(key)
   if (cached) return cached

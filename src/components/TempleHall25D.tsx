@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useAppState } from '../context/AppState'
 import { IncenseBurner } from './Ambient'
-import { loadPriestFace, subscribePriestFace, type PriestFace } from '../lib/faceLikeness'
 import { usePriestGender } from '../lib/priestGender'
 import { QianTong, type TongPhase } from './QianTong'
 
@@ -29,8 +28,6 @@ export function TempleHall25D({
 }: TempleHall25DProps) {
   const { reduceMotion } = useAppState()
   const [gender] = usePriestGender()
-  const [face, setFace] = useState<PriestFace | null>(() => loadPriestFace())
-  useEffect(() => subscribePriestFace(setFace), [])
   const rootRef = useRef<HTMLDivElement>(null)
   const smokeRef = useRef<HTMLCanvasElement>(null)
   const [parallax, setParallax] = useState({ x: 0, y: 0 })
@@ -156,7 +153,7 @@ export function TempleHall25D({
       </div>
       <div className="hall25d-layer hall25d-actor" style={layer(2)}>
         <div className={`hall25d-priest ${gender === 'female' ? 'is-female' : 'is-male'} ${reduceMotion ? '' : 'is-breathing'}`}>
-          <PriestArt female={gender === 'female'} face={face} />
+          <PriestArt female={gender === 'female'} />
         </div>
       </div>
       <div className="hall25d-layer hall25d-fore" style={layer(-4)}>
@@ -210,7 +207,7 @@ export function TempleHall25D({
 
 
 /** Illustrated half-body of the young priest / priestess (blue robe, black 道巾). */
-function PriestArt({ female, face }: { female: boolean; face: PriestFace | null }) {
+function PriestArt({ female }: { female: boolean }) {
   return (
     <div className="hall25d-priest-art">
       <img
@@ -219,19 +216,6 @@ function PriestArt({ female, face }: { female: boolean; face: PriestFace | null 
         draggable={false}
         decoding="async"
       />
-      {face ? (
-        <img
-          className="hall25d-priest-clay"
-          src={face.dataUrl}
-          alt=""
-          draggable={false}
-          style={
-            female
-              ? { left: '37.5%', top: '10.5%', width: '25%' }
-              : { left: '36.5%', top: '10%', width: '25%' }
-          }
-        />
-      ) : null}
     </div>
   )
 }

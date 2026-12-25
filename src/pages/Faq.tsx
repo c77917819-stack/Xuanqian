@@ -35,7 +35,7 @@ export function Faq() {
         <p className="lede">
           {t('faq.body')}{' '}
           <Link to="/library">{t('faq.browseLibrary')}</Link> {locale === 'zh' ? '或' : 'or'}{' '}
-          <Link to="/pricing">{t('faq.seePricing')}</Link>.
+          <Link to="/pricing">{t('faq.seePricing')}</Link>{locale === 'zh' ? '。' : '.'}
         </p>
         <div className="faq-list">
           {items.map((item) => (

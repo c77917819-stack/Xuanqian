@@ -45,3 +45,19 @@ export function markPaymentEvent(id, eventType) {
   db.prepare('INSERT INTO payment_events(id, event_type, processed_at) VALUES (?, ?, ?)').run(id, eventType, Date.now())
   return true
 }
+
+export function getSubscriptionPayment(saleId) {
+  return db.prepare('SELECT * FROM subscription_payments WHERE sale_id = ?').get(saleId) || null
+}
+
+export function recordSubscriptionPayment(saleId, subscriptionId, kind) {
+  db.prepare(
+    'INSERT INTO subscription_payments(sale_id, subscription_id, kind, processed_at) VALUES (?, ?, ?, ?) ON CONFLICT(sale_id) DO NOTHING',
+  ).run(saleId, subscriptionId, kind, Date.now())
+}
+
+export function hasInitialSubscriptionPayment(subscriptionId) {
+  return Boolean(
+    db.prepare("SELECT sale_id FROM subscription_payments WHERE subscription_id = ? AND kind = 'initial' LIMIT 1").get(subscriptionId),
+  )
+}

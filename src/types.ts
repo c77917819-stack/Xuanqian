@@ -19,6 +19,9 @@ export interface Stick {
   poemEn: [string, string, string, string]
   story: string
   essence: string
+  /** Chinese allusion and image, shown when the interface language is Chinese. */
+  storyZh: string
+  essenceZh: string
 }
 
 export interface DrawRecord {

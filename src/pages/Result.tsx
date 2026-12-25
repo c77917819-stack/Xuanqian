@@ -5,7 +5,7 @@ import { Saying, lotBlessing } from '../components/Saying'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
 import { useLocale } from '../context/Locale'
-import { buildFollowUp, buildReading, categoryLabel } from '../data/readings'
+import { buildFollowUp, buildFollowUpZh, buildReading, buildReadingZh } from '../data/readings'
 import { formatUsd, singlePrice } from '../data/pricing'
 import { getStick, relatedSticks } from '../data/sticks'
 import { playSealStamp } from '../lib/audio'
@@ -48,7 +48,7 @@ export function Result() {
   }
 
   const unlocked = draw.unlocked || vip
-  const reading = buildReading(stick, draw.category, draw.question)
+  const reading = locale === 'zh' ? buildReadingZh(stick, draw.category, draw.question) : buildReading(stick, draw.category, draw.question)
   const price = formatUsd(singlePrice(entitlements.firstPurchaseUsed))
   let charIndex = 0
 
@@ -65,7 +65,7 @@ export function Result() {
       <article className={`scroll ${stamped ? 'is-stamped' : ''}`}>
         <div className="scroll-rod scroll-rod-top" />
         <div className="scroll-paper">
-          <p className="eyebrow">Lot {stick.number}</p>
+          <p className="eyebrow">{t('stick.lotNo', { n: stick.number })}</p>
           <div className="fortune-row">
             <span className="level-seal">{stick.level}</span>
             <div>
@@ -101,7 +101,7 @@ export function Result() {
           </div>
           <section className="story">
             <h2>{t('result.allusion')}</h2>
-            <p>{stick.story}</p>
+            <p>{locale === 'zh' ? stick.storyZh : stick.story}</p>
           </section>
           <div className={`cinnabar-stamp ${stamped ? 'stamp-down' : ''}`} aria-hidden="true">
             靈
@@ -113,7 +113,7 @@ export function Result() {
 
       <section className="panel reading-panel">
         <p className="eyebrow">
-          {categoryLabel(draw.category)} · {draw.question}
+          {t('ask.cat.' + draw.category)} · {draw.question}
         </p>
         <h2>{t('result.reading')}</h2>
         <Saying zh="贫道为你解此一籤" en="This humble priest will read this lot for you." />
@@ -125,16 +125,16 @@ export function Result() {
             <p>{reading.overview}</p>
             <p>{reading.answer}</p>
             <p>
-              <strong>Counsel.</strong> {reading.guidance}
+              <strong>{locale === 'zh' ? '建议：' : 'Counsel.'}</strong> {reading.guidance}
             </p>
             <p>
-              <strong>Caution.</strong> {reading.caution}
+              <strong>{locale === 'zh' ? '留意：' : 'Caution.'}</strong> {reading.caution}
             </p>
             <p>
-              <strong>Practice.</strong> {reading.practice}
+              <strong>{locale === 'zh' ? '践行：' : 'Practice.'}</strong> {reading.practice}
             </p>
             <p>
-              <strong>Timing.</strong> {reading.timing}
+              <strong>{locale === 'zh' ? '时机：' : 'Timing.'}</strong> {reading.timing}
             </p>
             {vip ? (
               <form
@@ -142,7 +142,7 @@ export function Result() {
                 onSubmit={(event) => {
                   event.preventDefault()
                   if (!followUp.trim()) return
-                  void addFollowUp(draw.id, followUp.trim(), buildFollowUp(stick, draw.question, followUp))
+                  void addFollowUp(draw.id, followUp.trim(), locale === 'zh' ? buildFollowUpZh(stick, draw.question, followUp) : buildFollowUp(stick, draw.question, followUp))
                   setFollowUp('')
                 }}
               >
@@ -156,7 +156,7 @@ export function Result() {
                   />
                 </label>
                 <button type="submit" className="btn btn-ghost">
-                  Receive a follow-up note
+                  {locale === 'zh' ? '收取追问说明' : 'Receive a follow-up note'}
                 </button>
               </form>
             ) : null}

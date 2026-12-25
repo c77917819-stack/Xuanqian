@@ -16,7 +16,7 @@ export function StickPage() {
       <main className="page">
         <section className="panel">
           <h1>{t('stick.missing')}</h1>
-          <Link to="/library">Return to the library</Link>
+          <Link to="/library">{t('stick.missingBack')}</Link>
         </section>
       </main>
     )
@@ -47,7 +47,7 @@ export function StickPage() {
       <article className="scroll is-stamped">
         <div className="scroll-rod scroll-rod-top" />
         <div className="scroll-paper">
-          <p className="eyebrow">Lot {stick.number}</p>
+          <p className="eyebrow">{t('stick.lotNo', { n: stick.number })}</p>
           <div className="fortune-row">
             <span className="level-seal">{stick.level}</span>
             <div>
@@ -71,9 +71,9 @@ export function StickPage() {
           </div>
           <section className="story">
             <h2>{t('stick.allusion')}</h2>
-            <p>{stick.story}</p>
+            <p>{locale === 'zh' ? stick.storyZh : stick.story}</p>
             <p>
-              <strong>Image.</strong> {stick.essence}.
+              <strong>{t('stick.image')}</strong> {locale === 'zh' ? stick.essenceZh : stick.essence}{locale === 'zh' ? '。' : '.'}
             </p>
           </section>
           <div className="cinnabar-stamp stamp-down" aria-hidden="true">
@@ -83,11 +83,11 @@ export function StickPage() {
         <div className="scroll-rod scroll-rod-bottom" />
       </article>
       <p className="center-note">
-        <Link to="/library">All lots</Link>
+        <Link to="/library">{t('stick.allLots')}</Link>
         {' · '}
-        <Link to={`/library/${nearby.number}`}>Next lot</Link>
+        <Link to={`/library/${nearby.number}`}>{t('stick.nextLot')}</Link>
         {' · '}
-        <Link to="/ask">Ask and draw</Link>
+        <Link to="/ask">{t('stick.askDraw')}</Link>
       </p>
     </main>
   )

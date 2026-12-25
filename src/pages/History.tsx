@@ -7,7 +7,7 @@ import { PAGE_META } from '../seo/site'
 import { getStick } from '../data/sticks'
 
 export function History() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const { draws, vip } = useAppState()
 
   return (
@@ -43,10 +43,10 @@ export function History() {
                     <span className="level-seal">{stick.level}</span>
                     <span>
                       <strong>
-                        {t('library.lot')} {stick.number} · {stick.titleEn}
+                        {locale === 'zh' ? `第 ${stick.number} 籤 · ${stick.title}` : `${t('library.lot')} ${stick.number} · ${stick.titleEn}`}
                       </strong>
                       <em>
-                        {t('ask.cat.' + draw.category)} · {new Date(draw.at).toLocaleString()}
+                        {t('ask.cat.' + draw.category)} · {new Date(draw.at).toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')}
                       </em>
                       <span>{draw.question}</span>
                     </span>

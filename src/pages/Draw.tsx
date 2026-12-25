@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { TempleHall25D } from '../components/TempleHall25D'
-import { FaceUpload } from '../components/FaceUpload'
 import { HallModeBadge } from '../components/HallModeBadge'
 import { Saying } from '../components/Saying'
 import { Seo } from '../components/Seo'
@@ -364,24 +363,11 @@ export function Draw() {
                 </Link>
               ) : null}
             </div>
-            <div className="priest-choice-row">
-              <div className={phase === 'ready' ? 'face-upload-slot' : 'face-upload-hold'} aria-hidden={phase === 'ready' ? undefined : true}>
-                {phase === 'ready' ? <FaceUpload compact /> : null}
-              </div>
-            </div>
-          </div>
-        ) : null}
-        {!hall3d ? (
-          <div className="priest-choice-row priest-choice-row-2d">
-            {phase === 'ready' ? <FaceUpload compact /> : null}
           </div>
         ) : null}
       </section>
       {hall3d ? null : (
         <div className="draw-actions">
-          <div className="priest-choice-row priest-choice-row-2d-bar">
-            {phase === 'ready' ? <FaceUpload compact /> : null}
-          </div>
           <p className="hero-note">{motionNote}</p>
           {showShakeEnable ? (
             <button type="button" className="btn btn-ghost draw-enable-shake" onClick={() => void enableShake()}>
