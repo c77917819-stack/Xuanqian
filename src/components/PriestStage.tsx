@@ -103,7 +103,7 @@ export function PriestStage({ phase, stickNumber, reduceMotion }: PriestStagePro
       }
       try {
         const canvas = await faceCanvasFromDataUrl(face.dataUrl)
-        if (!disposed) applyPriestLikeness(priest, canvas, face.skin, face.eyes)
+        if (!disposed) applyPriestLikeness(priest, canvas, face.skin, null)
       } catch {
         if (!disposed) applyPriestLikeness(priest, null)
       }

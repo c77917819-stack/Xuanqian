@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Ambient, IncenseBurner } from '../components/Ambient'
 import { Saying } from '../components/Saying'
@@ -28,6 +28,10 @@ export function Ask() {
       : initialCategory,
   )
   const [offering, setOffering] = useState(false)
+  // A restored question stays editable, but the first focus selects it so retyping replaces it
+  // instead of appending the same sentence again.
+  const selectRestoredOnFocus = useRef(Boolean(restored))
+
   const [error, setError] = useState('')
 
   const blocked = !vip && freeDrawUsedToday && entitlements.credits <= 0
@@ -84,6 +88,11 @@ export function Ask() {
               <textarea
                 value={question}
                 onChange={(event) => setQuestion(event.target.value)}
+                onFocus={(event) => {
+                  if (!selectRestoredOnFocus.current) return
+                  selectRestoredOnFocus.current = false
+                  event.currentTarget.select()
+                }}
                 placeholder={t('ask.placeholder')}
                 rows={4}
                 required

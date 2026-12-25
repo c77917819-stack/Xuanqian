@@ -5,7 +5,7 @@ import { FaceUpload } from '../components/FaceUpload'
 import { HallModeBadge } from '../components/HallModeBadge'
 import { Saying } from '../components/Saying'
 import { Seo } from '../components/Seo'
-import { QianTong, type TongPhase } from '../components/QianTong'
+import { type TongPhase } from '../components/QianTong'
 import { PAGE_META } from '../seo/site'
 import { useAppState } from '../context/AppState'
 import { useLocale } from '../context/Locale'
@@ -82,7 +82,7 @@ function phaseCopy(phase: TongPhase): { title: string; titleZh?: string; lede: s
 }
 
 export function Draw() {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const navigate = useNavigate()
   const { pending, createDraw, reduceMotion, setPendingAsk, hall3d, setHallFailed } = useAppState()
   const [gender] = usePriestGender()

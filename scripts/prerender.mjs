@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { STICKS } from '../src/data/sticks.ts'
@@ -151,9 +151,9 @@ function writePage(page) {
 function homeBody() {
   return `<main>
     <p>道友吉祥 · Blessings, friend.</p>
-    <h1>Xuanqian · Ask the bamboo. Draw one stick.</h1>
-    <p>Ask a question, shake the fortune-stick cylinder, and receive an original temple lot with a Chinese poem, English rendering, and fortune level. For entertainment purposes only.</p>
-    <p><a href="/ask">Ask and draw</a> · <a href="/library">Fortune stick library</a> · <a href="/pricing">Pricing</a> · <a href="/faq">FAQ</a></p>
+    <h1>玄籤道觀 Xuanqian · Ask one question, draw a lot, read a poem.</h1>
+    <p>玄籤道觀 is a Daoist hall. Ask one question, shake the fortune-stick cylinder, and read an original temple lot with a Chinese poem, English rendering, and fortune level. The lot library is open without signing in. Asking, drawing, and viewing a result require signing in, and signed-in draws are saved to the account. For entertainment purposes only.</p>
+    <p><a href="/ask">Ask and draw</a> · <a href="/library">Fortune stick library</a> · <a href="/login">Sign in</a> · <a href="/faq">FAQ</a></p>
     <h2>The rite</h2>
     <ol>
       <li>Write one question and choose love, career, wealth, health, or study.</li>
@@ -266,6 +266,7 @@ async function writeOgPng() {
     `<!doctype html><html><body style="margin:0;background:#0E0F12">${readFileSync(path.join(dist, 'og-cover.svg'), 'utf8')}</body></html>`,
   )
   const chrome = process.env.CHROME_PATH || 'google-chrome'
+  const pngPath = path.join(dist, 'og-cover.png')
   const result = spawnSync(
     chrome,
     [
@@ -273,15 +274,30 @@ async function writeOgPng() {
       '--disable-gpu',
       '--no-sandbox',
       '--user-data-dir=/tmp/oracle-og-chrome',
-      `--screenshot=${path.join(dist, 'og-cover.png')}`,
+      `--screenshot=${pngPath}`,
       '--window-size=1200,630',
       '--virtual-time-budget=2000',
       `file://${htmlPath}`,
     ],
-    { encoding: 'utf8', timeout: 8000 },
+    { encoding: 'utf8', timeout: 30000 },
   )
-  if (result.status !== 0) {
-    console.warn('OG PNG was not generated; SVG cover remains available.')
+  if (!existsSync(pngPath)) {
+    const puppeteer = await import('puppeteer-core').catch(() => null)
+    if (puppeteer) {
+      const browser = await puppeteer.default.launch({
+        executablePath: chrome.startsWith('/') ? chrome : '/usr/bin/google-chrome',
+        headless: true,
+        args: ['--no-sandbox', '--disable-gpu'],
+      })
+      const page = await browser.newPage()
+      await page.setViewport({ width: 1200, height: 630 })
+      await page.goto(`file://${htmlPath}`, { waitUntil: 'load' })
+      await page.screenshot({ path: pngPath })
+      await browser.close()
+    }
+  }
+  if (!existsSync(pngPath)) {
+    console.warn('OG PNG was not generated; SVG cover remains available.', result.stderr || '')
   }
 }
 

@@ -35,6 +35,7 @@ export function Home() {
     lastDrawId,
     freeDrawUsedToday,
     draws,
+    user,
     hall3d,
     reduceMotion,
     setHallFailed,
@@ -200,6 +201,40 @@ export function Home() {
 
       <div className="home-content" ref={contentRef}>
       <div className="home-content-inner">
+      <section className="home-hall-guide" aria-labelledby="home-hall-title">
+        <h2 id="home-hall-title">{t('home.hallTitle')}</h2>
+        <p className="home-hall-lead">{t('home.hallLead')}</p>
+        <ol className="home-feature-entries">
+          <li>
+            <span className="home-step-num" aria-hidden="true">{locale === 'zh' ? '一' : '1'}</span>
+            <div>
+              <h3>{t('home.featAskTitle')}</h3>
+              <p>{t('home.featAskBody')}</p>
+              <Link to="/ask">{t('home.featAskCta')}</Link>
+            </div>
+          </li>
+          <li>
+            <span className="home-step-num" aria-hidden="true">{locale === 'zh' ? '二' : '2'}</span>
+            <div>
+              <h3>{t('home.featLibTitle')}</h3>
+              <p>{t('home.featLibBody')}</p>
+              <Link to="/library">{t('home.featLibCta')}</Link>
+            </div>
+          </li>
+          <li>
+            <span className="home-step-num" aria-hidden="true">{locale === 'zh' ? '三' : '3'}</span>
+            <div>
+              <h3>{t('home.featLoginTitle')}</h3>
+              <p>{t('home.featLoginBody')}</p>
+              {user ? (
+                <Link to="/history">{t('home.featHistoryCta')}</Link>
+              ) : (
+                <Link to="/login">{t('home.featLoginCta')}</Link>
+              )}
+            </div>
+          </li>
+        </ol>
+      </section>
       <section className="home-section home-continue" aria-label="Continue">
           {lastDrawId ? (
             <p className="home-continue-last">

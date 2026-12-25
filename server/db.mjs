@@ -4,11 +4,28 @@ import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const root = path.resolve(__dirname, '..')
-const dataDir = path.join(root, 'data')
-const dbPath = path.join(dataDir, 'xuanqian.sqlite')
 
-fs.mkdirSync(dataDir, { recursive: true })
+// db.mjs is imported before index.mjs calls loadEnv, so read .env here as well.
+function loadEnvEarly(file) {
+  if (!fs.existsSync(file)) return
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    const trimmed = line.trim()
+    if (!trimmed || trimmed.startsWith('#')) continue
+    const index = trimmed.indexOf('=')
+    if (index === -1) continue
+    const key = trimmed.slice(0, index).trim()
+    const value = trimmed.slice(index + 1).trim()
+    if (!(key in process.env)) process.env[key] = value
+  }
+}
+loadEnvEarly(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), '.env'))
+const root = path.resolve(__dirname, '..')
+// Production can point the database at a persistent directory outside the deploy folder.
+// XUANQIAN_DB_PATH=/var/lib/xuanqian/xuanqian.sqlite
+const configuredDbPath = (process.env.XUANQIAN_DB_PATH || '').trim()
+const dbPath = configuredDbPath ? path.resolve(configuredDbPath) : path.join(root, 'data', 'xuanqian.sqlite')
+
+fs.mkdirSync(path.dirname(dbPath), { recursive: true })
 
 export const db = new DatabaseSync(dbPath)
 
@@ -56,6 +73,27 @@ db.exec(`
     expires_at INTEGER
   );
 
+  CREATE TABLE IF NOT EXISTS payment_orders (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    sku TEXT NOT NULL,
+    amount TEXT NOT NULL,
+    currency TEXT NOT NULL DEFAULT 'USD',
+    kind TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'created',
+    capture_id TEXT,
+    draw_id TEXT,
+    created_at INTEGER NOT NULL,
+    granted_at INTEGER
+  );
+
+  CREATE TABLE IF NOT EXISTS payment_events (
+    id TEXT PRIMARY KEY,
+    event_type TEXT NOT NULL,
+    processed_at INTEGER NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_payment_orders_user ON payment_orders(user_id, created_at DESC);
   CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
   CREATE INDEX IF NOT EXISTS idx_draws_user_at ON draws(user_id, at DESC);
   CREATE INDEX IF NOT EXISTS idx_draws_user_daily ON draws(user_id, daily, at);

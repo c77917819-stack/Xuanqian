@@ -41,7 +41,9 @@ export async function fetchConfig(): Promise<PublicConfig> {
     return await request<PublicConfig>('/api/config')
   } catch {
     return {
-      demoMode: true,
+      demoMode: false,
+      paymentsEnabled: false,
+      quickLogin: false,
       clientId: null,
       currency: 'USD',
       paypalMode: 'sandbox',

@@ -767,7 +767,7 @@ function addHair(head: THREE.Group, hair: THREE.Material) {
   head.add(bun)
 }
 
-function addDaojin(head: THREE.Group, lacquer: THREE.Material, hair: THREE.Material, gold: THREE.Material) {
+function addDaojin(head: THREE.Group, lacquer: THREE.Material, _hair: THREE.Material, gold: THREE.Material) {
   // Neat black 道巾: soft crown wrap, forehead band above brows, side flaps behind ears, rear knot.
   const crown = new THREE.Mesh(
     new THREE.SphereGeometry(HEAD_RADIUS * 1.02, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.42),

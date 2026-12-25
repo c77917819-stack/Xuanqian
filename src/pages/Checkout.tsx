@@ -6,7 +6,7 @@ import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
 import { useLocale } from '../context/Locale'
 import { PAGE_META } from '../seo/site'
-import { SKU_LABEL, formatUsd, singlePrice } from '../data/pricing'
+import { formatUsd, singlePrice } from '../data/pricing'
 import {
   capturePayPalOrder,
   createPayPalOrder,
@@ -132,8 +132,10 @@ export function Checkout() {
         <p className="price">{amount}</p>
         {config.demoMode ? (
           <div className="demo-banner">{t('checkout.demoBanner')}</div>
-        ) : (
+        ) : config.clientId ? (
           <p>{t('checkout.payBody')}</p>
+        ) : (
+          <div className="demo-banner">{t('checkout.unavailable')}</div>
         )}
         {config.demoMode ? (
           <button
@@ -150,9 +152,9 @@ export function Checkout() {
           >
             {busy ? t('checkout.sealing') : t('checkout.demoButton', { amount })}
           </button>
-        ) : (
+        ) : config.clientId ? (
           <div id="paypal-button-host" />
-        )}
+        ) : null}
         {status === 'vip' ? (
           <div className="notice">
             <Saying zh="道炁长存" en="May the Dao’s spirit endure. VIP is active." />

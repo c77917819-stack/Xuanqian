@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
@@ -9,7 +9,7 @@ export function Login() {
   const { t } = useLocale()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const { refreshAuth, user, authReady } = useAppState()
+  const { refreshAuth, user, authReady, config } = useAppState()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -51,7 +51,7 @@ export function Login() {
 
   return (
     <main className="page auth-page">
-      <Seo title={t('auth.loginTitle')} description={t('auth.loginLede')} />
+      <Seo title={t('auth.loginTitle')} description={t('auth.loginLede')} path="/login" index={false} />
       <section className="panel auth-panel">
         <p className="eyebrow">{t('auth.eyebrow')}</p>
         <h1>{t('auth.loginTitle')}</h1>
@@ -86,12 +86,14 @@ export function Login() {
             {busy ? t('auth.working') : t('auth.loginSubmit')}
           </button>
         </form>
-        <div className="auth-quick">
-          <button type="button" className="btn btn-ghost auth-quick-btn" onClick={onQuickLogin} disabled={busy}>
-            {t('auth.quickLogin')}
-          </button>
-          <p className="auth-quick-hint">{t('auth.quickLoginHint')}</p>
-        </div>
+        {config.quickLogin ? (
+          <div className="auth-quick">
+            <button type="button" className="btn btn-ghost auth-quick-btn" onClick={onQuickLogin} disabled={busy}>
+              {t('auth.quickLogin')}
+            </button>
+            <p className="auth-quick-hint">{t('auth.quickLoginHint')}</p>
+          </div>
+        ) : null}
         <p className="auth-switch">
           {t('auth.needAccount')}{' '}
           <Link to={`/register?next=${encodeURIComponent(next)}`}>{t('auth.registerLink')}</Link>

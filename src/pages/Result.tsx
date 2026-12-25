@@ -41,7 +41,7 @@ export function Result() {
       <main className="page">
         <section className="panel">
           <h1>{t('result.missing')}</h1>
-          <Link to="/">Return to the hall</Link>
+          <Link to="/">{t('result.backHall')}</Link>
         </section>
       </main>
     )
@@ -177,7 +177,7 @@ export function Result() {
             <div className="paywall-scroll">
               <p className="eyebrow">{t('result.sealed')}</p>
               <h3>{t('result.unlockTitle')} {price}</h3>
-              {!entitlements.firstPurchaseUsed ? <p>First-time price $1.99, then $2.99.</p> : null}
+              {!entitlements.firstPurchaseUsed ? <p>{t('result.firstPriceNote')}</p> : null}
                             <div className="unlock-sticky">
 <button
                 type="button"
@@ -189,7 +189,7 @@ export function Result() {
               >
                 {entitlements.credits > 0 ? t('result.useCredit') : (t('result.unlockTitle') + ' ' + price)}
               </button>
-              <Link to="/pricing">See packs and VIP</Link>
+              <Link to="/pricing">{t('result.seePacks')}</Link>
               </div>
             </div>
           </div>
@@ -209,12 +209,12 @@ export function Result() {
             {t('result.viewLot')}
           </Link>
         </div>
-        <h3>Related sticks</h3>
+        <h3>{t('result.related')}</h3>
         <ul className="related-list">
           {relatedSticks(stick).map((item) => (
             <li key={item.number}>
               <Link to={`/library/${item.number}`}>
-                Lot {item.number} · {item.titleEn} · {item.level}
+                {locale === 'zh' ? `第 ${item.number} 籤 · ${item.title} · ${item.level}` : `Lot ${item.number} · ${item.titleEn} · ${item.level}`}
               </Link>
             </li>
           ))}
@@ -225,9 +225,9 @@ export function Result() {
         {' · '}
         <Link to="/library">{t('faq.browseLibrary')}</Link>
         {' · '}
-        <Link to="/faq">FAQ</Link>
+        <Link to="/faq">{t('nav.faq')}</Link>
         {' · '}
-        <Link to="/">Return to the hall</Link>
+        <Link to="/">{t('result.backHall')}</Link>
       </p>
     </main>
   )

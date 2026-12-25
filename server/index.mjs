@@ -2,7 +2,8 @@ import express from 'express'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { getDbPath } from './db.mjs'
+import { db, getDbPath } from './db.mjs'
+import { claimPaymentGrant, getPaymentOrder, markPaymentEvent, recordPaymentOrder } from './payments.mjs'
 import {
   addFollowUpForUser,
   applyPurchaseToUser,
@@ -40,16 +41,24 @@ const CLIENT_SECRET = process.env.PAYPAL_CLIENT_SECRET || ''
 const PAYPAL_MODE = process.env.PAYPAL_MODE === 'live' ? 'live' : 'sandbox'
 const PLAN_MONTHLY = process.env.PAYPAL_PLAN_MONTHLY || ''
 const PLAN_YEARLY = process.env.PAYPAL_PLAN_YEARLY || ''
-const demoMode = !(CLIENT_ID && CLIENT_SECRET)
+const paypalConfigured = Boolean(CLIENT_ID && CLIENT_SECRET)
+const demoMode = !paypalConfigured
+const isProduction = process.env.NODE_ENV === 'production' || process.env.XUANQIAN_ENV === 'production'
+// Demo checkout grants paid entitlements without payment. It is opt-in for local work only,
+// and never available in production, so an online deploy without PayPal cannot give purchases away.
+const demoCheckoutEnabled = demoMode && process.env.ALLOW_DEMO_CHECKOUT === '1' && !isProduction
+const WEBHOOK_ID = process.env.PAYPAL_WEBHOOK_ID || ''
 const paypalBase =
   PAYPAL_MODE === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com'
 
 const app = express()
 app.use(express.json({ limit: '256kb' }))
 
-app.get('/api/config', (_req, res) => {
+app.get('/api/config', (req, res) => {
   res.json({
-    demoMode,
+    demoMode: demoCheckoutEnabled,
+    paymentsEnabled: paypalConfigured,
+    quickLogin: quickLoginEnabled(req),
     clientId: demoMode ? null : CLIENT_ID,
     currency: 'USD',
     paypalMode: PAYPAL_MODE,
@@ -144,9 +153,15 @@ function isLoopbackRequest(req) {
   return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1'
 }
 
+// Quick login is a local development shortcut. It stays off unless ALLOW_QUICK_LOGIN=1,
+// and it is never available in production.
+function quickLoginEnabled(req) {
+  return process.env.ALLOW_QUICK_LOGIN === '1' && !isProduction && isLoopbackRequest(req)
+}
+
 app.post('/api/auth/quick-login', (req, res) => {
   try {
-    if (!isLoopbackRequest(req)) {
+    if (!quickLoginEnabled(req)) {
       res.status(404).json({ error: 'Not found' })
       return
     }
@@ -219,8 +234,13 @@ app.post('/api/draws/:id/follow-up', (req, res) => {
 })
 
 app.post('/api/demo/checkout', (req, res) => {
-  if (!demoMode) {
-    res.status(403).json({ error: 'Demo checkout is disabled because PayPal is configured.' })
+  if (!demoCheckoutEnabled) {
+    res.status(403).json({
+      error: demoMode
+        ? 'Checkout is unavailable because payment is not configured.'
+        : 'Demo checkout is disabled because PayPal is configured.',
+      code: 'CHECKOUT_UNAVAILABLE',
+    })
     return
   }
   const auth = requireUser(req, res)
@@ -283,6 +303,15 @@ app.post('/api/paypal/create-order', async (req, res) => {
         ],
       },
     })
+    if (!order.id) throw new Error('PayPal did not return an order id')
+    recordPaymentOrder({
+      id: order.id,
+      userId: auth.user.id,
+      sku,
+      amount: item.amount,
+      kind: 'order',
+      drawId: req.body?.drawId ? String(req.body.drawId) : null,
+    })
     res.json({ id: order.id })
   } catch (error) {
     res.status(502).json({ error: errorMessage(error) })
@@ -296,40 +325,21 @@ app.post('/api/paypal/capture-order', async (req, res) => {
   }
   const auth = requireUser(req, res)
   if (!auth) return
-  const orderId = req.body?.orderId
+  const orderId = String(req.body?.orderId || '')
   if (!orderId) {
     res.status(400).json({ error: 'Missing orderId' })
     return
   }
+  const stored = getPaymentOrder(orderId)
+  if (!stored || stored.kind !== 'order' || stored.user_id !== auth.user.id) {
+    res.status(404).json({ error: 'Order not found' })
+    return
+  }
   try {
-    const captured = await paypalFetch(`/v2/checkout/orders/${orderId}/capture`, {
-      method: 'POST',
-      body: {},
-    })
-    const unit = captured.purchase_units?.[0]
-    const custom = unit?.payments?.captures?.[0]?.custom_id || unit?.custom_id || ''
-    const sku = String(custom).split(':')[0]
-    const item = catalogItem(sku, true)
-    if (!item) {
-      res.status(400).json({ error: 'Captured order sku is unknown' })
-      return
-    }
-    applyPurchaseToUser(auth.user.id, {
-      sku,
-      creditsAdded: item.creditsAdded,
-      vipDays: item.vipDays,
-    })
-    const drawId = req.body?.drawId ? String(req.body.drawId) : null
-    if (drawId) unlockDrawAfterPurchase(auth.user.id, drawId, getEntitlements(auth.user.id))
-    res.json({
-      ok: true,
-      sku,
-      creditsAdded: item.creditsAdded,
-      vipDays: item.vipDays,
-      state: userState(auth.user.id),
-    })
+    const result = await settleCapturedOrder(stored, req.body?.drawId ? String(req.body.drawId) : null)
+    res.json(result)
   } catch (error) {
-    res.status(502).json({ error: errorMessage(error) })
+    res.status(error.status || 502).json({ error: errorMessage(error) })
   }
 })
 
@@ -359,6 +369,14 @@ app.post('/api/paypal/create-subscription', async (req, res) => {
         },
       },
     })
+    if (!subscription.id) throw new Error('PayPal did not return a subscription id')
+    recordPaymentOrder({
+      id: subscription.id,
+      userId: auth.user.id,
+      sku,
+      amount: catalogItem(sku, true).amount,
+      kind: 'subscription',
+    })
     res.json({ id: subscription.id })
   } catch (error) {
     res.status(502).json({ error: errorMessage(error) })
@@ -372,34 +390,50 @@ app.post('/api/paypal/confirm-subscription', async (req, res) => {
   }
   const auth = requireUser(req, res)
   if (!auth) return
-  const subscriptionId = req.body?.subscriptionId
+  const subscriptionId = String(req.body?.subscriptionId || '')
   if (!subscriptionId) {
     res.status(400).json({ error: 'Missing subscriptionId' })
     return
   }
+  const stored = getPaymentOrder(subscriptionId)
+  if (!stored || stored.kind !== 'subscription' || stored.user_id !== auth.user.id) {
+    res.status(404).json({ error: 'Subscription not found' })
+    return
+  }
   try {
-    const subscription = await paypalFetch(`/v1/billing/subscriptions/${subscriptionId}`, {
-      method: 'GET',
-    })
-    const active = subscription.status === 'ACTIVE' || subscription.status === 'APPROVED'
-    if (!active) {
-      res.status(400).json({ error: `Subscription status is ${subscription.status}` })
+    const result = await settleSubscription(stored)
+    res.json(result)
+  } catch (error) {
+    res.status(error.status || 502).json({ error: errorMessage(error) })
+  }
+})
+
+app.post('/api/paypal/webhook', async (req, res) => {
+  if (demoMode || !WEBHOOK_ID) {
+    res.status(503).json({ error: 'PayPal webhook is not configured' })
+    return
+  }
+  try {
+    const verified = await verifyPayPalWebhook(req)
+    if (!verified) {
+      res.status(400).json({ error: 'Webhook signature could not be verified' })
       return
     }
-    const custom = String(subscription.custom_id || '')
-    const sku = custom.startsWith('vip_year') || custom === 'vip_year' ? 'vip_year' : 'vip_month'
-    applyPurchaseToUser(auth.user.id, {
-      sku,
-      creditsAdded: 0,
-      vipDays: sku === 'vip_year' ? 365 : 31,
-    })
-    res.json({
-      ok: true,
-      sku,
-      creditsAdded: 0,
-      vipDays: sku === 'vip_year' ? 365 : 31,
-      state: userState(auth.user.id),
-    })
+    const event = req.body || {}
+    const eventId = String(event.id || '')
+    const eventType = String(event.event_type || '')
+    if (!eventId) {
+      res.status(400).json({ error: 'Missing event id' })
+      return
+    }
+    const seen = db.prepare('SELECT id FROM payment_events WHERE id = ?').get(eventId)
+    if (seen) {
+      res.json({ ok: true, duplicate: true })
+      return
+    }
+    await handlePayPalWebhookEvent(eventType, event.resource || {})
+    markPaymentEvent(eventId, eventType)
+    res.json({ ok: true })
   } catch (error) {
     res.status(502).json({ error: errorMessage(error) })
   }
@@ -408,6 +442,13 @@ app.post('/api/paypal/confirm-subscription', async (req, res) => {
 const dist = path.join(root, 'dist')
 if (fs.existsSync(dist)) {
   app.use(express.static(dist, { extensions: ['html'], index: 'index.html', redirect: false }))
+  // Missing built files must 404. Falling back to index.html made a stale script URL return HTML.
+  app.get(/^\/(assets|models|art)\//, (_req, res) => {
+    res.status(404).type('text/plain').send('Not found')
+  })
+  app.get(['/og-cover.png', '/og-cover.svg', '/favicon.svg', '/robots.txt', '/sitemap.xml'], (_req, res) => {
+    res.status(404).type('text/plain').send('Not found')
+  })
   app.get(/^(?!\/api).*/, (req, res) => {
     const clean = req.path.replace(/\/$/, '') || '/'
     const prerendered =
@@ -424,9 +465,144 @@ if (fs.existsSync(dist)) {
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(
-    `Xuanqian server on http://127.0.0.1:${PORT} (${demoMode ? 'demo' : 'paypal'} mode) db=${getDbPath()}`,
+    `Xuanqian server on http://127.0.0.1:${PORT} (${paypalConfigured ? 'paypal' : demoCheckoutEnabled ? 'demo' : 'payments-unavailable'} mode) db=${getDbPath()}`,
   )
 })
+
+
+function paymentResult(stored, extra = {}) {
+  const item = catalogItem(stored.sku, true)
+  return {
+    ok: true,
+    sku: stored.sku,
+    creditsAdded: item ? item.creditsAdded : 0,
+    vipDays: item ? item.vipDays : 0,
+    state: userState(stored.user_id),
+    ...extra,
+  }
+}
+
+function grantStoredPayment(stored, captureId, drawId) {
+  const claim = claimPaymentGrant(stored.id, captureId)
+  if (!claim.order) {
+    throw Object.assign(new Error('Order not found'), { status: 404 })
+  }
+  if (claim.granted) {
+    const item = catalogItem(stored.sku, true)
+    if (!item) throw Object.assign(new Error('Captured order sku is unknown'), { status: 400 })
+    applyPurchaseToUser(stored.user_id, {
+      sku: stored.sku,
+      creditsAdded: item.creditsAdded,
+      vipDays: item.vipDays,
+    })
+    const unlockId = drawId || stored.draw_id
+    if (unlockId) unlockDrawAfterPurchase(stored.user_id, unlockId, getEntitlements(stored.user_id))
+  }
+  return paymentResult(claim.order, { alreadyGranted: claim.already })
+}
+
+function captureAmount(captured) {
+  const unit = captured.purchase_units?.[0]
+  const capture = unit?.payments?.captures?.[0]
+  return {
+    status: captured.status,
+    captureStatus: capture?.status,
+    captureId: capture?.id || null,
+    value: capture?.amount?.value || unit?.amount?.value || '',
+    currency: capture?.amount?.currency_code || unit?.amount?.currency_code || '',
+    custom: capture?.custom_id || unit?.custom_id || '',
+  }
+}
+
+async function settleCapturedOrder(stored, drawId) {
+  if (stored.status === 'granted') return paymentResult(stored, { alreadyGranted: true })
+  let captured
+  try {
+    captured = await paypalFetch(`/v2/checkout/orders/${encodeURIComponent(stored.id)}/capture`, {
+      method: 'POST',
+      body: {},
+    })
+  } catch (error) {
+    // A repeated capture is rejected by PayPal. Read the order and grant only if it is already completed.
+    captured = await paypalFetch(`/v2/checkout/orders/${encodeURIComponent(stored.id)}`, { method: 'GET' })
+  }
+  const info = captureAmount(captured)
+  if (info.status !== 'COMPLETED' || (info.captureStatus && info.captureStatus !== 'COMPLETED')) {
+    throw Object.assign(new Error(`Order status is ${info.status || 'unknown'}`), { status: 400 })
+  }
+  if (info.currency && info.currency !== stored.currency) {
+    throw Object.assign(new Error('Captured currency does not match the order'), { status: 400 })
+  }
+  if (info.value && info.value !== stored.amount) {
+    throw Object.assign(new Error('Captured amount does not match the order'), { status: 400 })
+  }
+  const customUser = String(info.custom).split(':')[1]
+  if (customUser && customUser !== stored.user_id) {
+    throw Object.assign(new Error('Captured order belongs to another account'), { status: 403 })
+  }
+  return grantStoredPayment(stored, info.captureId, drawId)
+}
+
+async function settleSubscription(stored) {
+  if (stored.status === 'granted') return paymentResult(stored, { alreadyGranted: true })
+  const subscription = await paypalFetch(`/v1/billing/subscriptions/${encodeURIComponent(stored.id)}`, {
+    method: 'GET',
+  })
+  const active = subscription.status === 'ACTIVE'
+  if (!active) {
+    throw Object.assign(new Error(`Subscription status is ${subscription.status}`), { status: 400 })
+  }
+  const custom = String(subscription.custom_id || '')
+  const customUser = custom.split(':')[1]
+  if (customUser && customUser !== stored.user_id) {
+    throw Object.assign(new Error('Subscription belongs to another account'), { status: 403 })
+  }
+  const planId = subscription.plan_id || ''
+  const expectedPlan = stored.sku === 'vip_year' ? PLAN_YEARLY : PLAN_MONTHLY
+  if (expectedPlan && planId && planId !== expectedPlan) {
+    throw Object.assign(new Error('Subscription plan does not match the selected VIP sku'), { status: 400 })
+  }
+  return grantStoredPayment(stored, stored.id, null)
+}
+
+async function verifyPayPalWebhook(req) {
+  const headers = req.headers
+  const result = await paypalFetch('/v1/notifications/verify-webhook-signature', {
+    method: 'POST',
+    body: {
+      transmission_id: headers['paypal-transmission-id'],
+      transmission_time: headers['paypal-transmission-time'],
+      cert_url: headers['paypal-cert-url'],
+      auth_algo: headers['paypal-auth-algo'],
+      transmission_sig: headers['paypal-transmission-sig'],
+      webhook_id: WEBHOOK_ID,
+      webhook_event: req.body,
+    },
+  })
+  return result.verification_status === 'SUCCESS'
+}
+
+async function handlePayPalWebhookEvent(eventType, resource) {
+  if (eventType === 'PAYMENT.CAPTURE.COMPLETED') {
+    const orderId = resource.supplementary_data?.related_ids?.order_id
+    if (!orderId) return
+    const stored = getPaymentOrder(orderId)
+    if (!stored || stored.kind !== 'order') return
+    const value = resource.amount?.value
+    const currency = resource.amount?.currency_code
+    if (currency && currency !== stored.currency) return
+    if (value && value !== stored.amount) return
+    if (resource.status && resource.status !== 'COMPLETED') return
+    grantStoredPayment(stored, resource.id || null, null)
+    return
+  }
+  if (eventType === 'BILLING.SUBSCRIPTION.ACTIVATED') {
+    const stored = getPaymentOrder(resource.id)
+    if (!stored || stored.kind !== 'subscription') return
+    if (resource.status && resource.status !== 'ACTIVE') return
+    grantStoredPayment(stored, stored.id, null)
+  }
+}
 
 function catalogItem(sku, firstPurchaseUsed) {
   switch (sku) {
@@ -491,11 +667,19 @@ async function paypalToken() {
  */
 async function deliverRegisterCode(email, code, expiresMin) {
   const host = process.env.SMTP_HOST
-  if (!host) return 'log'
+  if (!host) {
+    if (isProduction) {
+      throw Object.assign(new Error('Email delivery is not configured.'), { status: 503, code: 'CODE_SEND_FAILED' })
+    }
+    return 'log'
+  }
   let nodemailer
   try {
     nodemailer = await import('nodemailer')
   } catch {
+    if (isProduction) {
+      throw Object.assign(new Error('Email delivery is not configured.'), { status: 503, code: 'CODE_SEND_FAILED' })
+    }
     console.warn('[email-code] SMTP_HOST is set but nodemailer is not installed; writing the code to the log instead.')
     return 'log'
   }

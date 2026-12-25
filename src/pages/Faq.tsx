@@ -7,7 +7,7 @@ import { PAGE_META, siteUrl } from '../seo/site'
 const FAQ_KEYS = [1, 2, 3, 4, 5] as const
 
 export function Faq() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const meta = PAGE_META.faq
   const items = FAQ_KEYS.map((n) => ({
     q: t('faq.q' + n),
@@ -34,7 +34,7 @@ export function Faq() {
         <h1>{t('faq.h1')}</h1>
         <p className="lede">
           {t('faq.body')}{' '}
-          <Link to="/library">{t('faq.browseLibrary')}</Link> or{' '}
+          <Link to="/library">{t('faq.browseLibrary')}</Link> {locale === 'zh' ? '或' : 'or'}{' '}
           <Link to="/pricing">{t('faq.seePricing')}</Link>.
         </p>
         <div className="faq-list">

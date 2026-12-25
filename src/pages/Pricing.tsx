@@ -35,7 +35,7 @@ export function Pricing() {
       <section className="panel">
         <p className="eyebrow">{t('pricing.eyebrow')}</p>
         <h1>{t('pricing.title')}</h1>
-        <p className="lede">{config.demoMode ? t('pricing.ledeDemo') : t('pricing.ledeLive')}</p>
+        <p className="lede">{config.demoMode ? t('pricing.ledeDemo') : config.paymentsEnabled || config.clientId ? t('pricing.ledeLive') : t('pricing.ledeUnavailable')}</p>
         <div className="price-grid">
           <article className="price-card">
             <h2>{t('pricing.free')}</h2>

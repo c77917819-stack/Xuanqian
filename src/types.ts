@@ -46,6 +46,8 @@ export interface PendingAsk {
 
 export interface PublicConfig {
   demoMode: boolean
+  paymentsEnabled?: boolean
+  quickLogin?: boolean
   clientId: string | null
   currency: string
   paypalMode: 'sandbox' | 'live'

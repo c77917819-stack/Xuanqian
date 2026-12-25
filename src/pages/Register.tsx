@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Seo } from '../components/Seo'
 import { useAppState } from '../context/AppState'
@@ -109,7 +109,7 @@ export function Register() {
 
   return (
     <main className="page auth-page">
-      <Seo title={t('auth.registerTitle')} description={t('auth.registerLede')} />
+      <Seo title={t('auth.registerTitle')} description={t('auth.registerLede')} path="/register" index={false} />
       <section className="panel auth-panel">
         <p className="eyebrow">{t('auth.eyebrow')}</p>
         <h1>{t('auth.registerTitle')}</h1>

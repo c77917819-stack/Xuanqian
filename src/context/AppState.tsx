@@ -95,7 +95,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [clientReady, setClientReady] = useState(false)
   const [hallFailed, setHallFailed] = useState(false)
   const [config, setConfig] = useState<PublicConfig>({
-    demoMode: true,
+    demoMode: false,
     clientId: null,
     currency: 'USD',
     paypalMode: 'sandbox',

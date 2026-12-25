@@ -17,9 +17,9 @@ export function Footer() {
         <a href="mailto:c77917819@gmail.com">c77917819@gmail.com</a>
       </p>
       <p className="fine-print footer-renewal">
-        VIP subscriptions auto-renew monthly or yearly until cancelled. Cancel before the renewal
-        date to avoid the next charge. For cancellation help, contact{' '}
-        <a href="mailto:c77917819@gmail.com">c77917819@gmail.com</a>.
+        {t('footer.renewal').split('{email}')[0]}
+        <a href="mailto:c77917819@gmail.com">c77917819@gmail.com</a>
+        {t('footer.renewal').split('{email}')[1] ?? ''}
       </p>
     </footer>
   )

@@ -37,6 +37,16 @@ export function parseCookies(header) {
   return out
 }
 
+export function cookieSecureEnabled() {
+  if (process.env.COOKIE_SECURE === '1') return true
+  if (process.env.COOKIE_SECURE === '0') return false
+  return process.env.NODE_ENV === 'production' || process.env.XUANQIAN_ENV === 'production'
+}
+
+function securePart() {
+  return cookieSecureEnabled() ? '; Secure' : ''
+}
+
 export function sessionCookieValue(token, maxAgeSec = SESSION_DAYS * 24 * 60 * 60) {
   const parts = [
     `${SESSION_COOKIE}=${encodeURIComponent(token)}`,
@@ -45,11 +55,11 @@ export function sessionCookieValue(token, maxAgeSec = SESSION_DAYS * 24 * 60 * 6
     'SameSite=Lax',
     `Max-Age=${maxAgeSec}`,
   ]
-  return parts.join('; ')
+  return parts.join('; ') + securePart()
 }
 
 export function clearSessionCookie() {
-  return `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`
+  return `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0` + securePart()
 }
 
 export function createSession(userId) {

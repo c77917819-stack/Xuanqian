@@ -5524,3 +5524,78 @@ body:has(.home-float-actions) .site-footer { padding-bottom: 0; }
   font-size: 0.82rem;
   color: var(--muted);
 }
+
+
+/* product self-optimize: keep the draw hall badge below the header, and keep notice buttons as pills */
+.hall-mode-draw {
+  top: calc(5.1rem + env(safe-area-inset-top));
+}
+@media (max-width: 767px) {
+  .hall-mode-draw { top: calc(5.15rem + env(safe-area-inset-top)); }
+}
+.notice > .btn {
+  justify-self: center;
+  width: auto;
+  min-width: 10.5rem;
+  padding-inline: 1.6rem;
+}
+
+/* Homepage hall guide: below the scene, never over it. */
+.home-hall-guide {
+  text-align: center;
+}
+.home-hall-guide h2 {
+  margin: 0 0 0.45rem;
+  color: var(--gold);
+  font-family: "Ma Shan Zheng", "Noto Serif SC", serif;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  font-size: 1.7rem;
+}
+.home-hall-lead {
+  margin: 0 auto 1.3rem;
+  max-width: 36rem;
+  color: var(--muted);
+}
+.home-feature-entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  text-align: left;
+}
+.home-feature-entries li {
+  display: grid;
+  grid-template-columns: 2.1rem 1fr;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 1rem 0.95rem 1.05rem;
+  background: #10141c;
+  border: 1px solid rgba(201, 162, 75, 0.32);
+  border-radius: 0.85rem;
+}
+.home-feature-entries h3 {
+  margin: 0.15rem 0 0.35rem;
+  color: var(--paper);
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+}
+.home-feature-entries p {
+  margin: 0 0 0.65rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.home-feature-entries a {
+  color: var(--gold);
+}
+@media (max-width: 767px) {
+  .home-feature-entries {
+    grid-template-columns: 1fr;
+  }
+  .home-hall-guide h2 {
+    font-size: 1.45rem;
+  }
+}

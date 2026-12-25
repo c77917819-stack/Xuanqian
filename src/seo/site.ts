@@ -19,9 +19,9 @@ export interface PageMeta {
 
 export const PAGE_META: Record<string, PageMeta> = {
   home: {
-    title: 'Daoist Lot Drawing | Xuanqian',
+    title: '玄籤道觀 Xuanqian | Daoist Lot Drawing',
     description:
-      'A Daoist-inspired lot-drawing experience for fun and reflection. Draw a bamboo lot, read an original poem, and pause for a moment. Entertainment only — not fortune-telling.',
+      '玄籤道觀 Xuanqian is a Daoist hall for asking one question, drawing a bamboo lot, and reading an original poem. Browse the lot library freely. Sign in to ask, draw, and keep your lots. Entertainment only.',
     path: '/',
   },
   ask: {

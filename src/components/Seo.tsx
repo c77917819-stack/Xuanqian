@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { SITE_NAME, siteUrl, type PageMeta } from '../seo/site'
+import { useLocale } from '../context/Locale'
 
 interface SeoProps extends PageMeta {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[]
@@ -16,13 +17,14 @@ function upsertMeta(selector: string, create: () => HTMLElement, content: string
 }
 
 export function Seo({ title, description, path, index = true, jsonLd, image }: SeoProps) {
+  const { locale } = useLocale()
   useEffect(() => {
     const origin = siteUrl()
     const canonical = `${origin}${path === '/' ? '/' : path}`
     const ogImage = image ?? `${origin}/og-cover.png`
 
     document.title = title
-    document.documentElement.lang = 'en'
+    document.documentElement.lang = locale === 'zh' ? 'zh-Hans' : 'en'
 
     upsertMeta('meta[name="description"]', () => {
       const meta = document.createElement('meta')
@@ -51,7 +53,7 @@ export function Seo({ title, description, path, index = true, jsonLd, image }: S
       ['og:url', canonical],
       ['og:image', ogImage],
       ['og:site_name', SITE_NAME],
-      ['og:locale', 'en_US'],
+      ['og:locale', locale === 'zh' ? 'zh_CN' : 'en_US'],
     ]
     for (const [property, content] of pairs) {
       upsertMeta(`meta[property="${property}"]`, () => {
@@ -84,7 +86,7 @@ export function Seo({ title, description, path, index = true, jsonLd, image }: S
       script.textContent = JSON.stringify(jsonLd)
       document.head.appendChild(script)
     }
-  }, [description, image, index, path, title, JSON.stringify(jsonLd ?? null)])
+  }, [description, image, index, locale, path, title, JSON.stringify(jsonLd ?? null)])
 
   return null
 }
